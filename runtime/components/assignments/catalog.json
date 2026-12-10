@@ -1,0 +1,597 @@
+{
+  "hermes-07": {
+    "title": "Concurrent Operations",
+    "starter": "workshop",
+    "brief": "components/assignments/briefs/hermes-07.md",
+    "platforms": {
+      "linux": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/workshop/reference"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/workshop/reference"
+        ]
+      }
+    }
+  },
+  "hermes-08": {
+    "title": "Data Quality",
+    "starter": "workshop",
+    "brief": "components/assignments/briefs/hermes-08.md",
+    "platforms": {
+      "linux": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/workshop/reference"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/workshop/reference"
+        ]
+      }
+    }
+  },
+  "hermes-09": {
+    "title": "Capacity Engineering",
+    "starter": "scheduler",
+    "brief": "components/assignments/briefs/hermes-09.md",
+    "platforms": {
+      "linux": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/scheduler/reference"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/scheduler/reference"
+        ]
+      }
+    }
+  },
+  "hermes-10": {
+    "title": "Retrieval Evaluation",
+    "starter": "atlas",
+    "brief": "components/assignments/briefs/hermes-10.md",
+    "platforms": {
+      "linux": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/atlas/reference"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/atlas/reference"
+        ]
+      }
+    }
+  },
+  "opencode-01": {
+    "title": "Work Order Systems",
+    "starter": "workshop",
+    "brief": "components/assignments/briefs/opencode-01.md",
+    "platforms": {
+      "linux": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/workshop/reference"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/workshop/reference"
+        ]
+      }
+    }
+  },
+  "opencode-02": {
+    "title": "Inventory & Reservations",
+    "starter": "workshop",
+    "brief": "components/assignments/briefs/opencode-02.md",
+    "platforms": {
+      "linux": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/workshop/reference"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/workshop/reference"
+        ]
+      }
+    }
+  },
+  "opencode-03": {
+    "title": "Temporal Knowledge",
+    "starter": "atlas",
+    "brief": "components/assignments/briefs/opencode-03.md",
+    "platforms": {
+      "linux": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/atlas/reference"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/atlas/reference"
+        ]
+      }
+    }
+  },
+  "opencode-04": {
+    "title": "Grounded Retrieval",
+    "starter": "atlas",
+    "brief": "components/assignments/briefs/opencode-04.md",
+    "platforms": {
+      "linux": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/atlas/reference"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/atlas/reference"
+        ]
+      }
+    }
+  },
+  "opencode-05": {
+    "title": "Urban 6G Radio Lab",
+    "starter": null,
+    "brief": "components/assignments/briefs/opencode-05.md",
+    "platforms": {
+      "linux": {
+        "owner": "sandbox",
+        "sources": [
+          "components/labs/6g-network-planning-20261208/placement_study.py"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "components/labs/6g-network-planning-20261208/placement_study.py"
+        ]
+      }
+    }
+  },
+  "opencode-06": {
+    "title": "Experiment Pipelines",
+    "starter": "scheduler",
+    "brief": "components/assignments/briefs/opencode-06.md",
+    "platforms": {
+      "linux": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/scheduler/reference"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/scheduler/reference"
+        ]
+      }
+    }
+  },
+  "opencode-07": {
+    "title": "Injection Tooling",
+    "starter": "fieldbox",
+    "brief": "components/assignments/briefs/opencode-07.md",
+    "platforms": {
+      "linux": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/fieldbox/reference",
+          "work/worker-labs-20261104/staged-v3/worker-kit/manufacturing.py"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/fieldbox/reference",
+          "work/worker-labs-20261104/staged-v3/worker-kit/manufacturing.py"
+        ]
+      }
+    }
+  },
+  "openclaw-01": {
+    "title": "Corpus Engineering",
+    "starter": "atlas",
+    "brief": "components/assignments/briefs/openclaw-01.md",
+    "platforms": {
+      "linux": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/atlas/reference"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/atlas/reference"
+        ]
+      }
+    }
+  },
+  "openclaw-02": {
+    "title": "Citation Assurance",
+    "starter": "atlas",
+    "brief": "components/assignments/briefs/openclaw-02.md",
+    "platforms": {
+      "linux": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/atlas/reference"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/atlas/reference"
+        ]
+      }
+    }
+  },
+  "openclaw-03": {
+    "title": "Experiment Operations",
+    "starter": "scheduler",
+    "brief": "components/assignments/briefs/openclaw-03.md",
+    "platforms": {
+      "linux": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/scheduler/reference"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/scheduler/reference"
+        ]
+      }
+    }
+  },
+  "openclaw-04": {
+    "title": "Global Logistics",
+    "starter": "scheduler",
+    "brief": "components/assignments/briefs/openclaw-04.md",
+    "platforms": {
+      "linux": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/scheduler/reference",
+          "work/worker-labs-20261104/staged-v3/worker-kit/simulations.py"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/scheduler/reference",
+          "work/worker-labs-20261104/staged-v3/worker-kit/simulations.py"
+        ]
+      }
+    }
+  },
+  "openclaw-05": {
+    "title": "Automotive Forming",
+    "starter": "fieldbox",
+    "brief": "components/assignments/briefs/openclaw-05.md",
+    "platforms": {
+      "linux": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/fieldbox/reference",
+          "work/worker-labs-20261104/staged-v3/worker-kit/automotive_door.py"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/fieldbox/reference",
+          "work/worker-labs-20261104/staged-v3/worker-kit/automotive_door.py"
+        ]
+      }
+    }
+  },
+  "openclaw-06": {
+    "title": "Airless Tire Engineering",
+    "starter": null,
+    "brief": "components/assignments/briefs/openclaw-06.md",
+    "platforms": {
+      "linux": {
+        "owner": "sandbox",
+        "sources": [
+          "components/labs/tire-cad-lab/build.py"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "components/labs/tire-cad-lab/build.py"
+        ]
+      }
+    }
+  },
+  "openclaw-07": {
+    "title": "Storage Reliability",
+    "starter": "workshop",
+    "brief": "components/assignments/briefs/openclaw-07.md",
+    "platforms": {
+      "linux": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/workshop/reference"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/workshop/reference"
+        ]
+      }
+    }
+  },
+  "ubuntu-01": {
+    "title": "AEC Design Studio",
+    "starter": null,
+    "brief": "components/assignments/briefs/ubuntu-01.md",
+    "platforms": {
+      "linux": {
+        "owner": "guest",
+        "sources": [
+          "work/fleet-project-work-20261027/aec_geometry.py",
+          "components/assignments/media/cliff-house/cliff_house_FREECAD_MASTER.FCStd"
+        ]
+      },
+      "windows": {
+        "owner": "guest",
+        "sources": [
+          "components/guests/windows-aec-pilot/VerifyRevision.FCMacro",
+          "components/assignments/media/cliff-house/cliff_house_FREECAD_MASTER.FCStd"
+        ],
+        "brief": "components/guests/windows-aec-pilot/brief.txt"
+      }
+    }
+  },
+  "ubuntu-02": {
+    "title": "Spaceflight Mission Lab",
+    "starter": null,
+    "brief": "components/assignments/briefs/ubuntu-02.md",
+    "platforms": {
+      "linux": {
+        "owner": "guest",
+        "sources": [
+          "work/spaceflight-fleet-20261103/staged/source/ephemeris.py"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "work/spaceflight-fleet-20261103/staged/source/ephemeris.py"
+        ]
+      }
+    }
+  },
+  "ubuntu-03": {
+    "title": "Drug Discovery",
+    "starter": "esol",
+    "brief": "components/assignments/briefs/ubuntu-03.md",
+    "platforms": {
+      "linux": {
+        "owner": "guest",
+        "sources": [
+          "components/assignments/starters/esol/reference"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/esol/reference"
+        ]
+      }
+    }
+  },
+  "ubuntu-04": {
+    "title": "Robotics Control Lab",
+    "starter": null,
+    "brief": "components/assignments/briefs/ubuntu-04.md",
+    "platforms": {
+      "linux": {
+        "owner": "guest",
+        "sources": [
+          "components/labs/microduck-station/isaac_training.py"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "components/labs/microduck-station/isaac_training.py"
+        ]
+      }
+    }
+  },
+  "ubuntu-05": {
+    "title": "Fusion Reactor Lab",
+    "starter": null,
+    "brief": "components/assignments/briefs/ubuntu-05.md",
+    "platforms": {
+      "linux": {
+        "owner": "guest",
+        "sources": [
+          "work/fusion-pulse-lab/worker/equilibrium.py"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "work/fusion-pulse-lab/worker/equilibrium.py"
+        ]
+      }
+    }
+  },
+  "ubuntu-06": {
+    "title": "Responsible AI & Governance",
+    "starter": "governance",
+    "brief": "components/assignments/briefs/ubuntu-06.md",
+    "platforms": {
+      "linux": {
+        "owner": "guest",
+        "sources": [
+          "components/assignments/starters/governance/reference",
+          "components/assignments/starters/governance/reference/review.py"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/governance/reference",
+          "components/assignments/starters/governance/reference/review.py"
+        ]
+      }
+    }
+  },
+  "windows-01": {
+    "title": "Automotive Works",
+    "starter": null,
+    "brief": "components/assignments/briefs/windows-01.md",
+    "platforms": {
+      "linux": {
+        "owner": "guest",
+        "sources": [
+          "work/automotive-factory/vehicle_rules.py"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "work/automotive-factory/vehicle_rules.py"
+        ]
+      }
+    }
+  },
+  "windows-02": {
+    "title": "Quantum Lab",
+    "starter": "quantum",
+    "brief": "components/assignments/briefs/windows-02.md",
+    "platforms": {
+      "linux": {
+        "owner": "guest",
+        "sources": [
+          "components/assignments/starters/quantum/reference"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/quantum/reference"
+        ]
+      }
+    }
+  },
+  "windows-03": {
+    "title": "Earth Observation",
+    "starter": "terrain",
+    "brief": "components/assignments/briefs/windows-03.md",
+    "platforms": {
+      "linux": {
+        "owner": "guest",
+        "sources": [
+          "components/assignments/starters/terrain/reference"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/terrain/reference"
+        ]
+      }
+    }
+  },
+  "windows-04": {
+    "title": "Molecular Properties",
+    "starter": "esol",
+    "brief": "components/assignments/briefs/windows-04.md",
+    "platforms": {
+      "linux": {
+        "owner": "guest",
+        "sources": [
+          "components/assignments/starters/esol/reference"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/esol/reference"
+        ]
+      }
+    }
+  },
+  "windows-05": {
+    "title": "Manufacturing Design",
+    "starter": null,
+    "brief": "components/assignments/briefs/windows-05.md",
+    "platforms": {
+      "linux": {
+        "owner": "guest",
+        "sources": [
+          "work/worker-labs-20261104/staged-v3/worker-kit/manufacturing.py"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "work/worker-labs-20261104/staged-v3/worker-kit/manufacturing.py"
+        ]
+      }
+    }
+  },
+  "windows-06": {
+    "title": "Plasma Transport",
+    "starter": "plasma",
+    "brief": "components/assignments/briefs/windows-06.md",
+    "platforms": {
+      "linux": {
+        "owner": "guest",
+        "sources": [
+          "components/assignments/starters/plasma/reference"
+        ]
+      },
+      "windows": {
+        "owner": "sandbox",
+        "sources": [
+          "components/assignments/starters/plasma/reference"
+        ]
+      }
+    }
+  },
+  "cfd-01": {
+    "title": "Airfoil CFD",
+    "starter": null,
+    "brief": "components/guests/windows-cfd-pilot/brief.txt",
+    "platforms": {
+      "windows": {
+        "owner": "guest",
+        "sources": [
+          "components/guests/windows-cfd-pilot/Start-Solve.ps1",
+          "components/guests/windows-cfd-pilot/media-manifest.json"
+        ]
+      }
+    }
+  }
+}

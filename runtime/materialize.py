@@ -129,7 +129,9 @@ def main():
         keys = set()
         builtins = set(values({}, Path.cwd(), False))
         for source, _ in entries(opts.platform):
-            keys.update(MARKER.findall(source.read_text()))
+            data = source.read_bytes()
+            if b'__DGX_' in data:
+                keys.update(MARKER.findall(data.decode('utf-8')))
         print(json.dumps({k.removesuffix('_AT'): '' for k in sorted(keys-builtins)},indent=2))
         return
     if not opts.destination or not (opts.site or opts.isolated):

@@ -1,0 +1,1 @@
+The original FreeCAD master comes from the MIT-licensed mmckeen-nv/aec_agent_versions repository at revision `ae75585dad7a3cfd2e5c8c36e395f93c775452f5`, under `demos/aarch64_ubuntu_aec_agent/cliff_house_full_build/demo/cliff-house/`. Copy it to the AEC pilot kit before seeding a Windows guest. Start each cycle with a working copy.

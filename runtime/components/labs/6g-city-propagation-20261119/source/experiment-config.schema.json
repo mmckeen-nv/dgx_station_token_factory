@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Worker-authored CPU city radio experiment",
+  "type": "object",
+  "required": [
+    "experiment_id",
+    "hypothesis",
+    "frequency_hz",
+    "transmitters",
+    "receivers",
+    "solver"
+  ],
+  "properties": {
+    "experiment_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hypothesis": {
+      "type": "string",
+      "minLength": 1
+    },
+    "frequency_hz": {
+      "type": "number",
+      "minimum": 500000000,
+      "maximum": 100000000000
+    },
+    "role": {
+      "enum": [
+        "baseline",
+        "candidate",
+        "validation"
+      ]
+    },
+    "parent_run_id": {
+      "type": "string"
+    },
+    "tx_pattern": {
+      "enum": [
+        "iso",
+        "dipole",
+        "tr38901"
+      ]
+    },
+    "rx_pattern": {
+      "enum": [
+        "iso",
+        "dipole",
+        "tr38901"
+      ]
+    },
+    "allow_indoor_receivers": {
+      "type": "boolean"
+    },
+    "transmitters": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/device"
+          },
+          {
+            "required": [
+              "power_dbm"
+            ],
+            "properties": {
+              "power_dbm": {
+                "type": "number",
+                "minimum": -60,
+                "maximum": 70
+              }
+            }
+          }
+        ]
+      }
+    },
+    "receivers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/device"
+      }
+    },
+    "solver": {
+      "type": "object",
+      "required": [
+        "max_depth",
+        "samples_per_src",
+        "max_num_paths_per_src",
+        "seed",
+        "specular_reflection",
+        "refraction",
+        "diffraction"
+      ],
+      "properties": {
+        "max_depth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "samples_per_src": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000000
+        },
+        "max_num_paths_per_src": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "specular_reflection": {
+          "type": "boolean"
+        },
+        "refraction": {
+          "type": "boolean"
+        },
+        "diffraction": {
+          "type": "boolean"
+        },
+        "edge_diffraction": {
+          "type": "boolean"
+        },
+        "receiver_batch_size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16,
+          "default": 8
+        }
+      }
+    },
+    "visualization": {
+      "type": "object",
+      "properties": {
+        "max_paths_total": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000,
+          "default": 20000
+        }
+      }
+    }
+  },
+  "$defs": {
+    "device": {
+      "type": "object",
+      "required": [
+        "id",
+        "position_m"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "position_m": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number"
+          }
+        },
+        "orientation_rad": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  }
+}

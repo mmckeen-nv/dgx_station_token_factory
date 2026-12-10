@@ -9,7 +9,7 @@ import shlex
 import subprocess
 
 from commission import write_json
-from fleet_verify import IDS, verify
+from fleet_verify import expected, verify, workload_tools
 
 ROLES=('peer','core')
 
@@ -101,7 +101,9 @@ def deploy(cfg,plan=False):
     phases=['inspect both nodes','prepare core and peer','verify weights','start Beam ranks and Muse',
             'commission control services','provision Ubuntu guests','pair nodes','install guest workloads',
             'commission Windows guests','qualify and start workers','verify fresh publications']
-    if plan:return {'scope':'Linux dual-Station fleet','phases':phases,'peer':peer}
+    selection=cfg.get('sandbox_agents','all')
+    workers=expected('linux',selection)
+    if plan:return {'workers':workers,'scope':'Linux dual-Station fleet','phases':phases,'peer':peer}
     core,peer_node=nodes['core'],nodes['peer']
     state=Path(cfg['journal']).expanduser()
     state.parent.mkdir(parents=True,exist_ok=True)
@@ -133,6 +135,8 @@ def deploy(cfg,plan=False):
             step('runtime-'+r,lambda:n.overlay('install-current-runtime'))
             step('units-'+r,lambda:n.tool('services','install-units'))
             step('security-'+r,lambda:n.tool('security_install',privileged=True))
+        fleet_root=Path(core.root)/'work/autonomous-fleet-20261027'
+        step('workload-selection',lambda:workload_tools().install('linux',fleet_root,selection))
         for r,n in nodes.items():step('beam-weights-'+r,lambda:n.tool('models','verify','beam'))
         step('muse-weights',lambda:core.tool('models','verify','muse'))
         def beam():
@@ -155,6 +159,6 @@ def deploy(cfg,plan=False):
         step('native',lambda:core.tool('services','start-fleet'))
         for r,n in nodes.items():step('start-guests-'+r,lambda:n.tool('vm_setup','start-guests'))
         step('robotics',lambda:peer_node.tool('services','start-robotics'))
-        result=verify(cfg['url'],IDS,cfg.get('verify_minutes',30))
+        result=verify(cfg['url'],workers,cfg.get('verify_minutes',30))
         write_json(state.with_suffix('.publications.json'),result)
         return {'phase':'fresh publications verified','url':cfg['url'],'workers':len(result)}

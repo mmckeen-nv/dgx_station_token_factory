@@ -1,0 +1,602 @@
+[
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-000?",
+    "as_of": null,
+    "expected_hours": 130
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-001?",
+    "as_of": null,
+    "expected_hours": 137
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-002?",
+    "as_of": null,
+    "expected_hours": 144
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-003?",
+    "as_of": null,
+    "expected_hours": 151
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-004?",
+    "as_of": null,
+    "expected_hours": 158
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-005?",
+    "as_of": null,
+    "expected_hours": 165
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-006?",
+    "as_of": null,
+    "expected_hours": 172
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-007?",
+    "as_of": null,
+    "expected_hours": 179
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-008?",
+    "as_of": null,
+    "expected_hours": 186
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-009?",
+    "as_of": null,
+    "expected_hours": 193
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-010?",
+    "as_of": null,
+    "expected_hours": 200
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-011?",
+    "as_of": null,
+    "expected_hours": 207
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-012?",
+    "as_of": null,
+    "expected_hours": 214
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-013?",
+    "as_of": null,
+    "expected_hours": 221
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-014?",
+    "as_of": null,
+    "expected_hours": 228
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-015?",
+    "as_of": null,
+    "expected_hours": 235
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-016?",
+    "as_of": null,
+    "expected_hours": 242
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-017?",
+    "as_of": null,
+    "expected_hours": 249
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-018?",
+    "as_of": null,
+    "expected_hours": 256
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-019?",
+    "as_of": null,
+    "expected_hours": 263
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-020?",
+    "as_of": null,
+    "expected_hours": 270
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-021?",
+    "as_of": null,
+    "expected_hours": 277
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-022?",
+    "as_of": null,
+    "expected_hours": 284
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-023?",
+    "as_of": null,
+    "expected_hours": 291
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-024?",
+    "as_of": null,
+    "expected_hours": 298
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-025?",
+    "as_of": null,
+    "expected_hours": 305
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-026?",
+    "as_of": null,
+    "expected_hours": 312
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-027?",
+    "as_of": null,
+    "expected_hours": 319
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-028?",
+    "as_of": null,
+    "expected_hours": 326
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-029?",
+    "as_of": null,
+    "expected_hours": 333
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-030?",
+    "as_of": null,
+    "expected_hours": 340
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-031?",
+    "as_of": null,
+    "expected_hours": 347
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-032?",
+    "as_of": null,
+    "expected_hours": 354
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-033?",
+    "as_of": null,
+    "expected_hours": 361
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-034?",
+    "as_of": null,
+    "expected_hours": 368
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-035?",
+    "as_of": null,
+    "expected_hours": 375
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-036?",
+    "as_of": null,
+    "expected_hours": 382
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-037?",
+    "as_of": null,
+    "expected_hours": 389
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-038?",
+    "as_of": null,
+    "expected_hours": 396
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for asset AX-039?",
+    "as_of": null,
+    "expected_hours": 403
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for AX-000?",
+    "as_of": "2026-02-15",
+    "expected_hours": 110
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for AX-001?",
+    "as_of": "2026-02-15",
+    "expected_hours": 117
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for AX-002?",
+    "as_of": "2026-02-15",
+    "expected_hours": 124
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for AX-003?",
+    "as_of": "2026-02-15",
+    "expected_hours": 131
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for AX-004?",
+    "as_of": "2026-02-15",
+    "expected_hours": 138
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for AX-900?",
+    "as_of": null,
+    "expected_hours": null
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for AX-901?",
+    "as_of": null,
+    "expected_hours": null
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for AX-902?",
+    "as_of": null,
+    "expected_hours": null
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for AX-903?",
+    "as_of": null,
+    "expected_hours": null
+  },
+  {
+    "tenant": "north",
+    "question": "What is the service interval for AX-904?",
+    "as_of": null,
+    "expected_hours": null
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-000?",
+    "as_of": null,
+    "expected_hours": 630
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-001?",
+    "as_of": null,
+    "expected_hours": 637
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-002?",
+    "as_of": null,
+    "expected_hours": 644
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-003?",
+    "as_of": null,
+    "expected_hours": 651
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-004?",
+    "as_of": null,
+    "expected_hours": 658
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-005?",
+    "as_of": null,
+    "expected_hours": 665
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-006?",
+    "as_of": null,
+    "expected_hours": 672
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-007?",
+    "as_of": null,
+    "expected_hours": 679
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-008?",
+    "as_of": null,
+    "expected_hours": 686
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-009?",
+    "as_of": null,
+    "expected_hours": 693
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-010?",
+    "as_of": null,
+    "expected_hours": 700
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-011?",
+    "as_of": null,
+    "expected_hours": 707
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-012?",
+    "as_of": null,
+    "expected_hours": 714
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-013?",
+    "as_of": null,
+    "expected_hours": 721
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-014?",
+    "as_of": null,
+    "expected_hours": 728
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-015?",
+    "as_of": null,
+    "expected_hours": 735
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-016?",
+    "as_of": null,
+    "expected_hours": 742
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-017?",
+    "as_of": null,
+    "expected_hours": 749
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-018?",
+    "as_of": null,
+    "expected_hours": 756
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-019?",
+    "as_of": null,
+    "expected_hours": 763
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-020?",
+    "as_of": null,
+    "expected_hours": 770
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-021?",
+    "as_of": null,
+    "expected_hours": 777
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-022?",
+    "as_of": null,
+    "expected_hours": 784
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-023?",
+    "as_of": null,
+    "expected_hours": 791
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-024?",
+    "as_of": null,
+    "expected_hours": 798
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-025?",
+    "as_of": null,
+    "expected_hours": 805
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-026?",
+    "as_of": null,
+    "expected_hours": 812
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-027?",
+    "as_of": null,
+    "expected_hours": 819
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-028?",
+    "as_of": null,
+    "expected_hours": 826
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-029?",
+    "as_of": null,
+    "expected_hours": 833
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-030?",
+    "as_of": null,
+    "expected_hours": 840
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-031?",
+    "as_of": null,
+    "expected_hours": 847
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-032?",
+    "as_of": null,
+    "expected_hours": 854
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-033?",
+    "as_of": null,
+    "expected_hours": 861
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-034?",
+    "as_of": null,
+    "expected_hours": 868
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-035?",
+    "as_of": null,
+    "expected_hours": 875
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-036?",
+    "as_of": null,
+    "expected_hours": 882
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-037?",
+    "as_of": null,
+    "expected_hours": 889
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-038?",
+    "as_of": null,
+    "expected_hours": 896
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for asset AX-039?",
+    "as_of": null,
+    "expected_hours": 903
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for AX-000?",
+    "as_of": "2026-02-15",
+    "expected_hours": 610
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for AX-001?",
+    "as_of": "2026-02-15",
+    "expected_hours": 617
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for AX-002?",
+    "as_of": "2026-02-15",
+    "expected_hours": 624
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for AX-003?",
+    "as_of": "2026-02-15",
+    "expected_hours": 631
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for AX-004?",
+    "as_of": "2026-02-15",
+    "expected_hours": 638
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for AX-900?",
+    "as_of": null,
+    "expected_hours": null
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for AX-901?",
+    "as_of": null,
+    "expected_hours": null
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for AX-902?",
+    "as_of": null,
+    "expected_hours": null
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for AX-903?",
+    "as_of": null,
+    "expected_hours": null
+  },
+  {
+    "tenant": "south",
+    "question": "What is the service interval for AX-904?",
+    "as_of": null,
+    "expected_hours": null
+  }
+]

@@ -4,6 +4,8 @@ Token Factory runs a swarm of AI workers on DGX Station hardware and shows their
 
 This repository contains the **constellation dashboard, worker and workload source, monitoring dashboards, deployment launchers and verification tools**. The [runtime guide](runtime/README.md) maps each component to its source directory. Use it to check that a Station can turn a local model request into a visible result, or to commission a fleet with the platform media supplied by your deployment team.
 
+Browse the [complete workload catalog](WORKLOADS.md) for the assignments, source, starting data and platform ownership of each agent.
+
 ## Start here with a deployment agent
 
 **Have a coding agent deploy Token Factory.** Give it this checkout, terminal access to the intended target and the [deployment runbook](agent_deploy.md). The deployment agent runs the installer and checks the evidence. The swarm workers it commissions do the demo work.
@@ -27,7 +29,7 @@ Isolated rehearsals have passed on both platforms. End-to-end installation on cl
 
 | What you want to change | Where to make the edit |
 | --- | --- |
-| Use another local model or endpoint, change the peer, or move site media | Edit the **private site profile** created at setup. On Windows it lives at `%LOCALAPPDATA%\DGXTokenFactory\site.windows.json`. On Linux it normally lives at `~/.config/dgx-token-factory/site.linux.json` and follows `XDG_CONFIG_HOME`. On Windows, rehearsal model and CLI settings are resolved inside the selected WSL distribution. |
+| Choose the rehearsal model and local endpoint, change the fleet peer, or move site media | Edit the **private site profile** created at setup. On Windows it lives at `%LOCALAPPDATA%\DGXTokenFactory\site.windows.json`. On Linux it normally lives at `~/.config/dgx-token-factory/site.linux.json` and follows `XDG_CONFIG_HOME`. On Windows, rehearsal model and CLI settings are resolved inside the selected WSL distribution. |
 | Change defaults for future installations | Edit the matching [platform and mode template](one-click/profiles/). Supply addresses, host identities and machine-specific values during setup. Keep credentials in the host credential store or SSH agent. |
 | Change the rehearsal assignment | Edit the worker prompt and the result checks together in [commission.py](one-click/commission.py). Use a fresh rehearsal directory to exercise the change. |
 | Change what a fleet worker builds | Edit the [worker assignments](runtime/components/assignments/briefs/) and matching platform runtime or lab tools. Rebuild the launch packages and stage the new release. The rehearsal prompt controls only the commissioning task. |
@@ -36,3 +38,7 @@ Isolated rehearsals have passed on both platforms. End-to-end installation on cl
 | Change how the rehearsal result appears | Edit the shared HTML and CSS or the platform-specific JavaScript in the [project viewer](one-click/viewer/). |
 
 Use a new rehearsal directory when changing the model, endpoint or CLI. For source or template changes, rebuild the packages, verify their checksums and run a fresh rehearsal from the rebuilt package. For an in-progress fleet installation, resume with its original profile so the journal can verify ownership. [Build instructions](agent_deploy.md#rebuild-from-source)
+
+### What setup can change
+
+The rehearsal accepts the model ID advertised by a running local OpenAI-compatible endpoint. Full fleet installs use the serving and routing recipes from their platform media. Changing the managed model requires compatible weights, server configuration and broker routing. Addresses, media locations and sandbox worker selection belong in private site configuration. Use the [workload catalog](WORKLOADS.md) to choose workers.

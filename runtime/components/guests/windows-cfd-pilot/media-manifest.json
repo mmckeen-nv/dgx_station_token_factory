@@ -1,0 +1,32 @@
+{
+  "su2.zip": {
+    "url": "https://github.com/su2code/SU2/releases/download/v8.6.0/SU2_v8.6.0_win64-omp.zip",
+    "sha256": "4bc28b656def415b4d22c8274af2473dd719aa5ebfa6bc1c95c08b1bac26508c",
+    "bytes": 29350764
+  },
+  "gmsh.zip": {
+    "url": "https://gmsh.info/bin/Windows/gmsh-4.15.2-Windows64.zip",
+    "sha256": "a8208b56aedee3434907a893e303422acacd9003140766e09f2abbc664ba7157",
+    "bytes": 39178263
+  },
+  "paraview.msi": {
+    "url": "https://www.paraview.org/files/v6.2/ParaView-6.2.1-Windows-Python3.12-msvc2017-AMD64.msi",
+    "sha256": "a54fa547fb21f2c2a8f079de19b4e5520e1e0d0299f58150731eed355d50b823",
+    "bytes": 581009408
+  },
+  "naca0012.cfg": {
+    "url": "https://raw.githubusercontent.com/su2code/SU2/v8.6.0/TestCases/incomp_rans/naca0012/naca0012.cfg",
+    "sha256": "d0e5a76b837a5d95137ecb7a7d7122c94a0cd6ac20fb59b8a39ced9ddcdd4efb",
+    "bytes": 3647
+  },
+  "mesh_NACA0012_turb_449x129.su2": {
+    "url": "https://raw.githubusercontent.com/su2code/TestCases/4d2b3728e93f657199c9eec1919c4a752e1159cb/incomp_rans/naca0012/mesh_NACA0012_turb_449x129.su2",
+    "sha256": "01e20440a6cdf9b2bd5579ec5624c2beb7471db3ea479e76b82c44d8b1bbcdd9",
+    "bytes": 1698711
+  },
+  "mesh_NACA0012_turb_897x257.su2": {
+    "url": "https://raw.githubusercontent.com/su2code/TestCases/4d2b3728e93f657199c9eec1919c4a752e1159cb/incomp_rans/naca0012/mesh_NACA0012_turb_897x257.su2",
+    "sha256": "79153d2c3b00542077fcfe1c95283fdb2917b9277adfb5f4d0c74913cffeccad",
+    "bytes": 6745216
+  }
+}

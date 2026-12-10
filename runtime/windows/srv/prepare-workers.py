@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import sys
 from pathlib import Path
 
 SERVICE = Path('__DGX_SERVICE_ROOT__')
@@ -11,7 +12,12 @@ STATE = Path('__DGX_STATE_ROOT__')
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('assignments', type=Path, help='Rendered components/assignments directory')
+    parser.add_argument("--sandbox-agents", default="all")
     args = parser.parse_args()
+    sys.path.insert(0, str(args.assignments.resolve()))
+    from workloads import catalog, seed_files, select
+    rows = catalog()
+    enabled = select("windows", args.sandbox_agents, rows)
     all_workers = json.loads((SERVICE / 'roster-template.json').read_text())
     workers = []
     names = set()
@@ -40,9 +46,11 @@ def main():
         for name in ('home', 'workspace', 'workspace/deliverables', 'workspace/deliverables/job-900001'):
             os.chown(base / name, 1000, 1000)
         (base / 'state' / 'commission.txt').write_text(brief + '\n')
+        if worker['id'] in enabled:
+            seed_files(worker['id'], base / 'workspace', rows)
         if worker['id'] == 'ubuntu-01':
             (base / 'state' / 'windows-guest-owner').touch()
-    enabled = [w['id'] for w, _ in workers if w['id'] != 'ubuntu-01']
+
     (STATE / 'enabled-workers.json').write_text(json.dumps(enabled))
     (STATE / 'roster.json').write_text(json.dumps([w for w, _ in workers], indent=2))
     fleet = SERVICE / 'fleet'

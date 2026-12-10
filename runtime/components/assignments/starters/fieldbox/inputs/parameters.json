@@ -1,0 +1,44 @@
+{
+  "units": "mm",
+  "pcb_w": 100,
+  "pcb_d": 60,
+  "floor": 3,
+  "wall": 3,
+  "base_height": 35,
+  "lid_panel_z": [
+    35,
+    38
+  ],
+  "lip_z": [
+    32,
+    35
+  ],
+  "clearance_per_side": 0.3,
+  "variants": [
+    [
+      80,
+      40
+    ],
+    [
+      80,
+      60
+    ],
+    [
+      100,
+      40
+    ],
+    [
+      100,
+      60
+    ],
+    [
+      120,
+      60
+    ],
+    [
+      120,
+      80
+    ]
+  ],
+  "release": "synthetic design; human review before manufacture"
+}

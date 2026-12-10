@@ -12,6 +12,30 @@ IDS = [f'{name}-{i:02}' for name,seq in [('hermes',range(7,11)),('openclaw',rang
        ('opencode',range(1,8)),('ubuntu',range(1,7)),('windows',range(1,7))] for i in seq]
 
 
+def workload_tools():
+    import importlib.util
+    from pathlib import Path
+    base = Path(__file__).resolve().parent
+    for runtime in (base / 'runtime', base.parent / 'runtime'):
+        script = runtime / 'components/assignments/workloads.py'
+        if script.is_file():
+            spec = importlib.util.spec_from_file_location('release_workloads', script)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            return module
+    raise FileNotFoundError('Missing workload catalog in release')
+
+
+def expected(platform, selection):
+    module = workload_tools()
+    rows = module.catalog()
+    workers = module.select(platform, selection, rows)
+    if platform == 'linux':
+        workers.extend(i for i, row in rows.items()
+                       if row['platforms'].get('linux', {}).get('owner') == 'guest')
+    return workers
+
+
 def fetch(base,path,limit=8<<20):
     if not path.startswith('/') or path.startswith('//'):
         raise ValueError('Expected same-origin API route')
@@ -88,7 +112,8 @@ if __name__ == '__main__':
     cli=argparse.ArgumentParser()
     cli.add_argument('platform',choices=('windows','linux'))
     cli.add_argument('url')
+    cli.add_argument('--sandbox-agents',default='all')
     opts=cli.parse_args()
     # On Windows ubuntu-01 and cfd-01 are verified through their native guest receipts.
-    workers=[w for w in IDS if opts.platform!='windows' or w!='ubuntu-01']
+    workers=expected(opts.platform,opts.sandbox_agents)
     print(json.dumps(verify(opts.url,workers),indent=2))

@@ -38,7 +38,7 @@ class VisibleText(html.parser.HTMLParser):
             self.parts.append(data)
 
 
-def commission(base, binary, endpoint, model):
+def local_model_url(endpoint):
     uri = urllib.parse.urlsplit(endpoint)
     local = uri.hostname == 'localhost'
     if not local:
@@ -48,7 +48,11 @@ def commission(base, binary, endpoint, model):
             local = False
     if uri.scheme != 'http' or not local or uri.path.rstrip('/') != '/v1' or uri.username or uri.query or uri.fragment:
         raise ValueError('The rehearsal requires a loopback /v1 endpoint.')
-    url = endpoint.rstrip('/')
+    return endpoint.rstrip('/')
+
+
+def commission(base, binary, endpoint, model):
+    url = local_model_url(endpoint)
     with urllib.request.urlopen(url + '/models', timeout=10) as r:
         if model not in {m['id'] for m in json.load(r)['data']}:
             raise ValueError('Requested local model is absent.')

@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 from rehearsal import install
+from commission import local_model_url
 
 
 def main():
@@ -21,7 +22,7 @@ def main():
             if not isinstance(cfg.get(key),str) or not cfg[key]:
                 p.error('Missing rehearsal field: '+key)
         if a.plan:
-            result = {'phase':'planned','platform':a.platform,'scope':'isolated native agent and project viewer','root':cfg['root']}
+            result = {'phase':'planned','platform':a.platform,'scope':'isolated native agent and project viewer','root':cfg['root'],'model':cfg['model'],'endpoint':local_model_url(cfg['endpoint'])}
         else:
             result = install(cfg,a.platform)
     elif cfg.get('mode') == 'fleet' and a.platform=='linux':

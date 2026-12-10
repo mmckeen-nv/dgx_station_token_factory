@@ -93,3 +93,15 @@ The authorized isolated test reuses existing local inference and the native harn
 ## Rebuild from source
 
 Run `one-click/Build-Windows.ps1` on Windows to build the AnyCPU .NET executable. From the source tree, run `python3 one-click/build_release.py --windows-exe /path/to/Deploy-Swarm-Windows.exe` to assemble both distributables and their SHA-256 list under `dist/one-click`. The builder packages the launcher files, platform manifest, shared runtime and matching deployment components. The smoke test checks the served HTML and referenced scripts and styles. Verify the resulting SHA-256 values before distributing a new build.
+
+## Select and qualify workloads
+
+Open [WORKLOADS.md](WORKLOADS.md) before commissioning a fleet. Both fleet profiles accept `sandbox_agents`. The default `all` gives 18 sandboxes plus 12 guests on Linux, or 29 WSL workers plus 2 native guests on Windows. For a smaller sandbox group, set, for example, `"sandbox_agents": "hermes-07,opencode-05"`. The platform’s native guests are commissioned in either case. On Windows, set `worker_state_root` to the enrolled supervisor’s actual Linux state path inside WSL. Windows `scientific_inputs` accepts `public` for pinned ESOL and terrain downloads or an absolute WSL directory containing the verified CSV and HGT files. The launcher seeds inputs before starting the selected workers and checks for fresh work from that selection.
+
+After materializing the release, run the following from its root, using `windows` or `linux` as appropriate.
+
+```sh
+python3 components/assignments/workloads.py windows --check-release .
+```
+
+This resolves every assignment and listed source in the rendered tree. Supply the scientific input media listed in the catalog when building the sandbox or guest image. Configure the rehearsal’s model and endpoint together. The managed fleet uses the model services in its pinned platform recipe and its broker must support any replacement. Keep all site values and credentials outside Git.

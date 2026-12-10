@@ -11,8 +11,20 @@ foreach ($g in $cfg.guests) {
     if ($g.name -notmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]{0,48}$' -or $g.switch -notmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]{0,48}$') { throw 'Invalid VM or switch name' }
     if ([int]$g.memoryGiB -lt 4 -or [int]$g.cpus -lt 1) { throw 'Invalid guest sizing' }
 }
+$selection = if ($null -eq $cfg.sandbox_agents) { 'all' } else { [string]$cfg.sandbox_agents }
+$workerRoot = if ($cfg.worker_state_root) { [string]$cfg.worker_state_root } else { '/var/lib/tokenfactory' }
+if ($workerRoot -notmatch '^/[a-zA-Z0-9/._-]+$' -or $workerRoot.Split('/') -contains '..') {throw 'Invalid WSL worker state root'}
+$dataSource = if ($cfg.scientific_inputs) { [string]$cfg.scientific_inputs } else { 'public' }
+if ($dataSource -cne 'public' -and ($dataSource -notmatch '^/[a-zA-Z0-9/._-]+$' -or $dataSource.Split('/') -contains '..')) {throw 'Use public or an absolute WSL data directory'}
+$runtime = Join-Path $PSScriptRoot 'runtime'
+if (-not (Test-Path $runtime)) { $runtime = Join-Path (Split-Path $PSScriptRoot) 'runtime' }
+$assignments = Join-Path $runtime 'components/assignments'
+$catalog = Get-Content -LiteralPath (Join-Path $assignments 'catalog.json') -Raw | ConvertFrom-Json
+$eligible = @($catalog.PSObject.Properties | Where-Object { $_.Value.platforms.windows.owner -eq 'sandbox' } | ForEach-Object { $_.Name })
+$workers = if ($selection -ceq 'all') { $eligible } else { @($selection.Split(',') | ForEach-Object { $_.Trim() }) }
+if (@($workers | Where-Object { $eligible -cnotcontains $_ }).Count -or @($workers | Select-Object -Unique).Count -ne @($workers).Count) { throw 'Invalid or repeated Windows sandbox ID' }
 $phases = @('Verify media and ownership','Prepare WSL and Hyper-V','Import clean WSL distribution','Create AEC and CFD guests','Enroll native services and guest routes','Start local GLM, control services and workers','Verify fresh publications and desktop receipts')
-if ($Plan) { [pscustomobject]@{platform='windows';root=$root;distro=$distro;steps=$phases} | ConvertTo-Json; return }
+if ($Plan) { [pscustomobject]@{platform='windows';root=$root;distro=$distro;steps=$phases;sandbox_agents=@($workers)} | ConvertTo-Json; return }
 $id = [Security.Principal.WindowsIdentity]::GetCurrent()
 if (-not ([Security.Principal.WindowsPrincipal]::new($id)).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Run this launcher as administrator to provision the host' }
 if ([Environment]::GetEnvironmentVariable('PROCESSOR_ARCHITECTURE','Machine') -ne 'ARM64' -and $env:PROCESSOR_ARCHITECTURE -ne 'ARM64') { throw 'A Windows ARM64 Station is required' }
@@ -103,6 +115,14 @@ try {
     }
     Step 'inference' {Invoke-WSL @('systemctl','start','tokenfactory-glm.service')}
     Step 'control' {Invoke-WSL @('systemctl','start','tokenfactory-model-broker.service','tokenfactory-catalog.service','tokenfactory-factory.service','tokenfactory-constellation.service','tokenfactory-native-ui.service')}
+    Step 'workload-selection' {
+        Invoke-WSL @('test','!','-e','/srv/tokenfactory/state/PAUSE')
+        & wsl.exe -d $distro -u root --exec systemctl is-active --quiet tokenfactory-workers.service
+        if ($LASTEXITCODE -eq 0) { throw 'Worker service must be offline during enrollment' }
+        $helper = & wsl.exe -d $distro --exec wslpath -a (Join-Path $assignments 'workloads.py')
+        if ($LASTEXITCODE -ne 0) {throw 'Cannot map the workload catalog'}
+        Invoke-WSL @('python3',($helper | Select-Object -Last 1).Trim(),'windows','--install',$workerRoot,'--sandbox-agents',$selection,'--data-source',$dataSource)
+    }
     Step 'workers' {
         Invoke-WSL @('test','!','-e','/srv/tokenfactory/state/PAUSE')
         Invoke-WSL @('systemctl','start','tokenfactory-workers.service')
@@ -111,5 +131,5 @@ try {
     if ($LASTEXITCODE -ne 0) {throw 'AEC/CFD native guest evidence missing'}
     $verify = & wsl.exe -d $distro --exec wslpath -a (Join-Path $PSScriptRoot 'fleet_verify.py')
     if ($LASTEXITCODE -ne 0) {throw 'Cannot map fleet verifier'}
-    Invoke-WSL @('python3',($verify | Select-Object -Last 1).Trim(),'windows',[string]$cfg.url)
+    Invoke-WSL @('python3',($verify | Select-Object -Last 1).Trim(),'windows',[string]$cfg.url,'--sandbox-agents',$selection)
 } finally { $lock.Dispose() }

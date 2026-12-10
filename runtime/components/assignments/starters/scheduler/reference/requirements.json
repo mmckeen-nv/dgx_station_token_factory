@@ -1,0 +1,30 @@
+{
+  "project": "LabScheduler",
+  "acceptance": [
+    "simulator.py implements simulate(jobs, policy, quantum=5) with validation and exact policy semantics",
+    "analysis.py implements summarize(records) with specified metrics and empty-input zeros",
+    "run_experiments produces per-policy raw records, aggregates, input hashes, seeds, environment metadata",
+    "at least 20 seeds and all three policies compared, including 70% work imbalance case",
+    "research report with claim-to-results map and reproduce.py",
+    "toy traces exact schedules, conservation, nonnegative wait, deterministic replay, no starvation, percentiles, full 3000-job execution"
+  ],
+  "interfaces": {
+    "simulate": "simulate(jobs, policy, quantum=5) -> list[dict]",
+    "summarize": "summarize(records) -> dict",
+    "run_experiments": "run_experiments(jobs, seeds, output_dir) -> dict"
+  },
+  "dependencies": ["Python standard library", "OpenSCAD not needed"],
+  "risks": [
+    "floating-point arrival comparisons",
+    "round-robin enqueue ordering",
+    "large 3000-job runtime and memory",
+    "deterministic jitter definition"
+  ],
+  "work_order": [
+    "implement simulator.py",
+    "implement analysis.py",
+    "implement experiments.py and reproduce.py",
+    "run experiments and generate report",
+    "create manifests and result.json"
+  ]
+}

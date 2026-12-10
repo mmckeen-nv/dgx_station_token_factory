@@ -1,0 +1,7 @@
+{
+  "source": "https://s3.amazonaws.com/elevation-tiles-prod/skadi/N37/N37W123.hgt.gz",
+  "compression": "gzip",
+  "sha256": "69c3d400b769a3e49faca0e1b0265048e7b97d0489ddc1d262606ef0b508a009",
+  "bytes": 25934402,
+  "reference": "https://registry.opendata.aws/terrain-tiles/"
+}
