@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fusion Pulse Lab · Ubuntu-05</title>
+<style>*{box-sizing:border-box}html,body,main,iframe{width:100%;height:100%;margin:0;border:0}body{background:#07151e;color:#deeaec;font:15px system-ui}main{overflow:hidden;position:relative}iframe{display:block;background:#07151e}p{position:absolute;left:3%;bottom:4%;background:#132832;padding:10px 16px;border-radius:5px}</style>
+<style>body{display:grid;grid-template-rows:auto 1fr}main{min-height:0}nav{padding:5px 3%;display:flex;gap:14px;background:#10212b;border-bottom:1px solid #30454b}nav a{font:12px system-ui;color:#b3c9cc;text-decoration:none;padding:4px}nav a[aria-current]{color:#a3f1de;border-bottom:1px solid}</style>
+<nav aria-label="Experiment history"></nav><main><iframe title="Latest matched TORAX heating experiment" sandbox="allow-scripts allow-downloads"></iframe><p role="status">Loading the latest published experiment…</p></main>
+<script>
+const frame=document.querySelector('iframe'), statusText=document.querySelector('p');
+const query=new URL(location.href), views={latest:'Latest experiment',burn:'Sustained burn',divertor:'Divertor',reactor:'Reactor concepts',wall:'Vessel design',field:'Magnetic field',heat:'Heating'};
+const selected=Object.hasOwn(views,query.searchParams.get('view'))?query.searchParams.get('view'):'latest';
+for(const [key,title] of Object.entries(views)){
+ const a=document.createElement('a'),link=new URL(query);
+ link.searchParams.set('view',key);a.href=link;a.textContent=title;if(key===selected)a.setAttribute('aria-current','page');document.querySelector('nav').append(a);
+}
+let current='';
+async function refresh(){
+  try{
+    const response=await fetch('/fusion-live/'+selected+'.json',{cache:'no-store',signal:AbortSignal.timeout(6000)});
+    if(!response.ok) throw Error();
+    const pair=await response.json();
+    if(pair.worker!=='ubuntu-05'||!(/^[a-f0-9]{64}$/).test(pair.page_sha256)||pair.entrypoint!=='/fusion-live/'+pair.page_sha256+'.html') throw Error();
+    if(current!==pair.page_sha256){
+      frame.src=pair.entrypoint;
+      current=pair.page_sha256;
+    }
+    statusText.hidden=true;
+  }catch{
+    statusText.hidden=false;
+    statusText.textContent=current?'Showing the last loaded experiment. Reconnecting…':'Waiting for Ubuntu-05 to publish a verified pair…';
+  }finally{setTimeout(refresh,10000);}
+}
+refresh();
+</script><script src="/result-preview.js"></script></html>

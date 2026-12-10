@@ -1,0 +1,294 @@
+{
+  "owner": "windows-05",
+  "state": "staged",
+  "projects": [
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "verification-01",
+      "owner": "windows-05",
+      "title": "Contact verification",
+      "family": "verification",
+      "objective": "Analytic normal-contact benchmark, force balance and independently recomputed contact integrals.",
+      "experiments": [
+        "Use actual saved result fields, not screenshots as evidence.",
+        "Trace units, frames, solver version, mesh quality, time stepping and convergence.",
+        "Use independent calculations and held-out data; never rewrite thresholds after seeing results."
+      ],
+      "required_data": [
+        "Exact source/input/mesh hashes and material provenance",
+        "Independent reference values with uncertainty"
+      ],
+      "required_fields": [
+        "reference_value",
+        "computed_value",
+        "relative_error",
+        "units",
+        "tolerance",
+        "pass"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "verification-02",
+      "owner": "windows-05",
+      "title": "Material verification",
+      "family": "verification",
+      "objective": "Uniaxial/biaxial/shear and relaxation benchmark response from the exact tire material card.",
+      "experiments": [
+        "Use actual saved result fields, not screenshots as evidence.",
+        "Trace units, frames, solver version, mesh quality, time stepping and convergence.",
+        "Use independent calculations and held-out data; never rewrite thresholds after seeing results."
+      ],
+      "required_data": [
+        "Exact source/input/mesh hashes and material provenance",
+        "Independent reference values with uncertainty"
+      ],
+      "required_fields": [
+        "reference_value",
+        "computed_value",
+        "relative_error",
+        "units",
+        "tolerance",
+        "pass"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "verification-03",
+      "owner": "windows-05",
+      "title": "Forming verification",
+      "family": "verification",
+      "objective": "Independent deck checks, thickness/strain extraction and unloaded shape comparison.",
+      "experiments": [
+        "Use actual saved result fields, not screenshots as evidence.",
+        "Trace units, frames, solver version, mesh quality, time stepping and convergence.",
+        "Use independent calculations and held-out data; never rewrite thresholds after seeing results."
+      ],
+      "required_data": [
+        "Exact source/input/mesh hashes and material provenance",
+        "Independent reference values with uncertainty"
+      ],
+      "required_fields": [
+        "reference_value",
+        "computed_value",
+        "relative_error",
+        "units",
+        "tolerance",
+        "pass"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "verification-04",
+      "owner": "windows-05",
+      "title": "Engineering release audit",
+      "family": "verification",
+      "objective": "Reproduce one completed tire, stamping and molding result from hashes, decks and logs; explicitly reject unverifiable claims.",
+      "experiments": [
+        "Use actual saved result fields, not screenshots as evidence.",
+        "Trace units, frames, solver version, mesh quality, time stepping and convergence.",
+        "Use independent calculations and held-out data; never rewrite thresholds after seeing results."
+      ],
+      "required_data": [
+        "Exact source/input/mesh hashes and material provenance",
+        "Independent reference values with uncertainty"
+      ],
+      "required_fields": [
+        "reference_value",
+        "computed_value",
+        "relative_error",
+        "units",
+        "tolerance",
+        "pass"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    }
+  ]
+}

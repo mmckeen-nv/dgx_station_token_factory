@@ -1,0 +1,29 @@
+#scene-navigation{position:absolute;top:18px;z-index:130;display:flex;justify-content:center;gap:9px;transform:translateX(-50%);white-space:nowrap}
+#scene-navigation #cloud-view-toggle{position:static;transform:none;font-size:11px;padding:9px 15px}
+#switchyard-view-toggle{color:#b5e784;border:1px solid #76b90077;background:#101f22f2;font:600 11px var(--nvidia-font,"NVIDIA Sans",sans-serif);padding:9px 15px}
+body.switchyard-focused #core,body.switchyard-focused #windows,body.switchyard-focused #space,body.switchyard-focused #flights,body.switchyard-focused .orbit-controls{visibility:hidden;pointer-events:none}
+body.switchyard-focused>.activity-card,body.switchyard-focused>.quality-card,body.switchyard-focused>.performance-footer{display:none}
+body.switchyard-focused #universe{height:100dvh;min-height:0;flex:1 1 auto}
+#switchyard-world{position:absolute;inset:0 205px 0 0;z-index:111;color:#dce9fa;background:radial-gradient(ellipse at 50% 65%,#14302a55,transparent 45%),radial-gradient(ellipse at 40% 30%,#14254088,transparent 65%),#070d18;font-family:var(--nvidia-font,"NVIDIA Sans",sans-serif);overflow:hidden}
+#switchyard-world[hidden]{display:none}#switchyard-world canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sy-heading{position:absolute;top:63px;left:12px;right:12px;text-align:center;pointer-events:none}.sy-heading h1{font-size:24px;margin:0 0 7px;font-weight:500;letter-spacing:.01em}.sy-heading b{color:#76b900;font-weight:700}.sy-heading p{font-size:10px;margin:0;color:#9aabc2}.sy-heading .sy-live{color:#aad67d}
+.sy-label{position:absolute;transform:translate(-50%,0);text-align:center;min-width:100px;pointer-events:none;text-shadow:0 2px 6px #03070c}.sy-label strong{display:block;font-size:13px;font-weight:600;color:#d4e7fa}.sy-label small{display:block;font-size:10px;color:#94acc8;margin-top:4px}.sy-label.sy-router strong{font-size:19px;color:#76b900}.sy-label.sy-router small{color:#b7ca9a}.sy-label.cloud-node strong{font-size:12px}.sy-label.cloud-node small{font-size:10px}
+.sy-legend{position:absolute;bottom:87px;left:18px;right:18px;display:flex;justify-content:center;flex-wrap:wrap;gap:9px 18px;font-size:10px;color:#c4d2e4}.sy-legend span{display:flex;gap:6px;align-items:center}.sy-legend i{width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.sy-telemetry{position:absolute;bottom:0;left:0;right:0;height:73px;border-top:1px solid #809cb72b;background:#0b1322ed;display:flex;align-items:center;justify-content:space-evenly;gap:12px;padding:8px 20px;box-sizing:border-box}.sy-telemetry div{text-align:center}.sy-telemetry span{display:block;font-size:9px;letter-spacing:.06em;color:#9eb1ca;text-transform:uppercase}.sy-telemetry strong{display:block;font-size:20px;font-weight:500;margin-top:6px;color:#d5e5f9}.sy-telemetry .brand{color:#76b900}.sy-note{position:absolute;left:22px;bottom:121px;font-size:10px;color:#a4b9cf;max-width:65%;pointer-events:none}.sy-policy{position:absolute;right:20px;bottom:120px;max-width:27%;text-align:right;font-size:9px;line-height:1.6;color:#97b28e;pointer-events:none}
+@media(max-width:850px){#switchyard-world{right:150px}.sy-label strong{font-size:11px}.sy-label.cloud-node strong{font-size:10px}.sy-heading h1{font-size:20px}.sy-legend{font-size:9px;gap:5px 10px}.sy-label.sy-router strong{font-size:16px}.sy-telemetry{gap:6px;padding:8px}.sy-telemetry strong{font-size:16px}.sy-telemetry span{font-size:8px}#scene-navigation{gap:5px}#scene-navigation #cloud-view-toggle,#switchyard-view-toggle{font-size:9px;padding:8px}.sy-policy{display:none}}
+
+.sy-label.cloud-node{width:190px}.sy-label.cloud-node strong{white-space:nowrap}.sy-policy{white-space:pre-line}
+
+/* Parameter counts are secondary to model identity. */
+.sy-label.cloud-node{width:200px}.sy-label.cloud-node strong{font-size:13px}.sy-label small,.sy-label.cloud-node small{font-size:9px;font-weight:400;letter-spacing:.015em;text-align:center;white-space:nowrap;color:#91a8c0;margin-top:5px}.sy-router small{font-size:10px}.sy-label:not(.cloud-node):not(.sy-router) strong{font-size:14px}
+
+.sy-label[hidden]{display:none!important}
+.sy-local-only .sy-legend [data-kind=overflow],
+.sy-local-only #sy-cloud,.sy-local-only #sy-overflow{display:none!important}
+.sy-local-only .sy-telemetry>div:has(#sy-cloud),
+.sy-local-only .sy-telemetry>div:has(#sy-overflow){display:none!important}
+
+#switchyard-world [hidden]{display:none!important}
+
+/* Local escalation mode has no preemptive difficulty classifier. */
+.sy-local-only .sy-legend [data-kind=interpret]{display:none!important}

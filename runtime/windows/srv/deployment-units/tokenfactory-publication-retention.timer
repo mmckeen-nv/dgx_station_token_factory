@@ -1,0 +1,7 @@
+[Unit]
+Description=Bound completed publication history
+[Timer]
+OnBootSec=5min
+OnUnitInactiveSec=15min
+[Install]
+WantedBy=timers.target

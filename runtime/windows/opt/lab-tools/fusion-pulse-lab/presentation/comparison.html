@@ -1,0 +1,268 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; base-uri 'none'"><title>Fusion Pulse Lab · Matched experiment</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#09131b;color:#eef3f2;font:15px/1.48 Inter,"Segoe UI",system-ui,sans-serif;--ink:#edf4f1;--dim:#b0c4c7;--quiet:#8ca6ac;--rule:#2b4048;--gold:#eab68f;--mint:#8ce1cf;--surface:#10212c;font-variant-numeric:tabular-nums}main{max-width:1540px;margin:0 auto;padding:0 clamp(12px,3vw,46px) 32px}button,select,input{font:inherit}button,select{border:1px solid #486069;border-radius:5px;background:#162a34;color:var(--ink);padding:6px 11px;cursor:pointer}button:hover,select:hover{border-color:#92b7b3}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--mint);outline-offset:3px}button[aria-pressed=true],#play{background:#b3e6d8;color:#14342c;border-color:#b3e6d8}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.15}h1{font:550 clamp(35px,4.05vw,68px)/1.02 Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:-.064em}h2{font-size:17px;letter-spacing:-.03em;font-weight:620}h3{font-size:15px;font-weight:620;letter-spacing:-.02em}small,.meta{font-size:12px;color:var(--dim)}header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding:16px 0}.brand{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:600;letter-spacing:-.035em}.brand svg{width:25px;height:25px;color:var(--mint)}.kicker{font:600 10px/1.35 ui-monospace,"Courier New",monospace;letter-spacing:.105em;text-transform:uppercase;color:var(--quiet)}.lead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 32px;align-items:end;padding:clamp(19px,2vw,34px) 0 22px}.lead p{max-width:84ch;color:#b8cbcc;font-size:clamp(13px,1vw,16px);margin-top:9px}.delta{text-align:right;padding-left:18px;border-left:1px solid var(--rule)}.delta b{display:block;font-size:clamp(25px,2.9vw,45px);line-height:1.12;color:var(--mint);font-weight:550;letter-spacing:-.055em}.delta[data-sign=negative] b{color:var(--gold)}.deck{display:grid;grid-template-columns:minmax(200px,.72fr) repeat(2,minmax(190px,1fr));border:1px solid var(--rule);border-radius:11px;overflow:hidden;background:var(--surface)}.hardware,.arm{min-width:0;position:relative}.hardware{background:radial-gradient(ellipse at 40% 42%,#233c47 0,#132732 54%,#0e1e29 86%);display:flex;flex-direction:column;padding:17px 16px 13px}.hardware img{width:100%;height:clamp(125px,12vw,200px);object-fit:contain;flex:1 1 auto}.hardware p{color:var(--dim);font-size:12px;max-width:39ch}.arm{padding:15px clamp(12px,1.4vw,21px);border-left:1px solid var(--rule);background:linear-gradient(148deg,#152a35 0%,#0f202a 86%)}.arm[data-arm=candidate]{background:linear-gradient(145deg,#172e37,#10212a)}.arm-head{display:flex;align-items:center;gap:9px}.arm-head i,.legend i{display:inline-block;background:var(--arm);border-radius:2px}.arm-head i{width:3px;height:22px}.arm[data-arm=baseline],.baseline{--arm:var(--gold)}.arm[data-arm=candidate],.candidate{--arm:var(--mint)}.parameter{font:11px/1.45 ui-monospace,monospace;color:var(--dim);margin:4px 0 0;min-height:16px;overflow-wrap:anywhere}.field{display:block;width:100%;height:clamp(115px,11vw,195px)}.arm-numbers{display:flex;gap:6px 22px;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:9px}.arm-numbers strong{display:block;font-weight:570;font-size:clamp(19px,2.2vw,32px);letter-spacing:-.055em;line-height:1.1}.arm-numbers small{font-size:11px}.readout-unit{font-size:.53em;letter-spacing:-.02em;color:var(--dim);font-weight:550}.dock{display:flex;align-items:center;gap:10px 17px;flex-wrap:wrap;padding:11px 16px;border:1px solid var(--rule);border-top:0;background:#102029;border-radius:0 0 8px 8px}.species{display:inline-flex;gap:2px}.species button{font-size:11px;padding:5px 8px}.key{display:flex;align-items:center;gap:5px;font:11px ui-monospace,monospace;color:var(--dim)}.key i{width:clamp(38px,5vw,80px);height:6px;border-radius:2px;background:linear-gradient(90deg,#15182e,#45316b,#a23f76,#e87958,#ffd286,#fff2c1)}.key-label{margin-left:4px}.dock label{margin-left:auto;font-size:12px;color:var(--dim)}#scrub{flex:1 1 100px;accent-color:var(--mint);min-width:80px}#clock{color:var(--ink);font:12px ui-monospace,monospace;min-width:60px}#play{min-width:71px;font-size:12px;font-weight:650}
+.analysis{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.8fr);gap:12px;margin-top:13px}.panel{border:1px solid var(--rule);border-radius:8px;background:#101e28;min-width:0;padding:15px 17px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.legend{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--dim)}.legend i{width:14px;height:2px;margin:0 4px 3px 0}.plot{width:100%;height:140px;display:block;margin-top:6px}.chart-tabs{display:flex;gap:4px;align-items:center}.chart-tabs button{font-size:11px}.research{display:grid;align-content:start;gap:8px}.research p{font-size:13px;color:#d7e2e0;overflow-wrap:anywhere}.research .kicker{margin-bottom:3px}.budget{border-top:1px solid var(--rule);margin-top:3px;padding-top:8px}.budget dl{display:grid;grid-template-columns:1fr auto;gap:3px 10px;margin:5px 0 0;font-size:12px}.budget dt{color:var(--dim)}.budget dd{margin:0}.method{margin-top:11px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:10px 0;font-size:13px;color:var(--dim)}.method summary{color:#dae7e4;cursor:pointer}.method p{margin:8px 0}.method dl{display:grid;grid-template-columns:100px 1fr;gap:5px 12px;font:12px/1.5 ui-monospace,monospace}.method dd{margin:0;overflow-wrap:anywhere}.method button{font-size:12px}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.muted{color:var(--quiet)}
+@media(max-width:850px){.hardware{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;padding:5px 15px;border-bottom:1px solid var(--rule)}.hardware img{height:66px;width:105px;grid-column:1;grid-row:1/3}.hardware h2,.hardware p{grid-column:2}.hardware h2{align-self:end}.hardware p{max-width:none;align-self:start}.deck{grid-template-columns:repeat(2,minmax(0,1fr))}.arm[data-arm=baseline]{border-left:0}.analysis{grid-template-columns:minmax(0,1.3fr) minmax(190px,.75fr)}.dock{gap:7px 10px}.lead{gap:10px}.lead p{font-size:13px}.plot{height:155px}}
+@media(max-width:590px){header{padding:10px 0}.lead{grid-template-columns:1fr;padding:15px 0}.delta{text-align:left;border:0;padding:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.delta b{font-size:26px}.hardware{padding:5px 8px}.hardware img{width:76px;height:52px}.hardware h2{font-size:14px}.hardware p{font-size:10px}.arm{padding:9px}.arm-head h2{font-size:15px}.arm-numbers{gap:5px 12px}.arm-numbers small{font-size:10px}.field{height:112px}.analysis{grid-template-columns:1fr}.dock{padding:7px}.dock label{margin-left:0}.key-label{display:none}.panel{padding:11px}.plot{height:140px}.parameter{font-size:10px}.lead h1{font-size:34px}}
+ .flow-strip{font-size:13px;padding:8px 0;color:#a8efda;font-weight:650}.energy-ledger{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 15px;margin:9px 0;color:#c8d7d8;font-size:12px}.energy-ledger b{color:#f3f5ee;display:block;font-size:17px}.ion-fates{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding-top:8px;font-size:12px}.delta small{display:block}.delta #precision{color:#a6b8bb;font-size:10px;margin-top:3px}@media(max-width:590px){.delta #precision{width:100%}}
+
+.deck{grid-template-columns:repeat(2,minmax(0,1fr))}.field{height:clamp(130px,16vw,240px)}.arm[data-arm=baseline]{border-left:0}.parameter{font:500 clamp(12px,1.1vw,16px)/1.5 system-ui}.phase{display:flex;gap:10px;align-items:center;margin:0 0 12px;font-size:13px;color:#c0d4d5}.phase b{color:#8ce1cf}.orbit-panel{display:grid;grid-template-columns:minmax(170px,36%) 1fr;align-items:center;gap:12px;margin-top:12px}.orbit-panel canvas{width:100%;height:145px;display:block}.orbit-panel p{color:var(--dim);max-width:72ch;margin-top:6px;font-size:14px}#source{font-size:12px}.arm{background:radial-gradient(ellipse at 40% 40%,#203944,#10212b)}@media(max-width:590px){.orbit-panel{grid-template-columns:1fr}.orbit-panel canvas{height:105px}.deck{grid-template-columns:1fr}.arm[data-arm=candidate]{border-left:0;border-top:1px solid var(--rule)}.field{height:125px}.lead h1{font-size:30px}}
+</style></head><body><main>
+<header><div class="brand"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><circle cx="15" cy="15" r="10"/><ellipse cx="15" cy="15" rx="13" ry="6" transform="rotate(-40 15 15)"/><circle cx="15" cy="15" r="3"/></svg>Fusion Pulse Lab</div><div id="solver" class="kicker"></div></header>
+<section class="lead"><div><h1>Can we keep the heat?</h1><p id="hypothesis"></p></div><div id="delta" class="delta"><b id="difference"></b><small id="differenceLabel"></small><small id="precision"></small></div></section>
+<div class="phase"><b id="phase"></b><span id="phaseInfo"></span></div><section class="deck" aria-label="Matched plasma experiments">
+
+<article class="arm" data-arm="baseline"><div class="arm-head"><i></i><h2>Baseline</h2></div><p class="parameter"></p><canvas class="field" role="img" aria-label="Baseline temperature cross-section"></canvas><div class="arm-numbers"><div><strong class="thermal"></strong><small>Thermal energy</small></div><div><strong class="temp"></strong><small class="temp-label"></small></div></div></article>
+<article class="arm" data-arm="candidate"><div class="arm-head"><i></i><h2>Candidate</h2></div><p class="parameter"></p><canvas class="field" role="img" aria-label="Candidate temperature cross-section"></canvas><div class="arm-numbers"><div><strong class="thermal"></strong><small>Thermal energy</small></div><div><strong class="temp"></strong><small class="temp-label"></small></div></div></article>
+</section>
+<div class="dock"><div class="species" role="group" aria-label="Temperature field"><button type="button" id="electrons" aria-pressed="true">Electrons</button><button type="button" id="ions" aria-pressed="false">Ions</button></div><button id="source" aria-pressed="true" title="Show where the external heat is deposited">Heating overlay</button><div class="key"><span>0</span><i></i><span id="colorMax"></span></div><button id="play" type="button">Replay</button><label for="scrub">Pulse time</label><input type="range" id="scrub" aria-label="Shared pulse time"><output id="clock"></output></div>
+<section class="panel orbit-panel" id="orbit-panel"><div><h2>Inside the magnetic field</h2><strong id="orbit-time"></strong><br><button type="button" id="orbit-toggle" aria-pressed="true">Particle tracks</button></div><div><p>Each dot follows a simulated deuterium ion. Its launch energy comes from the local ion temperature at heating shutoff. The bright trail shows where it has just been. The translucent vessel lets you follow it around the far side.</p><small>The orbit replay spans 80 microseconds while the heat replay spans the whole pulse and cooldown. These collisionless test ions move in an approximate magnetic field and do not affect the heat simulation.</small></div></section><div class="analysis" id="analysis"><section class="panel"><div class="panel-head"><h2 id="chartTitle">Stored thermal energy</h2><div class="legend"><span class="baseline"><i></i>Baseline</span><span class="candidate"><i></i>Candidate</span></div></div><canvas class="plot" id="plot" role="img" aria-label="Matched results plotted on the same axes"></canvas><div class="chart-tabs" role="group" aria-label="Paired chart"><button type="button" data-chart="energy" aria-pressed="true">Stored energy</button><button type="button" data-chart="cooling" aria-pressed="false">Heat lost after shutoff</button><button type="button" data-chart="temperature" aria-pressed="false">Radial profile</button><button type="button" data-chart="heating" aria-pressed="false">Heating power</button></div></section>
+<section class="panel research"><div><div class="kicker">Worker finding</div><p id="decision"></p></div><div><div class="kicker">Next experiment</div><p id="next"></p></div><div class="budget"><h3>Heating budget</h3><small id="budgetTime"></small><dl><dt>Baseline input</dt><dd id="baseBudget"></dd><dt>Candidate input</dt><dd id="candidateBudget"></dd></dl></div></section></div>
+<details class="method"><summary>Run details &amp; source data</summary><dl id="provenance"></dl><p>Turquoise overlays the Gaussian heating profile, with brightness scaled to the external pulse power. Its width and center come from each run. Temperature colors follow the recorded one-dimensional radial profiles. The circular sections illustrate normalized radius. Between recorded samples the display interpolates linearly. Stored thermal energy includes the plasma’s initial energy.</p><button id="download" type="button">Download paired run</button></details>
+</main><script id="orbit-record" type="application/json">__ORBITS_JSON__</script><script id="record" type="application/json">__PAIR_JSON__</script>
+<script>
+(()=>{
+'use strict';
+const r=JSON.parse(document.getElementById('record').textContent),$=s=>document.getElementById(s);
+const arms=['baseline','candidate'].map(k=>({key:k,data:r.arms[k],el:document.querySelector('[data-arm='+k+']'),color:k==='baseline'?'#eab68f':'#8ce1cf'}));
+const start=Math.max(...arms.map(a=>a.data.t_s[0])),end=Math.min(...arms.map(a=>a.data.t_s.at(-1)));
+const fixed=(v,n=3)=>Number(v).toLocaleString('en-US',{maximumSignificantDigits:n}),short=v=>typeof v==='string'?v:JSON.stringify(v);
+let t=r.outcome.at_s,field='te_keV',chart='energy',running=false,last=0,id=0;
+const peakPower=Math.max(1,...arms.map(a=>Math.max(...a.data.heating_MW)));
+let showHeating=true;
+const heat=['#15182e','#45316b','#a23f76','#e87958','#ffd286','#fff2c1'];
+function at(xs,x){let lo=0,hi=xs.length-1;if(x<=xs[0])return [0,0,0];if(x>=xs[hi])return [hi,hi,0];while(hi-lo>1){const m=(lo+hi)>>>1;if(xs[m]<=x)lo=m;else hi=m}return [lo,hi,(x-xs[lo])/(xs[hi]-xs[lo])]}
+const blend=(a,b,f)=>a+(b-a)*f;
+function value(a,col,stamp){const [l,h,f]=at(a.t_s,stamp);return blend(a[col][l],a[col][h],f)}
+function profile(a){const [l,h,f]=at(a.t_s,t);return a[field][l].map((v,i)=>blend(v,a[field][h][i],f))}
+function ceiling(v){if(v<=0)return 1;const power=10**Math.floor(Math.log10(v));return Math.ceil(v/power*2)/2*power}
+function maxList(v){return v.reduce((m,x)=>Math.max(m,x),0)}
+const scales={};for(const f of ['te_keV','ti_keV'])scales[f]=ceiling(Math.max(...arms.map(a=>a.data[f].reduce((m,row)=>Math.max(m,maxList(row)),0))));
+__CUTAWAY_JS__const orbitRecord=r.orbits ? structuredClone(r.orbits) : JSON.parse($('orbit-record').textContent);
+const engineering=!!r.orbit_outcome, wallDesign=r.experiment==='wall_design';
+let showOrbits=!!orbitRecord;
+const trackColors=['#9cffdf','#a8cafe','#ffd794','#dba9ff','#ff9a94','#eff7fc'];
+const orbitFraction=()=>Math.max(0,Math.min(1,(t-start)/(end-start)));
+$('orbit-toggle').onclick=()=>{showOrbits=!showOrbits;$('orbit-toggle').setAttribute('aria-pressed',String(showOrbits));draw()};
+$('orbit-panel').hidden=!orbitRecord;
+const charts={cooling:['Net heat lost since shutoff','cooldown_MJ','MJ'],energy:['Stored thermal energy','thermal_energy_MJ','MJ'],heating:['External heating power','heating_MW','MW'],temperature:['Radial temperature profile',null,'keV']};
+function plot(){
+ const [c,w,h]=ctx($('plot'));const x0=47,x1=w-18,y0=h-27,y1=15,radial=chart==='temperature',attr=charts[chart][1],unit=charts[chart][2];
+ const xMin=radial?0:chart==='cooling'?r.proposal.pulse_s:start,xMax=radial?1:end,yMax=radial?scales[field]:ceiling(Math.max(...arms.map(a=>maxList(a.data[attr]))));
+ const X=x=>x0+(x-xMin)/(xMax-xMin)*(x1-x0),Y=y=>y0-(y/yMax)*(y0-y1);
+ c.font='10px system-ui';c.textAlign='right';c.textBaseline='middle';c.lineWidth=.7;
+ for(let i=0;i<=2;i++){const val=yMax*i/2,y=Y(val);c.strokeStyle='#31434b';c.beginPath();c.moveTo(x0,y);c.lineTo(x1,y);c.stroke();c.fillStyle='#a8bfc1';c.fillText(fixed(val)+' '+unit,x0-5,y)}
+ for(const f of [0,.5,1]){c.textAlign=f===0?'left':f===1?'right':'center';c.fillStyle='#a8bfc1';const v=blend(xMin,xMax,f);c.fillText(radial?(f===0?'0 · core':f===1?'1 · edge':'ρ = 0.5'):fixed(v,4)+' s',X(v),h-9)}
+ for(const a of arms){const data=a.data,xs=radial?data.rho_norm:data.t_s,ys=radial?profile(data):data[attr];c.save();c.beginPath();c.rect(x0-1,y1-4,x1-x0+2,y0-y1+6);c.clip();c.strokeStyle=a.color;c.lineWidth=a.key==='baseline'?2.7:1.7;c.setLineDash(a.key==='candidate'?[5,3]:[]);c.beginPath();for(let i=0;i<xs.length;i++){if(!i)c.moveTo(X(xs[i]),Y(ys[i]));else c.lineTo(X(xs[i]),Y(ys[i]))}c.stroke();c.restore()}
+ if(!radial && chart!=='cooling'){
+   const off=X(r.proposal.pulse_s);c.fillStyle='rgba(153,204,193,.055)';c.fillRect(off,y1,Math.max(0,x1-off),y0-y1);
+   c.fillStyle='#b2cccc';c.textAlign='left';c.fillText('Heat off',Math.min(x1-40,off+4),y1+6);
+ }
+ if(!radial && t>=xMin){c.setLineDash([2,3]);c.strokeStyle='#becac9';c.beginPath();c.moveTo(X(t),y1);c.lineTo(X(t),y0);c.stroke();c.setLineDash([]);for(const a of arms){c.fillStyle=a.color;c.beginPath();c.arc(X(t),Y(value(a.data,attr,t)),3,0,2*Math.PI);c.fill()}}
+}
+function setNumber(el,num,unit){el.replaceChildren(document.createTextNode(num+' '));const u=document.createElement('span');u.className='readout-unit';u.textContent=unit;el.append(u)}
+function draw(){
+ for(const a of arms){
+   if(a.flow){
+      const times=a.data.t_s, energies=a.data.thermal_energy_MJ;
+      const lo=Math.min(at(times,t)[0],times.length-2),hi=lo+1;
+      const change=(energies[hi]-energies[lo])/(times[hi]-times[lo]);
+      const input=(a.data.injected_MJ[hi]-a.data.injected_MJ[lo])/(times[hi]-times[lo]);
+      a.flow.textContent='Heat in '+fixed(input,3)+' MW   ·   Net heat out '+fixed(input-change,3)+' MW';
+      a.flow.title='Sample interval energy balance: auxiliary input minus the change in stored energy per second. This includes all untracked net losses.';
+   }
+   if(a.map)plotTarget(a);
+   const vals=profile(a.data);cross(a,vals);setNumber(a.el.querySelector('.thermal'),fixed(value(a.data,'thermal_energy_MJ',t),5),'MJ');
+   setNumber(a.el.querySelector('.temp'),fixed(vals[0],4),'keV');a.el.querySelector('.temp-label').textContent=field==='te_keV'?'Inner electron temperature':'Inner ion temperature';
+ }
+ if(orbitRecord)$('orbit-time').textContent=(orbitFraction()*orbitRecord.duration_us).toFixed(1)+' / '+orbitRecord.duration_us+' µs';
+ const power=value(arms[0].data,'heating_MW',t);
+ $('phase').textContent=power>.001?'Heating on · '+fixed(power)+' MW':t>=(r.proposal?.pulse_s ?? end)?'Heating off':'Before the pulse';
+ $('phaseInfo').textContent=power>.001?(showHeating?'Turquoise shows where heat is being added.':'The heating overlay is hidden.'):(power<=.001 && t>start?'Watch the stored heat fall after the pulse.':'Both plasmas begin with the same temperature profile.');
+ $('colorMax').textContent=fixed(scales[field])+' keV';$('clock').textContent=t.toFixed(2)+' s';$('scrub').value=t;$('scrub').setAttribute('aria-valuetext',fixed(t,5)+' simulated seconds');
+ $('play').textContent=running?'Pause':t>=end-1e-9?'Replay':'Play';plot();
+}
+function halt(){running=false;cancelAnimationFrame(id)}
+let lastEnd=0;
+function loop(stamp){if(!running)return;if(document.hidden){resumeOnVisible=true;halt();draw();return}t=Math.min(end,t+(stamp-last)/1000*(end-start)/22);last=stamp;if(t>=end && stamp-lastEnd>1800){lastEnd=stamp;t=start;}else if(t<end){lastEnd=stamp;}draw();if(running)id=requestAnimationFrame(loop)}
+$('play').onclick=()=>{if(running){halt();draw();return}if(t>=end-1e-9)t=start;last=performance.now();running=true;draw();id=requestAnimationFrame(loop)};
+$('scrub').min=start;$('scrub').max=end;$('scrub').step=(end-start)/1200;$('scrub').oninput=()=>{halt();t=Number($('scrub').value);draw()};
+for(const [key,name] of [['electrons','te_keV'],['ions','ti_keV']])$(key).onclick=()=>{field=name;$('electrons').setAttribute('aria-pressed',String(name==='te_keV'));$('ions').setAttribute('aria-pressed',String(name==='ti_keV'));draw()};
+for(const b of document.querySelectorAll('[data-chart]'))b.onclick=()=>{chart=b.dataset.chart;$('chartTitle').textContent=charts[chart][0];document.querySelectorAll('[data-chart]').forEach(other=>other.setAttribute('aria-pressed',String(b===other)));plot()};
+$('plot').onclick=e=>{if(chart==='temperature')return;const box=e.target.getBoundingClientRect();t=blend(chart==='cooling'?r.proposal.pulse_s:start,end,Math.max(0,Math.min(1,(e.clientX-box.left-47)/(box.width-65))));halt();draw()};
+let resumeOnVisible=false;
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){resumeOnVisible=running;halt();draw()}
+ else if(resumeOnVisible){resumeOnVisible=false;running=true;last=performance.now();id=requestAnimationFrame(loop)}
+});
+const out=r.outcome,delta=out.delta;
+$('difference').textContent=(delta>0?'+':delta<0?'−':'')+fixed(Math.abs(delta),4)+' MJ';
+$('delta').dataset.sign=delta<0?'negative':'neutral';$('differenceLabel').textContent='Candidate minus baseline at '+fixed(out.at_s,5)+' s';
+$('hypothesis').textContent=r.hypothesis;$('decision').textContent=r.decision.interpretation;$('next').textContent=r.decision.next_question;
+const origin=r.origin==='test_fixture'?'Presentation test fixture':r.origin==='benchmark'?'Solver benchmark':r.turn!=null && r.session?'Hermes experiment · '+r.worker:'Published experiment · '+r.worker;
+$('solver').textContent=origin+' · TORAX '+r.solver.version+' / CPU';
+const ref=r.refinement;
+$('precision').textContent=ref&&Number.isFinite(ref.delta_discrepancy_MJ)?'Grid sensitivity '+fixed(ref.delta_discrepancy_MJ,5)+' MJ'+(!ref.sign_consistent?' · sign changes across grids':Math.abs(delta)<=ref.delta_discrepancy_MJ?' · difference within grid sensitivity':''):'Grid sensitivity unavailable';
+const loc=r.change.parameter==='gaussian_location';
+for(const a of arms){
+ const spec=a.data.config?.sources?.generic_heat ?? r.proposal?.[a.key];
+ if(!spec){a.el.querySelector('.parameter').textContent=r.change.parameter+' = '+short(r.change[a.key]);continue;}
+ a.el.querySelector('.parameter').textContent='Heat centered at '+fixed(spec.gaussian_location*100)+'% of the core-to-edge radius · width '+fixed(spec.gaussian_width*100)+'%';
+}
+const direction=loc?(r.change.candidate<r.change.baseline?'closer to the core':'closer to the edge'):(r.change.candidate<r.change.baseline?'into a narrower band':'over a wider band');
+$('hypothesis').textContent='Hermes '+(loc?'moved the heating ':'spread the heating ')+direction+'. Both plasmas started alike and received '+fixed(arms[0].data.injected_MJ.at(-1),4)+' MJ. After shutoff, the candidate held '+fixed(Math.abs(delta),4)+' MJ '+(delta<0?'less':'more')+' heat at '+fixed(out.at_s)+' s.';
+if(engineering){
+ const score=r.orbit_outcome, effect=wallDesign?score.wall_hits.candidate-score.wall_hits.baseline:score.candidate-score.baseline;
+ document.querySelector('h1').textContent=wallDesign?'Where do ions hit the wall?':'Which field keeps ions inside?';
+ $('solver').textContent='Hermes experiment · Ubuntu-05 · CPU orbit solver';
+ $('difference').textContent=(effect>0?'+':'')+effect+(wallDesign?' wall hits':' retained');
+ $('delta').dataset.sign=(wallDesign?-effect:effect)<0?'negative':'neutral';
+ $('differenceLabel').textContent='Candidate minus reference · 80 µs';
+ $('precision').textContent=r.orbit_refinement.statuses_agree?'All tracer fates agree at half the time step':'Tracer classifications change at half the time step';
+ $('hypothesis').textContent=r.hypothesis;
+ document.querySelector('#orbit-panel p').textContent=wallDesign?'The gold outline is the first wall. Each cross marks a simulated ion striking it. The same six deuterons start in both designs; the three edge probes launch at 2 keV. The heat replay is held fixed.':'Both arms launch the same six deuterons. A cross marks the first time an ion leaves the circular plasma boundary. The heating replay is held fixed.';
+ for(const a of arms){
+   const arm=orbitRecord.arms[a.key], wall=arm.wall;
+   a.el.querySelector('h2').textContent=wallDesign?(a.key==='baseline'?'Classic circular vessel':'Hermes vessel design'):(a.key==='baseline'?'Reference field':'Hermes field');
+   a.el.querySelector('.parameter').textContent=wallDesign?'Wall gap · inboard '+wall.inboard_mm+' mm · outboard '+wall.outboard_mm+' mm · vertical '+wall.vertical_mm+' mm':arm.B_T+' T on axis · '+arm.I_A/1e6+' MA plasma current';
+   const list=document.createElement('div');list.className='ion-fates';a.el.append(list);
+   const title=document.createElement('small');title.textContent='Outcomes at 80 µs';title.style.gridColumn='1 / -1';list.append(title);
+   for(const [i,tr] of arm.tracks.entries()){
+      const item=document.createElement('span');list.append(item);
+      item.textContent='D'+(i+1)+' · '+(tr.escaped?(wallDesign?'hit':'escaped')+' '+tr.exit.time_us.toFixed(2)+' µs':wallDesign?'clear':'retained');
+      item.style.color=tr.escaped?'#ffae98':'#a4e4cf';
+      if(wallDesign&&tr.escaped){
+       const detail=document.createElement('small');detail.style.display='block';
+       detail.textContent=tr.exit.impact_keV+' keV · '+tr.exit.from_normal_deg+'°';
+       item.append(detail);
+       item.title=tr.exit.W_atoms_per_incident_D!=null?'Estimated gross sputter yield: '+tr.exit.W_atoms_per_incident_D+' tungsten atoms per incident D':'Outside the measured sputtering range';
+      }
+   }
+ }
+}
+$('source').onclick=()=>{showHeating=!showHeating;$('source').setAttribute('aria-pressed',String(showHeating));draw()};
+$('budgetTime').textContent='Cumulative external heating at '+fixed(out.at_s,5)+' s';
+$('baseBudget').textContent=fixed(value(arms[0].data,'injected_MJ',out.at_s),6)+' MJ';$('candidateBudget').textContent=fixed(value(arms[1].data,'injected_MJ',out.at_s),6)+' MJ';
+const details=$('provenance');
+function argue(k,v){if(v===undefined||v===null||v==='')return;const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=typeof v==='object'?JSON.stringify(v):String(v);details.append(dt,dd)}
+if(orbitRecord){
+ const orbit=orbitRecord.arms.candidate;
+ argue('Particle model','Full Lorentz orbits, CPU Boris integration, '+orbitRecord.steps+' steps per tracer. Circular axisymmetric field with 1/R toroidal strength and an analytic poloidal component from total plasma current. No collisions, electric field or back-reaction.');
+ argue('Orbit inputs',orbit.R_m+' m major radius · '+orbit.a_m+' m minor radius · '+orbit.B_T+' T on axis · '+fixed(orbit.I_A/1e6)+' MA. Launch at '+orbit.launch_s+' s with kinetic energy equal to local ion temperature in energy units. Selected tracers per arm: '+orbit.tracks.length+'.');
+}
+if(wallDesign){
+ const info=document.createElement('p');info.textContent='Wall exposure uses the impact energy and angle from the orbit solver. For 2 keV deuterium on smooth tungsten from 0–75°, the model interpolates measured gross sputter yields. No fluence, redeposition, lifetime or net thickness loss is assumed.';
+ document.querySelector('.method').append(info);
+ argue('Wear data','Arredondo et al., Nuclear Materials and Energy 18 (2019) 72–76, Table 2 and Fig. 8. Sputter estimates are atoms per incident deuteron. An uncovered angle has no estimate.');
+}
+argue('Core transport',r.core_solve|| (engineering?'Shared parent TORAX reference':'Independent matched TORAX shots'));
+argue('Publication',r.published_utc);argue('Session',r.session);argue('Model limits',(r.limitations||[]).join(' '));argue('Worker',r.worker);argue('Turn',r.turn);argue('Pair',r.pair_id);argue('Predecessor',r.parent_pair_id);argue('Solver',r.solver.name+' '+r.solver.version+' · '+r.solver.device);argue('Changed input',r.change.parameter);
+for(const a of arms){argue(a.key+' grid',a.data.rho_norm.length+' radial samples · '+a.data.t_s.length+' recorded times');for(const k of ['config_sha256','source_sha256','output_sha256','netcdf_sha256','convergence','budget'])if(k in a.data)argue(a.key+' '+k.replace(/_/g,' '),a.data[k])}
+argue('Numerical checks',r.refinement||r.numerics||r.convergence);argue('Energy metric','Candidate minus baseline total plasma thermal energy at the comparison time. Resolution and solver tolerances affect small differences.');
+$('download').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=String(r.pair_id).replace(/[^a-z0-9_.-]/gi,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+// Core energy is the primary result in every mode. Orbit statistics remain secondary.
+const orbitPanel=$('orbit-panel');
+$('analysis').after(orbitPanel);
+const off=r.proposal.pulse_s;
+const losses=arms.map(a=>{
+ const data=a.data, shut=value(data,'thermal_energy_MJ',off), final=data.thermal_energy_MJ.at(-1);
+ const loss=shut-final, seconds=end-off;
+ // Derived plot data stays outside the recorded publication.
+ a.data={...data,cooldown_MJ:data.thermal_energy_MJ.map((v,i)=>data.t_s[i]<off?0:shut-v)};
+ const ledger=document.createElement('div');ledger.className='energy-ledger';
+ for(const [label,v,unit] of [['Applied heat',data.injected_MJ.at(-1),'MJ'],['Stored at shutoff',shut,'MJ'],['Net heat lost in cooldown',loss,'MJ'],['Mean cooling power',loss/seconds,'MW']]){
+    const item=document.createElement('span'),n=document.createElement('b');item.textContent=label;n.textContent=fixed(v,4)+' '+unit;item.append(n);ledger.append(item);
+ }
+ a.el.querySelector('.arm-numbers').after(ledger);
+ const flow=document.createElement('div');flow.className='flow-strip';a.el.querySelector('.arm-numbers').before(flow);a.flow=flow;
+ return loss;
+});
+const lossDiff=losses[1]-losses[0];
+document.querySelector('h1').textContent='How fast does the plasma lose heat?';
+$('difference').textContent=Math.abs(lossDiff)<1e-8?'Same cooling':fixed(Math.abs(lossDiff),4)+' MJ '+(lossDiff<0?'less':'more');
+$('differenceLabel').textContent='Candidate heat loss over '+fixed(end-off)+' s of cooldown';
+$('delta').dataset.sign=lossDiff>0?'negative':'neutral';
+if(engineering){
+ const score=r.orbit_outcome;
+ const fate=wallDesign?score.wall_hits.baseline+' → '+score.wall_hits.candidate+' first-wall strikes':score.baseline+' → '+score.candidate+' ions retained';
+ const compare=wallDesign?'Hermes changed the first-wall clearance.':('Hermes changed '+(r.change.parameter==='B_T'?'the toroidal field':'the plasma current')+'.');
+ $('hypothesis').textContent=compare+' '+(r.core_solve==='matched_fields'?'TORAX ran both field settings with matched auxiliary heating.':'Both cutaways replay one core heat solution; this comparison isolates particle trajectories.')+' Among six probes: '+fate+'.';
+ $('precision').textContent=r.orbit_refinement.statuses_agree?'Particle outcomes agree at both step sizes':'Particle outcomes depend on step size';
+ if(r.core_solve==='matched_fields')document.querySelector('#orbit-panel p').textContent='Each field setting has its own TORAX heat solution. Both orbit runs use the same six launch velocities. A cross marks the first time a tracer leaves the plasma boundary.';
+}
+document.querySelector('#budgetTime').textContent='Input over the pulse. The plasma already contains heat at the start.';
+let mapQuantity='surface_C';
+function plotTarget(a){
+ const sim=r.exhaust[a.key],[lo,hi,f]=at(a.data.t_s,t),[c,w,h]=ctx(a.map),n=sim.bins;
+ const low=mapQuantity==='surface_C'?100:0,peakKey=mapQuantity==='surface_C'?'peak_surface_C':'peak_flux_MW_m2';
+ const max=Math.max(...arms.map(x=>r.exhaust[x.key].summary[peakKey])),unit=mapQuantity==='surface_C'?'°C':'MW/m²';
+ const frameEnergy=key=>blend(sim.frames[lo][key],sim.frames[hi][key],f);
+ const coreNow=value(a.data,'thermal_energy_MJ',t)-a.data.thermal_energy_MJ[0];
+ a.liveEnergy.textContent='At '+t.toFixed(2)+' s · Core '+(coreNow<0?'':'+')+coreNow.toFixed(6)+' MJ'+(sim.frames[hi].wall_delta_MJ!=null?' · Wall +'+frameEnergy('wall_delta_MJ').toFixed(6)+' MJ':'');
+ const values=sim.frames[lo][mapQuantity].map((v,j)=>blend(v,sim.frames[hi][mapQuantity][j],f));
+ const x=88,extent=Math.max(3,w-x-8);
+ c.font='12px system-ui';c.textBaseline='middle';c.textAlign='left';
+ for(let row=0;row<3;row++){
+   const y=12+row*28, count=row===2?1:n;
+   c.fillStyle='#e2efed';c.fillText(['Inner target','Outer target','First wall'][row],2,y+8);
+   for(let j=0;j<count;j++){const v=values[row*n+j];c.fillStyle=heatColor(Math.sqrt(Math.max(0,(v-low)/(max-low||1))));c.fillRect(x+j/count*extent,y,extent/count+.45,16)}
+ }
+ c.fillStyle='#aac5c8';c.font='10px system-ui';c.fillText('Strike line',x,101);c.textAlign='right';c.fillText('1.2 m along target',w-8,101);
+ if(a.hoverCell!=null){
+   const j=a.hoverCell,region=j===2*n?'First wall':j<n?'Inner target':'Outer target';
+   a.mapRead.textContent=region+(j===2*n?'':' · '+((j%n+.5)*sim.length_m/n).toFixed(3)+' m from strike')+' · '+values[j].toFixed(3)+' '+unit;
+ }else a.mapRead.textContent='Hot spot now '+fixed(Math.max(...values),5)+' '+unit+' · shared scale '+fixed(low)+'–'+fixed(max,5)+' '+unit+' (square root)';
+}
+if(r.exhaust){
+ document.querySelector('h1').textContent='Where does the exhaust heat land?';
+ $('hypothesis').textContent='Both concepts received '+fixed(r.exhaust.baseline.summary.input_MJ,6)+' MJ of auxiliary heat. Follow the strike line across each target, or switch to heat flux to see how concentrated the load is. The outer target receives 70% of the exhaust in both designs.';
+ argue('Hermes hypothesis',r.hypothesis);
+ const diff=r.exhaust.candidate.summary.peak_surface_C-r.exhaust.baseline.summary.peak_surface_C;
+ $('difference').textContent=(diff>0?'+':'')+diff.toFixed(2)+' °C';
+ $('differenceLabel').textContent='Change in hottest surface over the pulse';
+ $('precision').textContent='Core and wall energy changes below';
+ const controls=document.createElement('div');controls.className='chart-tabs';controls.style.marginBottom='12px';
+ const buttons=[];
+ for(const [q,label] of [['surface_C','Surface temperature'],['flux_MW_m2','Incident heat flux']]){
+   const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',String(q===mapQuantity));buttons.push([b,q]);
+   b.onclick=()=>{mapQuantity=q;for(const [el,k] of buttons)el.setAttribute('aria-pressed',String(k===q));draw()};
+   controls.append(b);
+ }
+ document.querySelector('.deck').before(controls);
+ for(const a of arms){
+    const sim=r.exhaust[a.key],s=sim.summary,d=sim.design,section=document.createElement('section');
+    a.el.querySelector('h2').textContent=a.key==='baseline'?'Classic reference':'Hermes design';
+    a.el.querySelector('.parameter').textContent='Strike radius '+fixed(d.major_m*d.outer_radius_ratio,4)+' m · flux expansion '+d.flux_expansion+'× · incidence '+d.incidence_deg+'° · tungsten '+d.armor_mm+' mm';
+    a.map=document.createElement('canvas');a.map.style.cssText='width:100%;height:113px;display:block';a.map.setAttribute('aria-label','Heat map from the strike line along the inner and outer targets, and the uniform first wall');
+    a.map.onpointermove=event=>{
+      const box=a.map.getBoundingClientRect(),x=event.clientX-box.left-88,row=Math.floor((event.clientY-box.top-12)/28);
+      const col=Math.floor(x/(box.width-96)*sim.bins);
+      a.hoverCell=row>=0&&row<=2&&col>=0&&col<sim.bins?(row===2?2*sim.bins:row*sim.bins+col):null;plotTarget(a);
+    };
+    a.map.onpointerleave=()=>{a.hoverCell=null;plotTarget(a)};
+    a.mapRead=document.createElement('small');a.liveEnergy=document.createElement('div');a.liveEnergy.style.cssText='font-size:12px;color:#ccebdd;margin-top:4px';section.append(a.map,a.mapRead,a.liveEnergy);a.el.querySelector('.field').after(section);
+    const ledger=document.createElement('div');ledger.className='energy-ledger';
+    for(const [label,v,unit] of [['Core heat change',s.core_delta_MJ,'MJ'],['Wall heat change',s.wall_delta_MJ,'MJ'],['Heat to coolant',s.coolant_MJ,'MJ'],['Peak target / surface',s.peak_surface_C,'°C'],['Peak uniform first wall',Math.max(...sim.frames.map(fr=>fr.surface_C.at(-1))),'°C'],['Final core ion temperature',s.final_core_keV*11.604518,'million K']]){
+      const item=document.createElement('span'),b=document.createElement('b');item.textContent=label;b.textContent=(label.includes('change')&&v>0?'+':'')+v.toFixed(6)+' '+unit;item.append(b);ledger.append(item);
+    }
+    section.append(ledger);
+    const core=document.createElement('p');core.style.cssText='font-size:12px;color:#c9d8d9;margin:6px 0';
+    core.textContent='Core ions '+a.data.ti_keV[0][0].toFixed(4)+' → '+s.final_core_keV.toFixed(4)+' keV · major/minor radii '+d.major_m+'/'+d.minor_m+' m · '+d.field_T+' T · '+d.current_MA+' MA';
+    section.append(core);
+    const sensitivity=document.createElement('small');sensitivity.textContent='Peak shift on grid refinement: '+sim.peak_grid_difference_C.toFixed(1)+' °C';section.append(sensitivity);
+    if(s.peak_surface_C>=3422){const warn=document.createElement('strong');warn.textContent='Solid tungsten limit exceeded. This model omits melting.';section.append(warn)}
+    argue(a.key+' heat ledger',s);argue(a.key+' blueprint',d);argue(a.key+' peak grid change',sim.peak_grid_difference_C+' °C');
+ }
+ const note=document.createElement('p');note.textContent='Attached-exhaust model. Inner and outer tungsten targets receive 20% and 70% of net core exhaust. The remaining 10% heats a uniform first wall. Each strip shows a toroidally averaged surface; local cooling is calculated through the armor to a 100 °C coolant. Fixed transport gives no target-to-core feedback. Energy values are simulation outputs; extra digits indicate accounting precision.';
+ const energy= document.createElement('p');energy.style.cssText='font-weight:600;margin:10px 0';
+ const b=r.exhaust.baseline.summary,c=r.exhaust.candidate.summary;
+ const signed=v=>(v<0?'':'+')+v.toFixed(6);
+ energy.textContent='Candidate minus reference: '+signed(c.core_delta_MJ-b.core_delta_MJ)+' MJ core energy change · '+signed(c.wall_delta_MJ-b.wall_delta_MJ)+' MJ wall storage · '+signed(c.coolant_MJ-b.coolant_MJ)+' MJ to coolant.';
+ document.querySelector('.dock').after(energy,note);
+}
+
+new ResizeObserver(draw).observe(document.querySelector('.deck'));
+if(!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches){t=start;running=true;last=performance.now();id=requestAnimationFrame(loop)}
+draw();
+})();
+</script></body></html>

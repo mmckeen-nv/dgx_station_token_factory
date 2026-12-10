@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DGX Station Cluster · Dual core preview</title><link rel="stylesheet" href="/cluster-preview.css"></head><body>
+<canvas id="scene" aria-label="Simulated request and response paths for Beam and Flint"></canvas>
+<header><div><span class="overline">DGX STATION CLUSTER</span><h1>Two models. One cluster.</h1><p>Drag to orbit · scroll to zoom</p></div><a href="/">↙ Return to dashboard</a></header>
+<div class="preview-badge">DESIGN PREVIEW <span>Illustrative routing · no inference sent</span></div>
+<div id="shell" aria-hidden="true"><div class="shell-ring"></div><div class="shell-ring second"></div></div>
+<div id="beam" class="model"><div class="lattice"></div><div class="model-label"><small>REASONING MODEL</small><strong>Beam</strong><span class="model-state">Waiting for first token</span></div></div>
+<div id="flint" class="model"><div class="lattice"></div><div class="model-label"><small>SMALL MODEL</small><strong>Flint</strong><span class="model-state">Streaming response</span></div></div>
+<div id="router"><span class="router-mark">⌘</span><div><small>ROUTING PREVIEW</small><strong>NVIDIA Switchyard</strong></div></div>
+<div id="targets"></div>
+<footer><div class="legend"><span><i class="beam-dot"></i>Beam route</span><span><i class="flint-dot"></i>Flint route</span><span>● Inbound → orbit → streamed replies</span></div><div class="controls"><button id="motion">Pause preview</button><button id="reset">Reset view</button></div><p>Model availability and routing are staged. Live integration will require model IDs on Switchyard request events.</p></footer>
+<script src="/slingshot.js"></script><script src="/cluster-preview.js"></script></body></html>

@@ -1,0 +1,11 @@
+[Unit]
+Description=Linux swarm routing and worker telemetry
+[Service]
+Type=simple
+WorkingDirectory=%h/work/linux-grafana-20261124
+ExecStart=%h/work/linux-grafana-20261124/.venv/bin/python exporter.py
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=yes
+[Install]
+WantedBy=default.target

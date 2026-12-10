@@ -1,0 +1,12 @@
+{
+  "project_id": "REPLACE_WITH_ASSIGNED_PROJECT_ID",
+  "status": "blocked-prerequisite",
+  "fidelity": "geometry-only",
+  "hypothesis": "Write a falsifiable hypothesis before running the experiment.",
+  "next_experiment_reason": "Identify the uncertainty or failed criterion addressed by the next experiment.",
+  "solver": {"name": null, "version": null, "command": null, "exit_code": null},
+  "artifacts": [],
+  "fields": {},
+  "verification": [],
+  "blockers": ["Replace with the specific missing solver, material card, terrain asset or validation dataset. Do not turn placeholders into a completed run."]
+}

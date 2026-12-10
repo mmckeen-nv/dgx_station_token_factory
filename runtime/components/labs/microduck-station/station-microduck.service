@@ -1,0 +1,14 @@
+[Unit]
+Description=Isaac Lab MicroDuck worker controller
+Requires=station-microduck.socket
+After=station-microduck.socket
+[Service]
+User=microduck
+Group=microduck
+WorkingDirectory=__DGX_SERVICE_ROOT__/microduck
+EnvironmentFile=/etc/station-microduck.env
+Environment=PATH=/usr/local/bin:/usr/bin:/bin:/usr/lib/wsl/lib
+ExecStart=/usr/bin/python3 __DGX_SERVICE_ROOT__/microduck/runtime.py
+Restart=on-failure
+NoNewPrivileges=true
+UMask=0022

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AEC · Live guest desktop</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#11191b;color:#e7efee;font:14px system-ui,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:9px 15px;background:#192428;border-bottom:1px solid #37494a;flex-wrap:wrap}
+strong{font-size:15px}#status{font-size:13px;color:#b4cac7;margin-right:auto}button,a{font:inherit;font-size:13px;color:inherit;background:#28393b;border:1px solid #536d6b;border-radius:5px;padding:6px 10px;cursor:pointer;text-decoration:none}
+button:disabled{opacity:.55}button[aria-pressed=true]{color:#c8efaa;border-color:#8fbf77}#screen{flex:1;min-height:0;min-width:0}
+#desktop{flex:1;min-height:0;position:relative}#screen,#preview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}[hidden]{display:none}
+</style>
+<header><strong>AEC guest desktop</strong><span id="status" role="status">Connecting to FreeCAD and Hermes…</span><a id="open" hidden href="/" target="_blank" rel="noopener">Open guest desktop ↗</a><button id="take" aria-pressed="false" disabled>Take control</button><button id="full">Full screen</button></header>
+<main id="desktop" aria-label="Windows guest desktop"><img id="preview" hidden alt="Current guest desktop"><div id="screen" hidden></div></main>
+<script type="module">
+__PREVIEW_SCRIPT__
+const embedded='__PAGE_MODE__'==='watch',key='__PAGE_KEY__';
+const screen=document.querySelector('#screen'),take=document.querySelector('#take'),status=document.querySelector('#status');
+document.querySelector('#open').hidden=!embedded;take.hidden=embedded;
+let client,stopPreview,requestClock,generation=0;
+// The guest's window-layout task places the real Hermes Desktop on the left
+// and the working application on the right of its 1080p desktop.
+const view=new URL(location.href).searchParams.get('view');
+const ownerPane=view==='hermes' && !embedded;
+const projectPane=view==='project' && embedded;
+const region=ownerPane || projectPane;
+const desktop=document.getElementById('desktop');
+const preview=document.getElementById('preview');
+if(region){
+    desktop.style.overflow='hidden';
+    const title=ownerPane?'Hermes Desktop':(location.port==='39119'?'ParaView':'FreeCAD');
+    document.querySelector('header strong').textContent=title;
+    desktop.setAttribute('aria-label',title);
+    document.getElementById('open').hidden=true;
+    document.getElementById('full').hidden=true;
+}
+function placeCrop(){
+    if(!region)return;
+    const fw=client?._fbWidth || preview.naturalWidth || 1920;
+    const fh=client?._fbHeight || preview.naturalHeight || 1080;
+    const divider=Math.max(510,Math.round(fw*.34));
+    const x=projectPane?divider:0, cw=projectPane?fw-divider:divider;
+    // Exclude the shared Windows taskbar from either application's viewport.
+    const ch=Math.round(fh*1032/1080);
+    const s=Math.min(desktop.clientWidth/cw,desktop.clientHeight/ch);
+    if(!s)return;
+    const left=(desktop.clientWidth-cw*s)/2-x*s, top=(desktop.clientHeight-ch*s)/2;
+    const clip='inset(0 '+((fw-x-cw)*s)+'px '+((fh-ch)*s)+'px '+(x*s)+'px)';
+    for(const el of [preview,screen]){
+        Object.assign(el.style,{width:(fw*s)+'px',height:(fh*s)+'px',left:left+'px',top:top+'px',right:'auto',bottom:'auto',clipPath:clip});
+    }
+}
+if(region){
+    preview.addEventListener('load',placeCrop);
+    new ResizeObserver(placeCrop).observe(desktop);
+}
+
+function stop(){
+    generation++;
+    stopPreview?.();stopPreview=null;
+    clearInterval(requestClock);
+    if(client){const old=client;client=null;old.disconnect()}
+    screen.hidden=true;
+}
+function watch(notice){
+    stop();take.disabled=false;take.textContent='Take control';take.setAttribute('aria-pressed','false');
+    if(document.hidden)return;
+    status.textContent=notice||'Loading guest preview…';
+    stopPreview=startDesktopPreview(document.querySelector('#preview'),'/snapshot.jpg',(available,hasFrame)=>{
+        status.textContent=notice||(available?'Preview · every 10 seconds':hasFrame?'Reconnecting · showing last frame':'Waiting for guest desktop…');
+    });
+}
+async function takeControl(){
+    const current=generation;
+    take.disabled=true;status.textContent='Connecting to the guest desktop…';
+    try{
+        const reply=await fetch('/session',{method:'POST',headers:{'Content-Type':'application/json','X-AEC-Console':key},body:JSON.stringify({mode:'control'}),signal:AbortSignal.timeout(4000)});
+        if(!reply.ok)throw Error(reply.status===409?'Another tab has control.':reply.status===403?'Reload to renew the console session.':'Guest VNC unavailable.');
+        const session=await reply.json();
+        const {default:RFB}=await import('/novnc/core/rfb.js');
+        const isAec = document.title.startsWith('AEC');
+        const {encodings} = await import('/novnc/core/encodings.js');
+        // For the AEC text desktop, send complete changed pixel rectangles.
+        // CopyRect and lossy image encodings can leave gray strips in the chat.
+        class AecDesktop extends RFB {
+            _sendEncodings() {
+                RFB.messages.clientEncodings(this._sock, [
+                    encodings.encodingZlib, encodings.encodingRaw,
+                    encodings.pseudoEncodingCompressLevel0 + this.compressionLevel,
+                    encodings.pseudoEncodingDesktopSize, encodings.pseudoEncodingExtendedDesktopSize,
+                    encodings.pseudoEncodingLastRect, encodings.pseudoEncodingCursor,
+                    encodings.pseudoEncodingContinuousUpdates, encodings.pseudoEncodingFence,
+                    encodings.pseudoEncodingQEMUExtendedKeyEvent, encodings.pseudoEncodingExtendedMouseButtons,
+                    encodings.pseudoEncodingExtendedClipboard, encodings.pseudoEncodingDesktopName,
+                ]);
+            }
+        }
+        const Desktop = isAec ? AecDesktop : RFB;
+        if(current!==generation)return;
+        stopPreview?.();stopPreview=null;screen.hidden=false;
+        const ws=new URL('/rfb/'+session.ticket,location.href);ws.protocol=location.protocol==='https:'?'wss:':'ws:';
+        client=new Desktop(screen,ws.href,{shared:true,credentials:{password:session.password}});
+        client.scaleViewport=true;client.resizeSession=false;client.qualityLevel=7;client.compressionLevel=2;client.background='#11191b';
+        client.addEventListener('connect',()=>{
+            if(current!==generation)return;
+            take.disabled=false;take.textContent='Release control';take.setAttribute('aria-pressed','true');
+            status.textContent='Mouse and keyboard connected';
+            // Pipeline incremental updates when the server lacks continuous updates.
+            if (!isAec) requestClock=setInterval(()=>{
+                if(!client._enabledContinuousUpdates&&client._rfbConnectionState==='connected'){
+                    RFB.messages.fbUpdateRequest(client._sock,true,0,0,client._fbWidth,client._fbHeight);
+                }
+            },25);
+            placeCrop(); client.focus();
+        });
+        client.addEventListener('disconnect',()=>{if(current===generation)watch('Control disconnected · 10-second preview')});
+    }catch(error){if(current===generation)watch(error.message)}
+}
+take.onclick=()=>client?watch():takeControl();
+document.querySelector('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+document.addEventListener('visibilitychange',()=>{watch();if(ownerPane&&!document.hidden)takeControl();});
+window.addEventListener('pagehide',stop);
+window.addEventListener('pageshow',e=>{if(e.persisted){watch();if(ownerPane&&!document.hidden)takeControl();}});
+watch();placeCrop();if(ownerPane&&!document.hidden)takeControl();
+</script></html>

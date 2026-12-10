@@ -1,0 +1,12 @@
+[Unit]
+Description=Station demo workers
+After=network.target
+[Service]
+ExecStart=/usr/bin/python3 -u __DGX_OPT_ROOT__/fleet_supervisor.py
+Restart=on-failure
+RestartSec=10
+MemoryMax=48G
+CPUQuota=1600%
+TasksMax=8192
+[Install]
+WantedBy=multi-user.target

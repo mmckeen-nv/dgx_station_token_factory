@@ -1,0 +1,16 @@
+[Unit]
+Description=CFD Windows guest access to local Station Switchyard
+After=tokenfactory-model-broker.service
+[Service]
+WorkingDirectory=__DGX_OPT_ROOT__
+ExecStart=/usr/bin/python3 -u __DGX_OPT_ROOT__/cfd_station_gateway.py
+Environment=GUEST_TOKEN_FILE=/etc/tokenfactory-cfd/guest-token
+Environment=GUEST_MODEL_SOCKET=/run/tokenfactory-cfd/model.sock
+Environment=GUEST_BROKER_PORT=39118
+Environment=GUEST_TOOL_REFERENCE=/etc/tokenfactory-cfd/tools.txt
+RuntimeDirectory=tokenfactory-cfd
+RuntimeDirectoryMode=0700
+Restart=on-failure
+RestartSec=3
+[Install]
+WantedBy=multi-user.target

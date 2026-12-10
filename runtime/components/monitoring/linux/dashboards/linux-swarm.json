@@ -1,0 +1,1582 @@
+{
+  "uid": "linux-swarm",
+  "title": "Linux Swarm Telemetry",
+  "tags": [
+    "constellation",
+    "linux"
+  ],
+  "timezone": "browser",
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "editable": false,
+  "graphTooltip": 1,
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "type": "table",
+      "id": 25,
+      "title": "Configured models",
+      "description": "Models configured for this swarm, including local standby engines and hosted routes. Routing state is independent of token throughput.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 11
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "max by (location, model, model_id, status) (swarm_model_info)",
+          "format": "table",
+          "editorMode": "code",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Location",
+            "desc": false
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Value": true
+            },
+            "indexByName": {
+              "model": 0,
+              "location": 1,
+              "status": 2,
+              "model_id": 3
+            },
+            "renameByName": {
+              "model": "Model",
+              "location": "Location",
+              "status": "Routing state",
+              "model_id": "Model ID"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "inspect": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Location"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 76
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Routing state"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Model"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 145
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Model ID"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 300
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 5,
+      "title": "Output by model",
+      "description": "Generated tokens per second. Local output comes from the serving engine. Hosted output uses successful completion receipts. A gap means no measurement.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 11
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "sum by (model, location) ((sum by (series) (label_replace(rate(vllm:generation_tokens_total[$__rate_interval]), \"series\", \"$1\", \"model_name\", \"(.+)\")) * on (series) group_left (model, location) max by (series, model, location) (swarm_model_info{location=\"Local\"})) or (sum by (series) (label_replace(rate(swarm_hosted_completion_tokens_total[$__rate_interval]), \"series\", \"$1\", \"model\", \"(.+)\")) * on (series) group_left (model, location) max by (series, model, location) (swarm_model_info{location=\"Hosted\"}))) or on (model, location) (max by (model, location) (swarm_model_info) * (0/0))",
+          "range": true,
+          "editorMode": "code",
+          "legendFormat": "{{model}} · {{location}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: tok/s",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "id": 26,
+      "title": "Routes to Beam · 5 min",
+      "description": "Switchyard route events that selected Beam in the preceding five minutes, including subsequent selections within a request.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "w": 7,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "sum(swarm_beam_routes_5m)",
+          "instant": true,
+          "range": false,
+          "editorMode": "code",
+          "legendFormat": "Routes to Beam"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "yellow"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "type": "bargauge",
+      "id": 27,
+      "title": "Beam routing reasons · 5 min",
+      "description": "Each dispatch to Beam is counted once under its recorded routing reason. Only reasons observed in the window are shown.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 7,
+        "y": 11,
+        "w": 17,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "sort_desc(swarm_beam_routes_5m > 0)",
+          "instant": true,
+          "range": false,
+          "editorMode": "code",
+          "legendFormat": "{{reason}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "yellow"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": false,
+        "valueMode": "color",
+        "namePlacement": "left",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "id": 1,
+      "title": "Local output",
+      "description": "Generated tokens from both local vLLM engines, including classifier inference.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "sum(rate(vllm:generation_tokens_total[$__rate_interval]))",
+          "legendFormat": "Local",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: tok/s",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "light-blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "area",
+        "colorMode": "value",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "type": "stat",
+      "id": 2,
+      "title": "Hosted output",
+      "description": "Completion tokens reported by hosted endpoints, credited when successful receipts arrive.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 17,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "sum(rate(swarm_hosted_completion_tokens_total[$__rate_interval]))",
+          "legendFormat": "Hosted",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: tok/s",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "light-blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "area",
+        "colorMode": "value",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "type": "stat",
+      "id": 3,
+      "title": "Workers with a reply · 5 min",
+      "description": "Distinct sandbox and VM workers with a successful model receipt. Tool-only activity is outside this count. Collection begins at exporter startup.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 17,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "sum((time() - swarm_worker_last_success_timestamp_seconds) < bool 300)",
+          "legendFormat": "Workers",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "light-blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "area",
+        "colorMode": "value",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "type": "stat",
+      "id": 4,
+      "title": "Local requests waiting",
+      "description": "Requests waiting at the two local model engines.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 17,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "sum(vllm:num_requests_waiting)",
+          "legendFormat": "Waiting",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "light-blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "area",
+        "colorMode": "value",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "type": "stat",
+      "id": 16,
+      "title": "Classifier calls to Muse",
+      "description": "Actual completed HTTP attempts since instrumentation, including timeouts and invalid replies.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 5,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "sum(swarm_classifier_calls_total)",
+          "legendFormat": "Calls",
+          "range": false,
+          "editorMode": "code",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "light-blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "type": "stat",
+      "id": 17,
+      "title": "Verdict cache hits",
+      "description": "Reused Switchyard verdicts. Each hit avoided a Muse inference call.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 5,
+        "y": 21,
+        "w": 5,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "swarm_classifier_cache_hits_total",
+          "legendFormat": "Hits",
+          "range": false,
+          "editorMode": "code",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "light-blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "type": "stat",
+      "id": 18,
+      "title": "Muse routing prompt tokens",
+      "description": "Cumulative prompt tokens from Muse usage receipts. Includes any engine prefix-cache reuse.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 21,
+        "w": 5,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "swarm_classifier_tokens_total{kind=\"prompt\"}",
+          "legendFormat": "Prompt",
+          "range": false,
+          "editorMode": "code",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "light-blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "type": "stat",
+      "id": 19,
+      "title": "Muse routing output tokens",
+      "description": "Cumulative generated tokens from Muse classifier receipts.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 15,
+        "y": 21,
+        "w": 5,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "swarm_classifier_tokens_total{kind=\"generated\"}",
+          "legendFormat": "Generated",
+          "range": false,
+          "editorMode": "code",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "light-blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "type": "stat",
+      "id": 20,
+      "title": "Missing usage receipts",
+      "description": "These calls may have used additional tokens that Muse did not report.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 21,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "swarm_classifier_missing_usage_total",
+          "legendFormat": "Unknown",
+          "range": false,
+          "editorMode": "code",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "light-blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 21,
+      "title": "Classifier activity",
+      "description": "Outcomes per minute. Busy skips are neither calls nor cache hits.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "60 * rate(swarm_classifier_calls_total[$__rate_interval])",
+          "legendFormat": "Muse · {{outcome}}",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "60 * rate(swarm_classifier_cache_hits_total[$__rate_interval])",
+          "legendFormat": "Verdict cache hit",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "60 * rate(swarm_classifier_busy_skips_total[$__rate_interval])",
+          "legendFormat": "Busy · skipped",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: /min",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 22,
+      "title": "Latency added per Muse classifier call",
+      "description": "Wall time through the Muse request and local verdict parsing. Includes failed calls and timeouts. Percentiles are histogram estimates. Cache hits are excluded.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 25,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "rate(swarm_classifier_call_seconds_sum[$__rate_interval]) / rate(swarm_classifier_call_seconds_count[$__rate_interval])",
+          "legendFormat": "Mean",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(swarm_classifier_call_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "p50",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(swarm_classifier_call_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "p95",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 2,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 23,
+      "title": "Muse tokens used for routing",
+      "description": "Reported prompt and generated tokens per second for classifier requests only.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "rate(swarm_classifier_tokens_total[$__rate_interval])",
+          "legendFormat": "{{kind}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: tok/s",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 24,
+      "title": "Classifier time per first route",
+      "description": "Classifier seconds across all attempts divided by first routes in the same interval. An aggregate estimate across the swarm, including routes that skipped the classifier.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 33,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "sum(rate(swarm_classifier_call_seconds_sum[$__rate_interval])) / sum(rate(swarm_first_routes_total[$__rate_interval]))",
+          "legendFormat": "Amortized classifier time",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 3,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 6,
+      "title": "Local time to first token · p95",
+      "description": "vLLM engine perspective. Excludes routing, agent admission and network transit.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 41,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le,engine_name) (rate(vllm:time_to_first_token_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "{{engine_name}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 7,
+      "title": "Switchyard time to first route",
+      "description": "Elapsed time between matching admission and first route events, before the chosen model responds.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 49,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "histogram_quantile(0.5, sum by (le,tier) (rate(swarm_first_route_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "{{tier}} · p50",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le,tier) (rate(swarm_first_route_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "{{tier}} · p95",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 8,
+      "title": "Switchyard first choices",
+      "description": "First selected destination per admitted request. The Routes to Beam panel also counts subsequent Beam selections.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 49,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "60 * sum by (model) (rate(swarm_first_routes_total[$__rate_interval]))",
+          "legendFormat": "{{model}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: req/min",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 9,
+      "title": "Engine load",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 57,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "vllm:num_requests_running",
+          "legendFormat": "{{engine_name}} · running",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "vllm:num_requests_waiting",
+          "legendFormat": "{{engine_name}} · waiting",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 10,
+      "title": "Local queue and end-to-end latency · p95",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 57,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le,engine_name) (rate(vllm:request_queue_time_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "{{engine_name}} · queue",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le,engine_name) (rate(vllm:e2e_request_latency_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "{{engine_name}} · end to end",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 11,
+      "title": "Worker inference completions",
+      "description": "Each worker is counted at its owning sandbox or guest gateway. Hosted and local responses are both included.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 65,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "60 * sum by (outcome) (rate(swarm_worker_calls_total[$__rate_interval]))",
+          "legendFormat": "{{outcome}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: calls/min",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 12,
+      "title": "Stage decisions by evidence",
+      "description": "Stage evidence can include reused verdicts. The classifier panels measure actual inference.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 65,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "60 * sum by (source) (rate(swarm_stage_decisions_total[$__rate_interval]))",
+          "legendFormat": "{{source}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: decisions/min",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 13,
+      "title": "Station 1 free GPU memory",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 73,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "swarm_head_gpu_free_bytes",
+          "legendFormat": "Free GPU memory",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 14,
+      "title": "Local KV cache occupancy",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 73,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "vllm:kv_cache_usage_perc",
+          "legendFormat": "{{engine_name}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 15,
+      "title": "Telemetry source health",
+      "description": "1 means the scrape or source read succeeded. 0 means collection failed.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "linux-prom"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 73,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "up{job=\"vllm\"}",
+          "legendFormat": "{{engine_name}} scrape",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "up{job=\"swarm\"}",
+          "legendFormat": "Worker exporter scrape",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "linux-prom"
+          },
+          "expr": "swarm_source_readable",
+          "legendFormat": "{{source}} reader",
+          "range": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    }
+  ],
+  "version": 3
+}

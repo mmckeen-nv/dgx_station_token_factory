@@ -1,0 +1,11 @@
+[Unit]
+Description=Expire withdrawn worker publications
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 __DGX_OPT_ROOT__/retain_publications.py
+ExecStart=/usr/bin/python3 __DGX_OPT_ROOT__/retire_scratch.py --apply
+Nice=15
+CPUQuota=25%
+MemoryMax=256M
+IOSchedulingClass=idle
+NoNewPrivileges=true

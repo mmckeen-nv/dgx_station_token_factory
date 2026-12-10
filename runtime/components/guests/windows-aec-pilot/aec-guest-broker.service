@@ -1,0 +1,14 @@
+[Unit]
+Description=Windows AEC guest access to its station worker model socket
+After=tokenfactory-model-broker.service
+[Service]
+ExecStart=/usr/bin/python3 __DGX_OPT_ROOT__/aec_guest_broker.py
+Environment=AEC_TOKEN_FILE=/etc/tokenfactory-aec/guest-token
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+[Install]
+WantedBy=multi-user.target

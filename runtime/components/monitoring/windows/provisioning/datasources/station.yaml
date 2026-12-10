@@ -1,0 +1,9 @@
+apiVersion: 1
+datasources:
+  - name: Windows Station
+    uid: station-prom
+    type: prometheus
+    access: proxy
+    url: http://__DGX_LOOPBACK__:39091
+    isDefault: true
+    editable: false

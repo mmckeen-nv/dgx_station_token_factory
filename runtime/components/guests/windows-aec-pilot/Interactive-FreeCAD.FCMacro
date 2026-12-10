@@ -1,0 +1,60 @@
+"""Local, same-user FreeCAD GUI command inbox for the Hermes pilot."""
+import builtins
+import contextlib
+import hashlib
+import io
+import json
+import os
+import traceback
+from pathlib import Path
+import FreeCAD as App
+import FreeCADGui as Gui
+from PySide import QtCore
+
+work = Path.home()/'Documents'/'AEC'
+source = work/'Cliff-House-working.FCStd'
+if not source.is_file():
+    raise RuntimeError('No working copy')
+Gui.activateWorkbench("PartWorkbench")
+opened = App.openDocument(str(source))
+Gui.activeDocument().activeView().viewAxonometric()
+Gui.activeDocument().activeView().fitAll()
+root = Path(os.environ['LOCALAPPDATA'])/'AEC'/'cad-console'
+root.mkdir(exist_ok=True, parents=True)
+inbox = root/'inbox'
+receipts = root/'receipts'
+inbox.mkdir(exist_ok=True)
+receipts.mkdir(exist_ok=True)
+def write_json(path,data):
+    tmp=path.with_suffix('.tmp')
+    tmp.write_text(json.dumps(data,indent=2),encoding='utf-8')
+    os.replace(tmp,path)
+def cad_import(name, globals=None, locals=None, fromlist=(), level=0):
+    if level == 0 and name in ('App', 'Gui'):
+        return {'App':App, 'Gui':Gui}[name]
+    return builtins.__import__(name, globals, locals, fromlist, level)
+def service():
+    commands=sorted(inbox.glob('*.py'))
+    if not commands:return
+    path=commands[0]
+    running=path.with_suffix('.running')
+    path.rename(running)
+    output=io.StringIO()
+    raw=running.read_bytes()
+    result={'command':path.name,'sha256':hashlib.sha256(raw).hexdigest()}
+    try:
+        with contextlib.redirect_stdout(output):
+            exec(compile(raw,str(path),'exec'),{'__builtins__':dict(vars(builtins), __import__=cad_import), 'App':App,'Gui':Gui,'__name__':'__main__','work':work,'Path':Path})
+        Gui.updateGui()
+        result['ok']=True
+    except Exception:
+        result.update(ok=False,error=traceback.format_exc()[-6000:])
+    result.update(output=output.getvalue()[-16000:],activeDocument=App.ActiveDocument.FileName if App.ActiveDocument else None)
+    running.replace(receipts/path.name)
+    write_json(receipts/(path.stem+'.json'),result)
+timer=QtCore.QTimer(Gui.getMainWindow())
+timer.setInterval(600)
+timer.timeout.connect(service)
+timer.start()
+App._aec_guest_gui_timer=timer
+write_json(root/'ready.json',{'pid':os.getpid(),'opened':opened.FileName,'freecadVersion':App.Version()[:3]})

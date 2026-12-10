@@ -1,0 +1,38 @@
+{
+  "repo": "RecursiveSI/flint-nvfp4-gguf",
+  "revision": "6ec43e19b565fc8d560e2d04985d7724f20673bf",
+  "config_repo": "RecursiveSI/flint",
+  "config_revision": "2a247be0c0aec895ccb0ac7ca92229ec6df37288",
+  "files": [
+    {
+      "path": "flint-nvfp4.gguf",
+      "bytes": 22863084160,
+      "sha256": "97cc8009ff9b132d5cf3c488e6767962bb5a5dc158a90ed661bbbddf876b8bde"
+    },
+    {
+      "path": "config/chat_template.jinja",
+      "bytes": 2328,
+      "sha256": "7940f4ffa3275c36caa4a582f845aaad79da11018b3961e8fbcad6ae29733466"
+    },
+    {
+      "path": "config/config.json",
+      "bytes": 2451,
+      "sha256": "a57c33d11f725099105b657043c113149763066d204fd472d0b2ee399abc2ba7"
+    },
+    {
+      "path": "config/generation_config.json",
+      "bytes": 202,
+      "sha256": "a499c71895e008abd572558a5ad5904feaed92cf2a3b6e2cb0e9cabf03b96ed3"
+    },
+    {
+      "path": "config/tokenizer.json",
+      "bytes": 10879128,
+      "sha256": "a263cce0b7e2b03f7ee07ce809783ef4b47f160c3f268a4ea1524f638da45b68"
+    },
+    {
+      "path": "config/tokenizer_config.json",
+      "bytes": 30439,
+      "sha256": "159ac88217e90ffd0a4a294726048bb302829e82e1958dc85bb203aa79138fbf"
+    }
+  ]
+}

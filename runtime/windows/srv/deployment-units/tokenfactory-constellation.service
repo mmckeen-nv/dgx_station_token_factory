@@ -1,0 +1,10 @@
+[Unit]
+Description=Windows DGX Station TokenFactory constellation
+After=network.target
+[Service]
+WorkingDirectory=__DGX_SERVICE_ROOT__
+ExecStart=__DGX_OPT_ROOT__/cpu-venv/bin/python -u __DGX_SERVICE_ROOT__/run_service.py constellation
+Restart=on-failure
+RestartSec=5
+[Install]
+WantedBy=multi-user.target

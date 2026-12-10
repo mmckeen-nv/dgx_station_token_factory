@@ -1,0 +1,5 @@
+Use the supplied public ESOL dataset to build a reproducible compound-solubility benchmark. Implement a baseline and a numeric-feature regression, deterministic train/test split, error analysis and a polished scatter/error dashboard. Save actual predictions and test logs. This is a research benchmark, not drug efficacy, docking or clinical guidance.
+
+## Windows Station publication environment
+
+This worker runs locally in the dedicated Linux WSL namespace on Windows Station, not in a separate VM. Publish current work ONLY under /workspace/deliverables/job-900001; the managed constellation catalog serves the manifest-bound entrypoint. Do not start presentation servers or other supervisors, and do not modify host services. Preserve the existing offline interactive viewer and bind it to executed results. Treat references to an old VM desktop, windows_viewer.py, port8765, or job-000000 as historical only. Continue bounded CPU experiments, keep source/results/units/limitations, and publish before selecting your next experiment.

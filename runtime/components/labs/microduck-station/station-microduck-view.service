@@ -1,0 +1,20 @@
+[Unit]
+Description=Interactive Isaac Lab policy playback for MicroDuck
+After=network.target
+[Service]
+User=microduck
+Group=microduck
+WorkingDirectory=__DGX_SERVICE_ROOT__/microduck/IsaacLab
+EnvironmentFile=/etc/station-microduck.env
+Environment=MICRODUCK_ROOT=__DGX_SERVICE_ROOT__/microduck
+Environment=PATH=/usr/local/bin:/usr/bin:/bin:/usr/lib/wsl/lib
+Environment=PYTHONUNBUFFERED=1
+ExecCondition=/usr/bin/test ! -e __DGX_SERVICE_ROOT__/state/PAUSE
+ExecCondition=/usr/bin/test ! -e __DGX_SERVICE_ROOT__/microduck/STOP
+ExecCondition=/usr/bin/test ! -e __DGX_SERVICE_ROOT__/microduck/visualizer/STOP
+ExecStart=__DGX_SERVICE_ROOT__/microduck/IsaacLab/.venv/bin/python __DGX_SERVICE_ROOT__/microduck/play_visualizer.py
+Restart=on-failure
+RestartSec=15
+NoNewPrivileges=true
+[Install]
+WantedBy=multi-user.target

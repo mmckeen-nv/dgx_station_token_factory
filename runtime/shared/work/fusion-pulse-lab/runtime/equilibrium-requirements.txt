@@ -1,0 +1,8 @@
+freegs==0.8.2
+numpy==1.26.4
+scipy==1.13.1
+matplotlib==3.9.4
+contourpy==1.3.2
+h5py==3.14.0
+freeqdsk==0.5.2
+shapely==2.2.0

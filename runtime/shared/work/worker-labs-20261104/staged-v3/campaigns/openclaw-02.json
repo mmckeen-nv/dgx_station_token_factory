@@ -1,0 +1,243 @@
+{
+  "owner": "openclaw-02",
+  "state": "staged",
+  "projects": [
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "citation-baseline",
+      "owner": "openclaw-02",
+      "title": "Citation \u00b7 baseline",
+      "family": "retrieval",
+      "objective": "Audit technical answers against exact passages and document revisions; measure unsupported claims and conflicting evidence.",
+      "experiments": [
+        "Use a licensed, approved offline corpus; report actual document/page/chunk counts and hashes. Do not pad corpus size with duplicates.",
+        "Build held-out labeled queries with answerable, unanswerable, near-duplicate, contradictory and superseded-document cases. Do not generate expected answers from the system under test.",
+        "Publish actual ranked hits, scores with method/units, query and excerpt text, page/section/span citations, latency traces, Recall@k/MRR/nDCG where labels support them, and grounded-answer error analysis.",
+        "Make a document desk with a ranked evidence list, full passage context, revision diff and evaluation matrix. No decorative embedding balls or fictional confidence scores."
+      ],
+      "required_data": [
+        "Approved corpus manifest and licensing",
+        "Held-out relevance/answerability labels and their authorship",
+        "Index/model/config versions with resource measurements"
+      ],
+      "required_fields": [
+        "query_text",
+        "rank",
+        "document_id",
+        "page",
+        "span_start",
+        "span_end",
+        "excerpt",
+        "score",
+        "score_method",
+        "retrieval_ms",
+        "judgment"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "citation-hard-cases",
+      "owner": "openclaw-02",
+      "title": "Citation \u00b7 hard cases",
+      "family": "retrieval",
+      "objective": "Audit technical answers against exact passages and document revisions; measure unsupported claims and conflicting evidence.",
+      "experiments": [
+        "Use a licensed, approved offline corpus; report actual document/page/chunk counts and hashes. Do not pad corpus size with duplicates.",
+        "Build held-out labeled queries with answerable, unanswerable, near-duplicate, contradictory and superseded-document cases. Do not generate expected answers from the system under test.",
+        "Publish actual ranked hits, scores with method/units, query and excerpt text, page/section/span citations, latency traces, Recall@k/MRR/nDCG where labels support them, and grounded-answer error analysis.",
+        "Make a document desk with a ranked evidence list, full passage context, revision diff and evaluation matrix. No decorative embedding balls or fictional confidence scores."
+      ],
+      "required_data": [
+        "Approved corpus manifest and licensing",
+        "Held-out relevance/answerability labels and their authorship",
+        "Index/model/config versions with resource measurements"
+      ],
+      "required_fields": [
+        "query_text",
+        "rank",
+        "document_id",
+        "page",
+        "span_start",
+        "span_end",
+        "excerpt",
+        "score",
+        "score_method",
+        "retrieval_ms",
+        "judgment"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "citation-scale-and-drift",
+      "owner": "openclaw-02",
+      "title": "Citation \u00b7 scale and drift",
+      "family": "retrieval",
+      "objective": "Audit technical answers against exact passages and document revisions; measure unsupported claims and conflicting evidence.",
+      "experiments": [
+        "Use a licensed, approved offline corpus; report actual document/page/chunk counts and hashes. Do not pad corpus size with duplicates.",
+        "Build held-out labeled queries with answerable, unanswerable, near-duplicate, contradictory and superseded-document cases. Do not generate expected answers from the system under test.",
+        "Publish actual ranked hits, scores with method/units, query and excerpt text, page/section/span citations, latency traces, Recall@k/MRR/nDCG where labels support them, and grounded-answer error analysis.",
+        "Make a document desk with a ranked evidence list, full passage context, revision diff and evaluation matrix. No decorative embedding balls or fictional confidence scores."
+      ],
+      "required_data": [
+        "Approved corpus manifest and licensing",
+        "Held-out relevance/answerability labels and their authorship",
+        "Index/model/config versions with resource measurements"
+      ],
+      "required_fields": [
+        "query_text",
+        "rank",
+        "document_id",
+        "page",
+        "span_start",
+        "span_end",
+        "excerpt",
+        "score",
+        "score_method",
+        "retrieval_ms",
+        "judgment"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    }
+  ]
+}

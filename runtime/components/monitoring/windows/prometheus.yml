@@ -1,0 +1,6 @@
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: windows-station
+    static_configs:
+      - targets: ['__DGX_LOOPBACK__:39092']

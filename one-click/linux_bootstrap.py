@@ -34,6 +34,8 @@ def main():
                     shutil.rmtree(work)
     args = sys.argv[1:]
     sys.path.insert(0,str(release))
+    if args[:1] == ['--stage-runtime']:
+        return subprocess.call([sys.executable, str(release/'runtime/materialize.py'), 'linux', *args[1:]])
     from configure import configure, settings_path
     site = settings_path()
     if args == ['--configure'] or (not args and not site.exists() and not archive.with_name('site.linux.json').is_file()):

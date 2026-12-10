@@ -1,0 +1,78 @@
+#!/bin/sh
+set -eu
+tool=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if test -x /state/city-radio-runtime/.venv/bin/python; then
+  py=/state/city-radio-runtime/.venv/bin/python
+  llvm=19
+else
+  py=__DGX_OPT_ROOT__/venv/bin/python
+  llvm=20
+fi
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 CITY_RADIO_THREADS=2
+usage() {
+  cat <<'HELP'
+Current experiment (fixed 400 mW per tower, always on, four locked channels):
+  plan-network placement CITY OUTPUT_DIRECTORY YOUR_PROPOSAL.json
+  plan-network inspect CITY
+  plan-network proposal YOUR_PROPOSAL.json --help
+
+Your JSON specifies hypothesis, counts, sweeps, order_seed and
+minimum_gain_pp_per_tower. Optionally give a site_pool and explicit first_moves.
+Inspect prints training-only site diagnostics and zero-based candidate coordinates.
+Previous joint power/placement experiments:
+  plan-network advance OUTPUT_DIRECTORY [--order-seed INTEGER]
+
+Start a new 24-tower deployment with ray-traced links:
+  plan-network CITY OUTPUT_DIRECTORY [--sweeps N] [--order-seed INTEGER]
+
+Use the network-plan directory in the current job. Advance tries a new
+site and power search order and records whether the existing plan wins.
+Cities: boston, tokyo, helsinki, seattle, vancouver, singapore.
+HELP
+}
+case "${1:-}" in --help|-h) usage; exit 0 ;; esac
+if test "${1:-}" = proposal; then
+  shift
+  exec "$py" "$tool/write_proposal.py" "$@"
+fi
+if test "${1:-}" = advance; then
+  shift
+  case "${1%/}" in */network-plan|network-plan)
+    echo "Current 6G commission fixes power and channel. Read $tool/placement-commission.md, inspect training sites, then run plan-network placement CITY CURRENT_NETWORK_PLAN YOUR_PROPOSAL.json. To reproduce a historical power search use another directory." >&2
+    exit 2 ;;
+  esac
+  exec "$py" "$tool/advance_network.py" "$@"
+fi
+mode=legacy
+case "${1:-}" in placement|inspect) mode=$1; shift ;; esac
+case "${1:-}" in boston|tokyo|helsinki|seattle|vancouver|singapore) city=$1 ;; *) usage >&2; exit 2 ;; esac
+case "$mode" in
+  inspect) test "$#" = 1 || { usage >&2; exit 2; } ;;
+  placement) test "$#" = 3 || { usage >&2; exit 2; }; out=$2; proposal=$3 ;;
+  legacy) test "$#" -ge 2 || { usage >&2; exit 2; }; out=$2; shift 2 ;;
+esac
+if test "$mode" = legacy; then
+  case "${out%/}" in */network-plan|network-plan)
+    echo "The current network-plan output uses fixed power and channels. Use plan-network placement CITY OUTPUT_DIRECTORY YOUR_PROPOSAL.json. Run historical joint power searches in a separate output directory." >&2
+    exit 2 ;;
+  esac
+fi
+export DRJIT_LIBLLVM_PATH=/usr/lib/aarch64-linux-gnu/libLLVM.so.$llvm.1
+seed=${NETWORK_SEED:-17}
+samples=${NETWORK_SAMPLES:-12000}
+case "$seed:$samples" in *[!0-9:]*) echo "Use numeric seed and sample count" >&2; exit 2 ;; esac
+cache=$tool/network-cache/$city-$seed-$samples
+mkdir -p "$cache"
+(
+  flock -x 9
+  if ! test -s "$cache/links.json" || ! test -s "$cache/receiver-rays.json"; then
+    "$py" "$tool/bounded_cpu.py" "$py" "$tool/trace_sites.py" "$tool/data-v2/$city.json" "$cache" --seed "$seed" --samples "$samples"
+  fi
+) 9>"$cache/compute.lock"
+if test "$mode" = inspect; then
+  exec "$py" "$tool/inspect_placement.py" "$cache/links.json"
+fi
+if test "$mode" = placement; then
+  exec "$py" "$tool/placement_study.py" "$cache/links.json" "$tool/data-v2/$city.json" "$out" "$proposal"
+fi
+"$py" "$tool/plan_network.py" "$cache/links.json" "$tool/data-v2/$city.json" "$out" "$@"

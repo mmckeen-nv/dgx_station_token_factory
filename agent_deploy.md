@@ -2,6 +2,10 @@
 
 There are two deployment modes. Use **rehearsal** on a Station that is already serving a demo. It runs one new native OpenCode task through local inference and opens the resulting artifact in an isolated copy of that platform’s constellation project viewer. Use **fleet** on dedicated installation targets. It provisions services and guests and can install host packages, enable Windows features and change networking. The fleet path needs the platform media described below.
 
+## Stage the dashboard and demo software
+
+Both launch packages carry the platform runtime source, including the actual fleet overview and worker backend. From a checkout, use `python3 runtime/materialize.py PLATFORM --list-settings` to generate the private runtime profile. For a rehearsal beside a live swarm, use the isolated render and HTTP checks in the [runtime guide](runtime/README.md). These run independently of the full fleet provisioning steps. For a fleet, pass the rendered release to the site integration adapter described below and verify fresh work after activation.
+
 ## Which release to run
 
 | Target | Start here | Execution account |
@@ -88,4 +92,4 @@ The authorized isolated test reuses existing local inference and the native harn
 
 ## Rebuild from source
 
-Run `one-click/Build-Windows.ps1` on Windows to build the AnyCPU .NET executable. From the source tree, run `python3 one-click/build_release.py --windows-exe /path/to/Deploy-Swarm-Windows.exe` to assemble both distributables and their SHA-256 list under `dist/one-click`. The builder packages an explicit file list. Verify the resulting SHA-256 values before distributing a new build.
+Run `one-click/Build-Windows.ps1` on Windows to build the AnyCPU .NET executable. From the source tree, run `python3 one-click/build_release.py --windows-exe /path/to/Deploy-Swarm-Windows.exe` to assemble both distributables and their SHA-256 list under `dist/one-click`. The builder packages the launcher files, platform manifest, shared runtime and matching deployment components. The smoke test checks the served HTML and referenced scripts and styles. Verify the resulting SHA-256 values before distributing a new build.

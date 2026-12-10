@@ -1,0 +1,74 @@
+"""Read-only geometry comparison inside FreeCAD; opens the candidate twice."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import FreeCAD as App
+if App.GuiUp:
+    import FreeCADGui as Gui
+
+base = Path(os.environ['AEC_REFERENCE']).resolve(strict=True)
+predecessor = Path(os.environ.get('AEC_PREDECESSOR') or base).resolve(strict=True)
+candidate = Path(os.environ['AEC_REVISION']).resolve(strict=True)
+report = Path(os.environ['AEC_VERIFY_REPORT'])
+if candidate in (base, predecessor) or candidate.suffix.lower() != '.fcstd':
+    raise ValueError('Separate native candidate required')
+def digest(path):
+    with path.open('rb') as file:
+        return hashlib.sha256(file.read()).hexdigest()
+if digest(base) != 'b34c82ff5c2772740e7bc257f7d8164babbed679d048d6265c81793ad0c23d8a':
+    raise ValueError('Incorrect house reference')
+def signature(document):
+    objects = {}
+    for obj in document.Objects:
+        shape = getattr(obj,'Shape',None)
+        if shape is not None and not shape.isNull():
+            if not shape.isValid():
+                raise ValueError('Invalid shape: '+obj.Name)
+            # Triangulate in document coordinates, at the same tolerance for both files.
+            vertices, triangles = shape.tessellate(.01)
+            points = [tuple(round(axis,6) for axis in (p.x,p.y,p.z)) for p in vertices]
+            faces = sorted(tuple(sorted(points[i] for i in triangle)) for triangle in triangles)
+            metric = [round(shape.Volume,8),round(shape.Area,8),len(shape.Edges),faces]
+        else:
+            mesh = getattr(obj,'Mesh',None)
+            if mesh is None or not mesh.CountFacets:continue
+            metric = sorted(tuple(sorted(tuple(round(c,6) for c in pt) for pt in facet.Points)) for facet in mesh.Facets)
+        objects[obj.Name] = hashlib.sha256(repr(metric).encode()).hexdigest()
+    return objects
+def load(path):
+    doc=App.openDocument(str(path))
+    doc.recompute()
+    return doc,signature(doc)
+original, before = load(predecessor)
+App.closeDocument(original.Name)
+first, after = load(candidate)
+App.closeDocument(first.Name)
+second, reopened = load(candidate)
+if after != reopened:raise ValueError('Geometry changed on reopen')
+added = sorted(after.keys()-before.keys())
+removed = sorted(before.keys()-after.keys())
+changed = sorted(n for n in before.keys() & after.keys() if before[n] != after[n])
+if not (added or changed):raise ValueError('No added or modified geometric objects')
+overlaps = []
+for name in added:
+    member = second.getObject(name)
+    shape = getattr(member, 'Shape', None)
+    if shape is None or shape.isNull() or shape.Volume <= 0:
+        continue
+    for other in second.Objects:
+        target = getattr(other, 'Shape', None)
+        if other.Name not in before or getattr(other, 'Group', []) or target is None or target.isNull():
+            continue
+        if not shape.BoundBox.intersect(target.BoundBox):
+            continue
+        common = abs(shape.common(target).Volume)
+        if common > max(abs(shape.Volume) * 1e-6, 1e-9):
+            overlaps.append(dict(added=name, existing=other.Name, volumeMm3=common, fractionOfAdded=common/abs(shape.Volume)))
+if App.GuiUp:
+    Gui.activeDocument().activeView().viewAxonometric()
+    Gui.activeDocument().activeView().fitAll()
+    Gui.updateGui()
+report.write_text(json.dumps(dict(referenceSha256=digest(base),revisionSha256=digest(candidate),
+    comparedWith=str(predecessor),predecessorSha256=digest(predecessor),referenceObjects=len(before),reopenedObjects=len(reopened),added=added,removed=removed,
+    changed=changed,intersectionsWithExistingLeafSolids=overlaps,reopenedPath=second.FileName),indent=2))

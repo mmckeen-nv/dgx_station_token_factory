@@ -1,0 +1,9 @@
+[Unit]
+Description=Assigned robotics worker's MicroDuck training socket
+[Socket]
+ListenStream=__DGX_STATE_ROOT__/workers/ubuntu-04/state/microduck.sock
+SocketMode=0660
+ExecStartPost=/bin/chown 1000 __DGX_STATE_ROOT__/workers/ubuntu-04/state/microduck.sock
+RemoveOnStop=yes
+[Install]
+WantedBy=sockets.target

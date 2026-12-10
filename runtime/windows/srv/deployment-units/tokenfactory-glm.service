@@ -1,0 +1,13 @@
+[Unit]
+Description=Token Factory GLM 5.3 Flash qualification server
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=__DGX_OPT_ROOT__
+ExecStart=/bin/bash __DGX_OPT_ROOT__/serve-glm.sh
+TimeoutStopSec=20
+KillMode=control-group
+
+[Install]
+WantedBy=multi-user.target

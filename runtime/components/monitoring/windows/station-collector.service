@@ -1,0 +1,10 @@
+[Unit]
+Description=Read-only Windows Station model and broker telemetry
+After=network.target
+[Service]
+ExecStart=/usr/bin/python3 __DGX_OPT_ROOT__/grafana-collect.py
+Nice=10
+Restart=on-failure
+RestartSec=15
+[Install]
+WantedBy=multi-user.target

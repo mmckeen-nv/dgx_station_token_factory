@@ -21,3 +21,9 @@ deployment.json
 *.publications.json
 *.vhdx
 *.qcow2
+*.safetensors
+*.gguf
+*.ckpt
+*.iso
+*.vhd
+*.pth

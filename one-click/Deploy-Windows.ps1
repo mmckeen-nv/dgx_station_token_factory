@@ -1,6 +1,19 @@
 [CmdletBinding()]
-param([string]$Site, [switch]$Plan, [switch]$Configure)
+param([string]$Site, [switch]$Plan, [switch]$Configure, [string]$StageRuntime, [string]$Distro, [switch]$Isolated)
 $ErrorActionPreference = 'Stop'
+if ($StageRuntime) {
+    if ($Distro -notmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]*$') {throw 'Supply the WSL distribution name with -Distro'}
+    if ($Isolated.IsPresent -eq [bool]$Site) {throw 'Choose -Isolated or supply a private runtime profile with -Site'}
+    function ConvertTo-WslPath([string]$Path) {
+        $result = & wsl.exe -d $Distro --exec wslpath -a $Path
+        if ($LASTEXITCODE -ne 0) {throw "Cannot map path into WSL: $Path"}
+        return ($result | Select-Object -Last 1).Trim()
+    }
+    $script = ConvertTo-WslPath (Join-Path $PSScriptRoot 'runtime\materialize.py')
+    $opts = if ($Isolated) { @('--isolated') } else { @('--site',(ConvertTo-WslPath (Resolve-Path -LiteralPath $Site).Path)) }
+    & wsl.exe -d $Distro --exec python3 $script windows $StageRuntime @opts
+    exit $LASTEXITCODE
+}
 $personal = Join-Path $env:LOCALAPPDATA 'DGXTokenFactory\site.windows.json'
 $adjacent = Join-Path $PSScriptRoot 'site.windows.json'
 if ($Configure -or (-not $Site -and -not (Test-Path $personal) -and -not (Test-Path $adjacent))) {

@@ -1,0 +1,53 @@
+#station-grafana-button,#architecture-view-toggle{color:#b5e784;border:1px solid #76b90077;background:#101f22f2;font:600 11px var(--nvidia-font,"NVIDIA Sans",sans-serif);padding:9px 15px;cursor:pointer}
+#architecture-view-toggle[aria-pressed=true]{border-color:#76b900;box-shadow:0 0 18px #76b90018}
+body.architecture-focused #core,body.architecture-focused #windows,body.architecture-focused #space,body.architecture-focused #flights,body.architecture-focused #agent-rain,body.architecture-focused .orbit-controls,body.architecture-focused #focus-tools{visibility:hidden;pointer-events:none}
+body.architecture-focused>.activity-card,body.architecture-focused>.quality-card,body.architecture-focused>.performance-footer{display:none}
+body.architecture-focused #universe{height:100dvh;min-height:0;flex:1 1 auto}
+#architecture-world{position:absolute;inset:0 205px 0 0;z-index:112;display:flex;flex-direction:column;gap:10px;padding:92px 30px 22px;background:radial-gradient(ellipse at 50% 27%,#15312433,transparent 58%),#0a101a;color:#dce7f1;font-family:var(--nvidia-font,"NVIDIA Sans",sans-serif);box-sizing:border-box;overflow:auto}
+#architecture-world[hidden]{display:none}
+.arch-status{position:absolute;top:64px;right:34px;display:flex;align-items:center;gap:7px;color:#8ea2b4;font-size:10px;letter-spacing:.025em}
+.arch-status-dot{height:5px;width:5px;flex:none;border-radius:50%;background:#687c8c}
+#architecture-world[data-telemetry=live] .arch-status-dot{background:#99cc53;box-shadow:0 0 8px #76b90055}
+.arch-drawing{flex:1;min-height:390px;min-width:0;display:flex;align-items:flex-start;justify-content:center}
+.arch-drawing svg{display:block;width:100%;height:100%;min-height:0;overflow:visible}
+.arch-node{cursor:pointer;outline:none}
+.arch-node>rect:first-child{transition:stroke .22s,filter .22s}
+.arch-node:hover>rect:first-child,.arch-node:focus-visible>rect:first-child,.arch-node.selected>rect:first-child{stroke:#99cb5d;filter:drop-shadow(0 0 7px #76b90020)}
+.arch-node:focus-visible>rect:first-child{stroke-width:2}
+.arch-node-title{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.arch-node-copy{font-size:17px;font-weight:400;fill:#a5b8c8;letter-spacing:0}
+.arch-node.compact .arch-node-title{font-size:20px}
+.arch-node.compact .arch-node-copy{font-size:16px}
+.arch-node[data-node=workers] .arch-node-title{font-size:30px;fill:#dce8f1}
+.arch-node[data-node=workers] .arch-node-copy{font-size:17px}
+.arch-node[data-node=workers] text:nth-of-type(3){font-size:21px;fill:#c8d7e4}
+.arch-node[data-node=router] .arch-node-title{font-size:28px}
+.arch-node[data-node=router] .arch-node-copy{font-size:18px}
+.arch-node[data-node=station1] .arch-node-copy,.arch-node[data-node=station2] .arch-node-copy{font-size:15px}
+.arch-node[data-node^=nic] .arch-node-title{font-size:19px}
+.arch-node[data-node^=nic] .arch-node-copy{font-size:14px}
+.arch-layer-label{font-size:13px;font-weight:600;letter-spacing:.13em;fill:#7891a7}
+.arch-allocation{font-size:16px;fill:#8c9fb0}
+.arch-policy-order{font-size:15px;fill:#879d91;letter-spacing:.025em}
+.arch-service-title{font-size:18px;font-weight:500;fill:#c5d3df}
+.arch-cloud-model{font-size:18px;font-weight:500;fill:#c6d3e0}
+.arch-cloud-parameters{font-size:16px;fill:#8597ab;font-variant-numeric:tabular-nums}
+.arch-cloud-state{font-size:13px;fill:#8e9fad;letter-spacing:.08em;font-weight:600}
+.arch-legend{display:flex;flex:none;justify-content:center;align-items:center;gap:22px;flex-wrap:wrap;padding:15px 12px 0;border-top:1px solid #95b4ca13;color:#93a7ba;font-size:10px;line-height:1.5}
+.arch-legend span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.arch-legend span:before{content:'';width:5px;height:5px;flex:none;border-radius:50%;background:var(--c);box-shadow:0 0 7px color-mix(in srgb,var(--c),transparent 55%)}
+.arch-inspector{display:flex;align-items:flex-start;gap:20px;flex:none;border:1px solid #76b90040;border-radius:8px;background:#101e27;padding:15px 18px;margin:2px 8px 0;box-shadow:0 8px 32px #0002}
+.arch-inspector[hidden]{display:none}
+.arch-inspector>div{flex:1;min-width:0}
+.arch-inspector strong{font-size:14px;font-weight:600;color:#cce1b8}
+.arch-inspector p{font-size:12px;line-height:1.6;color:#a5b8c9;margin:5px 0 0;max-width:1120px}
+.arch-inspector button{flex:none;background:none;border:0;border-radius:4px;color:#9db1c3;font-size:22px;line-height:1;cursor:pointer;padding:2px 5px}
+.arch-inspector button:hover,.arch-inspector button:focus-visible{color:#e0edda;background:#ffffff0b;outline:1px solid #76b90088}
+.arch-transition{position:absolute;inset:0;background:#000;z-index:10000;pointer-events:auto}
+body.architecture-focused #universe.focusing .rail{opacity:1;pointer-events:auto}
+@media(max-width:1150px){#architecture-world{padding:86px 16px 18px}.arch-drawing{min-height:480px}.arch-legend{gap:12px}.arch-status{right:20px;top:62px}}
+@media(max-width:850px){#architecture-world{right:150px;padding:84px 10px 14px}.arch-drawing{min-height:460px}.arch-status{font-size:9px;right:16px}.arch-inspector{margin-inline:0;padding:12px}.arch-legend{gap:9px;font-size:9px}#station-grafana-button,#architecture-view-toggle{font-size:9px;padding:8px}}
+@media(max-width:600px){.arch-drawing{min-width:720px;min-height:410px}.arch-legend{justify-content:flex-start}.arch-inspector{min-width:350px}.arch-status{position:static;align-self:flex-start}}
+@media(prefers-reduced-motion:reduce){.arch-node>rect:first-child{transition:none}}
+
+body:not(.external-inference-enabled) #architecture-world .arch-external{display:none!important}

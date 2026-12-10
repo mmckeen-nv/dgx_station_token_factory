@@ -1,0 +1,1286 @@
+{
+  "owner": "openclaw-05",
+  "state": "staged",
+  "projects": [
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "stamp-front-door-draw",
+      "owner": "openclaw-05",
+      "title": "Front Door \u00b7 draw",
+      "family": "stamping",
+      "objective": "Develop a formable civilian automotive panel and a consistent multi-operation die set, not a rectangular sine surface.",
+      "experiments": [
+        "Front door outer skin: crowned Class-A face, beltline, window opening, character line, handle pocket, mirror/hinge/latch interface keep-outs and trim/hem allowance.",
+        "Blank development, die radius, lubrication and blank-holder/drawbead optimization; compare draw-in and thickness against a benchmark.",
+        "Model blank, binder, punch, die, drawbeads, locating/pilot features, trim and flange operations; define each operation and motion in one coordinate system.",
+        "Use nonlinear elastoplastic finite elements with contact and appropriate shell/solid-shell resolution. Verify constitutive response and contact before production geometry.",
+        "Detect unintended self-intersection, penetration, discontinuous tool normals and impossible undercuts. Preserve native solids, midsurface, neutral mesh and tool-motion data."
+      ],
+      "required_data": [
+        "Traceable sheet material card with yield curve, plasticity convention, anisotropy and applicable forming-limit data",
+        "Friction/lubrication evidence and blank-holder/press boundary conditions",
+        "Published forming benchmark or measured panel data for an independent comparison"
+      ],
+      "required_fields": [
+        "punch_travel_m",
+        "press_force_N",
+        "blank_holder_force_N",
+        "draw_in_m",
+        "thickness_m",
+        "major_strain",
+        "minor_strain",
+        "plastic_strain",
+        "contact_pressure_Pa",
+        "springback_displacement_m",
+        "energy_J"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "stamp-front-door-springback",
+      "owner": "openclaw-05",
+      "title": "Front Door \u00b7 springback",
+      "family": "stamping",
+      "objective": "Develop a formable civilian automotive panel and a consistent multi-operation die set, not a rectangular sine surface.",
+      "experiments": [
+        "Front door outer skin: crowned Class-A face, beltline, window opening, character line, handle pocket, mirror/hinge/latch interface keep-outs and trim/hem allowance.",
+        "Unload after forming and compare residual shape to target datums; evaluate compensation iteratively using saved displacement fields.",
+        "Model blank, binder, punch, die, drawbeads, locating/pilot features, trim and flange operations; define each operation and motion in one coordinate system.",
+        "Use nonlinear elastoplastic finite elements with contact and appropriate shell/solid-shell resolution. Verify constitutive response and contact before production geometry.",
+        "Detect unintended self-intersection, penetration, discontinuous tool normals and impossible undercuts. Preserve native solids, midsurface, neutral mesh and tool-motion data."
+      ],
+      "required_data": [
+        "Traceable sheet material card with yield curve, plasticity convention, anisotropy and applicable forming-limit data",
+        "Friction/lubrication evidence and blank-holder/press boundary conditions",
+        "Published forming benchmark or measured panel data for an independent comparison"
+      ],
+      "required_fields": [
+        "punch_travel_m",
+        "press_force_N",
+        "blank_holder_force_N",
+        "draw_in_m",
+        "thickness_m",
+        "major_strain",
+        "minor_strain",
+        "plastic_strain",
+        "contact_pressure_Pa",
+        "springback_displacement_m",
+        "energy_J"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "stamp-front-door-material",
+      "owner": "openclaw-05",
+      "title": "Front Door \u00b7 material",
+      "family": "stamping",
+      "objective": "Develop a formable civilian automotive panel and a consistent multi-operation die set, not a rectangular sine surface.",
+      "experiments": [
+        "Front door outer skin: crowned Class-A face, beltline, window opening, character line, handle pocket, mirror/hinge/latch interface keep-outs and trim/hem allowance.",
+        "Compare two documented material cards or gauges under a controlled process; use true stress/plastic strain, anisotropy and rate dependence where justified.",
+        "Model blank, binder, punch, die, drawbeads, locating/pilot features, trim and flange operations; define each operation and motion in one coordinate system.",
+        "Use nonlinear elastoplastic finite elements with contact and appropriate shell/solid-shell resolution. Verify constitutive response and contact before production geometry.",
+        "Detect unintended self-intersection, penetration, discontinuous tool normals and impossible undercuts. Preserve native solids, midsurface, neutral mesh and tool-motion data."
+      ],
+      "required_data": [
+        "Traceable sheet material card with yield curve, plasticity convention, anisotropy and applicable forming-limit data",
+        "Friction/lubrication evidence and blank-holder/press boundary conditions",
+        "Published forming benchmark or measured panel data for an independent comparison"
+      ],
+      "required_fields": [
+        "punch_travel_m",
+        "press_force_N",
+        "blank_holder_force_N",
+        "draw_in_m",
+        "thickness_m",
+        "major_strain",
+        "minor_strain",
+        "plastic_strain",
+        "contact_pressure_Pa",
+        "springback_displacement_m",
+        "energy_J"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "stamp-front-door-robustness",
+      "owner": "openclaw-05",
+      "title": "Front Door \u00b7 robustness",
+      "family": "stamping",
+      "objective": "Develop a formable civilian automotive panel and a consistent multi-operation die set, not a rectangular sine surface.",
+      "experiments": [
+        "Front door outer skin: crowned Class-A face, beltline, window opening, character line, handle pocket, mirror/hinge/latch interface keep-outs and trim/hem allowance.",
+        "Sensitivity to measured thickness/friction/material/blank-position scatter; repeat controlled cases and identify robust feasible process windows.",
+        "Model blank, binder, punch, die, drawbeads, locating/pilot features, trim and flange operations; define each operation and motion in one coordinate system.",
+        "Use nonlinear elastoplastic finite elements with contact and appropriate shell/solid-shell resolution. Verify constitutive response and contact before production geometry.",
+        "Detect unintended self-intersection, penetration, discontinuous tool normals and impossible undercuts. Preserve native solids, midsurface, neutral mesh and tool-motion data."
+      ],
+      "required_data": [
+        "Traceable sheet material card with yield curve, plasticity convention, anisotropy and applicable forming-limit data",
+        "Friction/lubrication evidence and blank-holder/press boundary conditions",
+        "Published forming benchmark or measured panel data for an independent comparison"
+      ],
+      "required_fields": [
+        "punch_travel_m",
+        "press_force_N",
+        "blank_holder_force_N",
+        "draw_in_m",
+        "thickness_m",
+        "major_strain",
+        "minor_strain",
+        "plastic_strain",
+        "contact_pressure_Pa",
+        "springback_displacement_m",
+        "energy_J"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "stamp-rear-door-draw",
+      "owner": "openclaw-05",
+      "title": "Rear Door \u00b7 draw",
+      "family": "stamping",
+      "objective": "Develop a formable civilian automotive panel and a consistent multi-operation die set, not a rectangular sine surface.",
+      "experiments": [
+        "Rear door outer skin: wheel-arch intrusion, window frame, shut-line boundary, handle pocket, hemming flange and panel stiffness requirements.",
+        "Blank development, die radius, lubrication and blank-holder/drawbead optimization; compare draw-in and thickness against a benchmark.",
+        "Model blank, binder, punch, die, drawbeads, locating/pilot features, trim and flange operations; define each operation and motion in one coordinate system.",
+        "Use nonlinear elastoplastic finite elements with contact and appropriate shell/solid-shell resolution. Verify constitutive response and contact before production geometry.",
+        "Detect unintended self-intersection, penetration, discontinuous tool normals and impossible undercuts. Preserve native solids, midsurface, neutral mesh and tool-motion data."
+      ],
+      "required_data": [
+        "Traceable sheet material card with yield curve, plasticity convention, anisotropy and applicable forming-limit data",
+        "Friction/lubrication evidence and blank-holder/press boundary conditions",
+        "Published forming benchmark or measured panel data for an independent comparison"
+      ],
+      "required_fields": [
+        "punch_travel_m",
+        "press_force_N",
+        "blank_holder_force_N",
+        "draw_in_m",
+        "thickness_m",
+        "major_strain",
+        "minor_strain",
+        "plastic_strain",
+        "contact_pressure_Pa",
+        "springback_displacement_m",
+        "energy_J"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "stamp-rear-door-springback",
+      "owner": "openclaw-05",
+      "title": "Rear Door \u00b7 springback",
+      "family": "stamping",
+      "objective": "Develop a formable civilian automotive panel and a consistent multi-operation die set, not a rectangular sine surface.",
+      "experiments": [
+        "Rear door outer skin: wheel-arch intrusion, window frame, shut-line boundary, handle pocket, hemming flange and panel stiffness requirements.",
+        "Unload after forming and compare residual shape to target datums; evaluate compensation iteratively using saved displacement fields.",
+        "Model blank, binder, punch, die, drawbeads, locating/pilot features, trim and flange operations; define each operation and motion in one coordinate system.",
+        "Use nonlinear elastoplastic finite elements with contact and appropriate shell/solid-shell resolution. Verify constitutive response and contact before production geometry.",
+        "Detect unintended self-intersection, penetration, discontinuous tool normals and impossible undercuts. Preserve native solids, midsurface, neutral mesh and tool-motion data."
+      ],
+      "required_data": [
+        "Traceable sheet material card with yield curve, plasticity convention, anisotropy and applicable forming-limit data",
+        "Friction/lubrication evidence and blank-holder/press boundary conditions",
+        "Published forming benchmark or measured panel data for an independent comparison"
+      ],
+      "required_fields": [
+        "punch_travel_m",
+        "press_force_N",
+        "blank_holder_force_N",
+        "draw_in_m",
+        "thickness_m",
+        "major_strain",
+        "minor_strain",
+        "plastic_strain",
+        "contact_pressure_Pa",
+        "springback_displacement_m",
+        "energy_J"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "stamp-rear-door-material",
+      "owner": "openclaw-05",
+      "title": "Rear Door \u00b7 material",
+      "family": "stamping",
+      "objective": "Develop a formable civilian automotive panel and a consistent multi-operation die set, not a rectangular sine surface.",
+      "experiments": [
+        "Rear door outer skin: wheel-arch intrusion, window frame, shut-line boundary, handle pocket, hemming flange and panel stiffness requirements.",
+        "Compare two documented material cards or gauges under a controlled process; use true stress/plastic strain, anisotropy and rate dependence where justified.",
+        "Model blank, binder, punch, die, drawbeads, locating/pilot features, trim and flange operations; define each operation and motion in one coordinate system.",
+        "Use nonlinear elastoplastic finite elements with contact and appropriate shell/solid-shell resolution. Verify constitutive response and contact before production geometry.",
+        "Detect unintended self-intersection, penetration, discontinuous tool normals and impossible undercuts. Preserve native solids, midsurface, neutral mesh and tool-motion data."
+      ],
+      "required_data": [
+        "Traceable sheet material card with yield curve, plasticity convention, anisotropy and applicable forming-limit data",
+        "Friction/lubrication evidence and blank-holder/press boundary conditions",
+        "Published forming benchmark or measured panel data for an independent comparison"
+      ],
+      "required_fields": [
+        "punch_travel_m",
+        "press_force_N",
+        "blank_holder_force_N",
+        "draw_in_m",
+        "thickness_m",
+        "major_strain",
+        "minor_strain",
+        "plastic_strain",
+        "contact_pressure_Pa",
+        "springback_displacement_m",
+        "energy_J"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "stamp-rear-door-robustness",
+      "owner": "openclaw-05",
+      "title": "Rear Door \u00b7 robustness",
+      "family": "stamping",
+      "objective": "Develop a formable civilian automotive panel and a consistent multi-operation die set, not a rectangular sine surface.",
+      "experiments": [
+        "Rear door outer skin: wheel-arch intrusion, window frame, shut-line boundary, handle pocket, hemming flange and panel stiffness requirements.",
+        "Sensitivity to measured thickness/friction/material/blank-position scatter; repeat controlled cases and identify robust feasible process windows.",
+        "Model blank, binder, punch, die, drawbeads, locating/pilot features, trim and flange operations; define each operation and motion in one coordinate system.",
+        "Use nonlinear elastoplastic finite elements with contact and appropriate shell/solid-shell resolution. Verify constitutive response and contact before production geometry.",
+        "Detect unintended self-intersection, penetration, discontinuous tool normals and impossible undercuts. Preserve native solids, midsurface, neutral mesh and tool-motion data."
+      ],
+      "required_data": [
+        "Traceable sheet material card with yield curve, plasticity convention, anisotropy and applicable forming-limit data",
+        "Friction/lubrication evidence and blank-holder/press boundary conditions",
+        "Published forming benchmark or measured panel data for an independent comparison"
+      ],
+      "required_fields": [
+        "punch_travel_m",
+        "press_force_N",
+        "blank_holder_force_N",
+        "draw_in_m",
+        "thickness_m",
+        "major_strain",
+        "minor_strain",
+        "plastic_strain",
+        "contact_pressure_Pa",
+        "springback_displacement_m",
+        "energy_J"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "stamp-hood-draw",
+      "owner": "openclaw-05",
+      "title": "Hood \u00b7 draw",
+      "family": "stamping",
+      "objective": "Develop a formable civilian automotive panel and a consistent multi-operation die set, not a rectangular sine surface.",
+      "experiments": [
+        "Hood outer panel: compound crown, styling ridges, corner radii, trim boundary and inner-panel joining interface.",
+        "Blank development, die radius, lubrication and blank-holder/drawbead optimization; compare draw-in and thickness against a benchmark.",
+        "Model blank, binder, punch, die, drawbeads, locating/pilot features, trim and flange operations; define each operation and motion in one coordinate system.",
+        "Use nonlinear elastoplastic finite elements with contact and appropriate shell/solid-shell resolution. Verify constitutive response and contact before production geometry.",
+        "Detect unintended self-intersection, penetration, discontinuous tool normals and impossible undercuts. Preserve native solids, midsurface, neutral mesh and tool-motion data."
+      ],
+      "required_data": [
+        "Traceable sheet material card with yield curve, plasticity convention, anisotropy and applicable forming-limit data",
+        "Friction/lubrication evidence and blank-holder/press boundary conditions",
+        "Published forming benchmark or measured panel data for an independent comparison"
+      ],
+      "required_fields": [
+        "punch_travel_m",
+        "press_force_N",
+        "blank_holder_force_N",
+        "draw_in_m",
+        "thickness_m",
+        "major_strain",
+        "minor_strain",
+        "plastic_strain",
+        "contact_pressure_Pa",
+        "springback_displacement_m",
+        "energy_J"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "stamp-hood-springback",
+      "owner": "openclaw-05",
+      "title": "Hood \u00b7 springback",
+      "family": "stamping",
+      "objective": "Develop a formable civilian automotive panel and a consistent multi-operation die set, not a rectangular sine surface.",
+      "experiments": [
+        "Hood outer panel: compound crown, styling ridges, corner radii, trim boundary and inner-panel joining interface.",
+        "Unload after forming and compare residual shape to target datums; evaluate compensation iteratively using saved displacement fields.",
+        "Model blank, binder, punch, die, drawbeads, locating/pilot features, trim and flange operations; define each operation and motion in one coordinate system.",
+        "Use nonlinear elastoplastic finite elements with contact and appropriate shell/solid-shell resolution. Verify constitutive response and contact before production geometry.",
+        "Detect unintended self-intersection, penetration, discontinuous tool normals and impossible undercuts. Preserve native solids, midsurface, neutral mesh and tool-motion data."
+      ],
+      "required_data": [
+        "Traceable sheet material card with yield curve, plasticity convention, anisotropy and applicable forming-limit data",
+        "Friction/lubrication evidence and blank-holder/press boundary conditions",
+        "Published forming benchmark or measured panel data for an independent comparison"
+      ],
+      "required_fields": [
+        "punch_travel_m",
+        "press_force_N",
+        "blank_holder_force_N",
+        "draw_in_m",
+        "thickness_m",
+        "major_strain",
+        "minor_strain",
+        "plastic_strain",
+        "contact_pressure_Pa",
+        "springback_displacement_m",
+        "energy_J"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "stamp-hood-material",
+      "owner": "openclaw-05",
+      "title": "Hood \u00b7 material",
+      "family": "stamping",
+      "objective": "Develop a formable civilian automotive panel and a consistent multi-operation die set, not a rectangular sine surface.",
+      "experiments": [
+        "Hood outer panel: compound crown, styling ridges, corner radii, trim boundary and inner-panel joining interface.",
+        "Compare two documented material cards or gauges under a controlled process; use true stress/plastic strain, anisotropy and rate dependence where justified.",
+        "Model blank, binder, punch, die, drawbeads, locating/pilot features, trim and flange operations; define each operation and motion in one coordinate system.",
+        "Use nonlinear elastoplastic finite elements with contact and appropriate shell/solid-shell resolution. Verify constitutive response and contact before production geometry.",
+        "Detect unintended self-intersection, penetration, discontinuous tool normals and impossible undercuts. Preserve native solids, midsurface, neutral mesh and tool-motion data."
+      ],
+      "required_data": [
+        "Traceable sheet material card with yield curve, plasticity convention, anisotropy and applicable forming-limit data",
+        "Friction/lubrication evidence and blank-holder/press boundary conditions",
+        "Published forming benchmark or measured panel data for an independent comparison"
+      ],
+      "required_fields": [
+        "punch_travel_m",
+        "press_force_N",
+        "blank_holder_force_N",
+        "draw_in_m",
+        "thickness_m",
+        "major_strain",
+        "minor_strain",
+        "plastic_strain",
+        "contact_pressure_Pa",
+        "springback_displacement_m",
+        "energy_J"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "stamp-hood-robustness",
+      "owner": "openclaw-05",
+      "title": "Hood \u00b7 robustness",
+      "family": "stamping",
+      "objective": "Develop a formable civilian automotive panel and a consistent multi-operation die set, not a rectangular sine surface.",
+      "experiments": [
+        "Hood outer panel: compound crown, styling ridges, corner radii, trim boundary and inner-panel joining interface.",
+        "Sensitivity to measured thickness/friction/material/blank-position scatter; repeat controlled cases and identify robust feasible process windows.",
+        "Model blank, binder, punch, die, drawbeads, locating/pilot features, trim and flange operations; define each operation and motion in one coordinate system.",
+        "Use nonlinear elastoplastic finite elements with contact and appropriate shell/solid-shell resolution. Verify constitutive response and contact before production geometry.",
+        "Detect unintended self-intersection, penetration, discontinuous tool normals and impossible undercuts. Preserve native solids, midsurface, neutral mesh and tool-motion data."
+      ],
+      "required_data": [
+        "Traceable sheet material card with yield curve, plasticity convention, anisotropy and applicable forming-limit data",
+        "Friction/lubrication evidence and blank-holder/press boundary conditions",
+        "Published forming benchmark or measured panel data for an independent comparison"
+      ],
+      "required_fields": [
+        "punch_travel_m",
+        "press_force_N",
+        "blank_holder_force_N",
+        "draw_in_m",
+        "thickness_m",
+        "major_strain",
+        "minor_strain",
+        "plastic_strain",
+        "contact_pressure_Pa",
+        "springback_displacement_m",
+        "energy_J"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "stamp-fender-draw",
+      "owner": "openclaw-05",
+      "title": "Fender \u00b7 draw",
+      "family": "stamping",
+      "objective": "Develop a formable civilian automotive panel and a consistent multi-operation die set, not a rectangular sine surface.",
+      "experiments": [
+        "Front fender: wheel-arch flange, headlamp edge, side character line and assembly datum targets.",
+        "Blank development, die radius, lubrication and blank-holder/drawbead optimization; compare draw-in and thickness against a benchmark.",
+        "Model blank, binder, punch, die, drawbeads, locating/pilot features, trim and flange operations; define each operation and motion in one coordinate system.",
+        "Use nonlinear elastoplastic finite elements with contact and appropriate shell/solid-shell resolution. Verify constitutive response and contact before production geometry.",
+        "Detect unintended self-intersection, penetration, discontinuous tool normals and impossible undercuts. Preserve native solids, midsurface, neutral mesh and tool-motion data."
+      ],
+      "required_data": [
+        "Traceable sheet material card with yield curve, plasticity convention, anisotropy and applicable forming-limit data",
+        "Friction/lubrication evidence and blank-holder/press boundary conditions",
+        "Published forming benchmark or measured panel data for an independent comparison"
+      ],
+      "required_fields": [
+        "punch_travel_m",
+        "press_force_N",
+        "blank_holder_force_N",
+        "draw_in_m",
+        "thickness_m",
+        "major_strain",
+        "minor_strain",
+        "plastic_strain",
+        "contact_pressure_Pa",
+        "springback_displacement_m",
+        "energy_J"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "stamp-fender-springback",
+      "owner": "openclaw-05",
+      "title": "Fender \u00b7 springback",
+      "family": "stamping",
+      "objective": "Develop a formable civilian automotive panel and a consistent multi-operation die set, not a rectangular sine surface.",
+      "experiments": [
+        "Front fender: wheel-arch flange, headlamp edge, side character line and assembly datum targets.",
+        "Unload after forming and compare residual shape to target datums; evaluate compensation iteratively using saved displacement fields.",
+        "Model blank, binder, punch, die, drawbeads, locating/pilot features, trim and flange operations; define each operation and motion in one coordinate system.",
+        "Use nonlinear elastoplastic finite elements with contact and appropriate shell/solid-shell resolution. Verify constitutive response and contact before production geometry.",
+        "Detect unintended self-intersection, penetration, discontinuous tool normals and impossible undercuts. Preserve native solids, midsurface, neutral mesh and tool-motion data."
+      ],
+      "required_data": [
+        "Traceable sheet material card with yield curve, plasticity convention, anisotropy and applicable forming-limit data",
+        "Friction/lubrication evidence and blank-holder/press boundary conditions",
+        "Published forming benchmark or measured panel data for an independent comparison"
+      ],
+      "required_fields": [
+        "punch_travel_m",
+        "press_force_N",
+        "blank_holder_force_N",
+        "draw_in_m",
+        "thickness_m",
+        "major_strain",
+        "minor_strain",
+        "plastic_strain",
+        "contact_pressure_Pa",
+        "springback_displacement_m",
+        "energy_J"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "stamp-fender-material",
+      "owner": "openclaw-05",
+      "title": "Fender \u00b7 material",
+      "family": "stamping",
+      "objective": "Develop a formable civilian automotive panel and a consistent multi-operation die set, not a rectangular sine surface.",
+      "experiments": [
+        "Front fender: wheel-arch flange, headlamp edge, side character line and assembly datum targets.",
+        "Compare two documented material cards or gauges under a controlled process; use true stress/plastic strain, anisotropy and rate dependence where justified.",
+        "Model blank, binder, punch, die, drawbeads, locating/pilot features, trim and flange operations; define each operation and motion in one coordinate system.",
+        "Use nonlinear elastoplastic finite elements with contact and appropriate shell/solid-shell resolution. Verify constitutive response and contact before production geometry.",
+        "Detect unintended self-intersection, penetration, discontinuous tool normals and impossible undercuts. Preserve native solids, midsurface, neutral mesh and tool-motion data."
+      ],
+      "required_data": [
+        "Traceable sheet material card with yield curve, plasticity convention, anisotropy and applicable forming-limit data",
+        "Friction/lubrication evidence and blank-holder/press boundary conditions",
+        "Published forming benchmark or measured panel data for an independent comparison"
+      ],
+      "required_fields": [
+        "punch_travel_m",
+        "press_force_N",
+        "blank_holder_force_N",
+        "draw_in_m",
+        "thickness_m",
+        "major_strain",
+        "minor_strain",
+        "plastic_strain",
+        "contact_pressure_Pa",
+        "springback_displacement_m",
+        "energy_J"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "stamp-fender-robustness",
+      "owner": "openclaw-05",
+      "title": "Fender \u00b7 robustness",
+      "family": "stamping",
+      "objective": "Develop a formable civilian automotive panel and a consistent multi-operation die set, not a rectangular sine surface.",
+      "experiments": [
+        "Front fender: wheel-arch flange, headlamp edge, side character line and assembly datum targets.",
+        "Sensitivity to measured thickness/friction/material/blank-position scatter; repeat controlled cases and identify robust feasible process windows.",
+        "Model blank, binder, punch, die, drawbeads, locating/pilot features, trim and flange operations; define each operation and motion in one coordinate system.",
+        "Use nonlinear elastoplastic finite elements with contact and appropriate shell/solid-shell resolution. Verify constitutive response and contact before production geometry.",
+        "Detect unintended self-intersection, penetration, discontinuous tool normals and impossible undercuts. Preserve native solids, midsurface, neutral mesh and tool-motion data."
+      ],
+      "required_data": [
+        "Traceable sheet material card with yield curve, plasticity convention, anisotropy and applicable forming-limit data",
+        "Friction/lubrication evidence and blank-holder/press boundary conditions",
+        "Published forming benchmark or measured panel data for an independent comparison"
+      ],
+      "required_fields": [
+        "punch_travel_m",
+        "press_force_N",
+        "blank_holder_force_N",
+        "draw_in_m",
+        "thickness_m",
+        "major_strain",
+        "minor_strain",
+        "plastic_strain",
+        "contact_pressure_Pa",
+        "springback_displacement_m",
+        "energy_J"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    }
+  ]
+}

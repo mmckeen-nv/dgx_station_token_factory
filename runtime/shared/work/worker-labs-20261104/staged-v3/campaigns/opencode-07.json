@@ -1,0 +1,906 @@
+{
+  "owner": "opencode-07",
+  "state": "staged",
+  "projects": [
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "mold-phone-case-fill-and-pack",
+      "owner": "opencode-07",
+      "title": "Phone Case \u00b7 fill and pack",
+      "family": "molding",
+      "objective": "Create a product and manufacturable injection-mold candidate with a justified process study.",
+      "experiments": [
+        "Corner protection, camera aperture, buttons/ports, retention lip, feasible parting line and controlled wall thickness.",
+        "Evaluate gate/runner alternatives, draft, parting surfaces, split core/cavity, ejector access, shrinkage compensation and cooling layout.",
+        "Focus on fill and pack; iterate geometry using actual solver outputs and separate geometric rules from process predictions.",
+        "Run fill/thermal/packing/warpage only with an appropriate solver and documented material model. A CAD cavity is not a mold-flow simulation."
+      ],
+      "required_data": [
+        "Grade-specific viscosity versus temperature/shear and pressure-volume-temperature data",
+        "Thermal conductivity, heat capacity, mold and melt temperatures, heat-transfer evidence",
+        "Measured or published benchmark matching the selected process model"
+      ],
+      "required_fields": [
+        "fill_fraction",
+        "pressure_Pa",
+        "temperature_K",
+        "wall_thickness_m",
+        "cooling_time_s",
+        "warpage_m",
+        "mass_kg"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "mold-phone-case-cooling-and-warp",
+      "owner": "opencode-07",
+      "title": "Phone Case \u00b7 cooling and warp",
+      "family": "molding",
+      "objective": "Create a product and manufacturable injection-mold candidate with a justified process study.",
+      "experiments": [
+        "Corner protection, camera aperture, buttons/ports, retention lip, feasible parting line and controlled wall thickness.",
+        "Evaluate gate/runner alternatives, draft, parting surfaces, split core/cavity, ejector access, shrinkage compensation and cooling layout.",
+        "Focus on cooling and warp; iterate geometry using actual solver outputs and separate geometric rules from process predictions.",
+        "Run fill/thermal/packing/warpage only with an appropriate solver and documented material model. A CAD cavity is not a mold-flow simulation."
+      ],
+      "required_data": [
+        "Grade-specific viscosity versus temperature/shear and pressure-volume-temperature data",
+        "Thermal conductivity, heat capacity, mold and melt temperatures, heat-transfer evidence",
+        "Measured or published benchmark matching the selected process model"
+      ],
+      "required_fields": [
+        "fill_fraction",
+        "pressure_Pa",
+        "temperature_K",
+        "wall_thickness_m",
+        "cooling_time_s",
+        "warpage_m",
+        "mass_kg"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "mold-phone-case-tooling-and-ejection",
+      "owner": "opencode-07",
+      "title": "Phone Case \u00b7 tooling and ejection",
+      "family": "molding",
+      "objective": "Create a product and manufacturable injection-mold candidate with a justified process study.",
+      "experiments": [
+        "Corner protection, camera aperture, buttons/ports, retention lip, feasible parting line and controlled wall thickness.",
+        "Evaluate gate/runner alternatives, draft, parting surfaces, split core/cavity, ejector access, shrinkage compensation and cooling layout.",
+        "Focus on tooling and ejection; iterate geometry using actual solver outputs and separate geometric rules from process predictions.",
+        "Run fill/thermal/packing/warpage only with an appropriate solver and documented material model. A CAD cavity is not a mold-flow simulation."
+      ],
+      "required_data": [
+        "Grade-specific viscosity versus temperature/shear and pressure-volume-temperature data",
+        "Thermal conductivity, heat capacity, mold and melt temperatures, heat-transfer evidence",
+        "Measured or published benchmark matching the selected process model"
+      ],
+      "required_fields": [
+        "fill_fraction",
+        "pressure_Pa",
+        "temperature_K",
+        "wall_thickness_m",
+        "cooling_time_s",
+        "warpage_m",
+        "mass_kg"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "mold-laptop-cover-fill-and-pack",
+      "owner": "opencode-07",
+      "title": "Laptop Cover \u00b7 fill and pack",
+      "family": "molding",
+      "objective": "Create a product and manufacturable injection-mold candidate with a justified process study.",
+      "experiments": [
+        "Ribs, bosses, connector openings, large cosmetic face, stiffness and assembly datums.",
+        "Evaluate gate/runner alternatives, draft, parting surfaces, split core/cavity, ejector access, shrinkage compensation and cooling layout.",
+        "Focus on fill and pack; iterate geometry using actual solver outputs and separate geometric rules from process predictions.",
+        "Run fill/thermal/packing/warpage only with an appropriate solver and documented material model. A CAD cavity is not a mold-flow simulation."
+      ],
+      "required_data": [
+        "Grade-specific viscosity versus temperature/shear and pressure-volume-temperature data",
+        "Thermal conductivity, heat capacity, mold and melt temperatures, heat-transfer evidence",
+        "Measured or published benchmark matching the selected process model"
+      ],
+      "required_fields": [
+        "fill_fraction",
+        "pressure_Pa",
+        "temperature_K",
+        "wall_thickness_m",
+        "cooling_time_s",
+        "warpage_m",
+        "mass_kg"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "mold-laptop-cover-cooling-and-warp",
+      "owner": "opencode-07",
+      "title": "Laptop Cover \u00b7 cooling and warp",
+      "family": "molding",
+      "objective": "Create a product and manufacturable injection-mold candidate with a justified process study.",
+      "experiments": [
+        "Ribs, bosses, connector openings, large cosmetic face, stiffness and assembly datums.",
+        "Evaluate gate/runner alternatives, draft, parting surfaces, split core/cavity, ejector access, shrinkage compensation and cooling layout.",
+        "Focus on cooling and warp; iterate geometry using actual solver outputs and separate geometric rules from process predictions.",
+        "Run fill/thermal/packing/warpage only with an appropriate solver and documented material model. A CAD cavity is not a mold-flow simulation."
+      ],
+      "required_data": [
+        "Grade-specific viscosity versus temperature/shear and pressure-volume-temperature data",
+        "Thermal conductivity, heat capacity, mold and melt temperatures, heat-transfer evidence",
+        "Measured or published benchmark matching the selected process model"
+      ],
+      "required_fields": [
+        "fill_fraction",
+        "pressure_Pa",
+        "temperature_K",
+        "wall_thickness_m",
+        "cooling_time_s",
+        "warpage_m",
+        "mass_kg"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "mold-laptop-cover-tooling-and-ejection",
+      "owner": "opencode-07",
+      "title": "Laptop Cover \u00b7 tooling and ejection",
+      "family": "molding",
+      "objective": "Create a product and manufacturable injection-mold candidate with a justified process study.",
+      "experiments": [
+        "Ribs, bosses, connector openings, large cosmetic face, stiffness and assembly datums.",
+        "Evaluate gate/runner alternatives, draft, parting surfaces, split core/cavity, ejector access, shrinkage compensation and cooling layout.",
+        "Focus on tooling and ejection; iterate geometry using actual solver outputs and separate geometric rules from process predictions.",
+        "Run fill/thermal/packing/warpage only with an appropriate solver and documented material model. A CAD cavity is not a mold-flow simulation."
+      ],
+      "required_data": [
+        "Grade-specific viscosity versus temperature/shear and pressure-volume-temperature data",
+        "Thermal conductivity, heat capacity, mold and melt temperatures, heat-transfer evidence",
+        "Measured or published benchmark matching the selected process model"
+      ],
+      "required_fields": [
+        "fill_fraction",
+        "pressure_Pa",
+        "temperature_K",
+        "wall_thickness_m",
+        "cooling_time_s",
+        "warpage_m",
+        "mass_kg"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "mold-instrument-housing-fill-and-pack",
+      "owner": "opencode-07",
+      "title": "Instrument Housing \u00b7 fill and pack",
+      "family": "molding",
+      "objective": "Create a product and manufacturable injection-mold candidate with a justified process study.",
+      "experiments": [
+        "Two-part instrument enclosure with sealing land, fastener access and traceable dimensional controls; no clinical qualification.",
+        "Evaluate gate/runner alternatives, draft, parting surfaces, split core/cavity, ejector access, shrinkage compensation and cooling layout.",
+        "Focus on fill and pack; iterate geometry using actual solver outputs and separate geometric rules from process predictions.",
+        "Run fill/thermal/packing/warpage only with an appropriate solver and documented material model. A CAD cavity is not a mold-flow simulation."
+      ],
+      "required_data": [
+        "Grade-specific viscosity versus temperature/shear and pressure-volume-temperature data",
+        "Thermal conductivity, heat capacity, mold and melt temperatures, heat-transfer evidence",
+        "Measured or published benchmark matching the selected process model"
+      ],
+      "required_fields": [
+        "fill_fraction",
+        "pressure_Pa",
+        "temperature_K",
+        "wall_thickness_m",
+        "cooling_time_s",
+        "warpage_m",
+        "mass_kg"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "mold-instrument-housing-cooling-and-warp",
+      "owner": "opencode-07",
+      "title": "Instrument Housing \u00b7 cooling and warp",
+      "family": "molding",
+      "objective": "Create a product and manufacturable injection-mold candidate with a justified process study.",
+      "experiments": [
+        "Two-part instrument enclosure with sealing land, fastener access and traceable dimensional controls; no clinical qualification.",
+        "Evaluate gate/runner alternatives, draft, parting surfaces, split core/cavity, ejector access, shrinkage compensation and cooling layout.",
+        "Focus on cooling and warp; iterate geometry using actual solver outputs and separate geometric rules from process predictions.",
+        "Run fill/thermal/packing/warpage only with an appropriate solver and documented material model. A CAD cavity is not a mold-flow simulation."
+      ],
+      "required_data": [
+        "Grade-specific viscosity versus temperature/shear and pressure-volume-temperature data",
+        "Thermal conductivity, heat capacity, mold and melt temperatures, heat-transfer evidence",
+        "Measured or published benchmark matching the selected process model"
+      ],
+      "required_fields": [
+        "fill_fraction",
+        "pressure_Pa",
+        "temperature_K",
+        "wall_thickness_m",
+        "cooling_time_s",
+        "warpage_m",
+        "mass_kg"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "mold-instrument-housing-tooling-and-ejection",
+      "owner": "opencode-07",
+      "title": "Instrument Housing \u00b7 tooling and ejection",
+      "family": "molding",
+      "objective": "Create a product and manufacturable injection-mold candidate with a justified process study.",
+      "experiments": [
+        "Two-part instrument enclosure with sealing land, fastener access and traceable dimensional controls; no clinical qualification.",
+        "Evaluate gate/runner alternatives, draft, parting surfaces, split core/cavity, ejector access, shrinkage compensation and cooling layout.",
+        "Focus on tooling and ejection; iterate geometry using actual solver outputs and separate geometric rules from process predictions.",
+        "Run fill/thermal/packing/warpage only with an appropriate solver and documented material model. A CAD cavity is not a mold-flow simulation."
+      ],
+      "required_data": [
+        "Grade-specific viscosity versus temperature/shear and pressure-volume-temperature data",
+        "Thermal conductivity, heat capacity, mold and melt temperatures, heat-transfer evidence",
+        "Measured or published benchmark matching the selected process model"
+      ],
+      "required_fields": [
+        "fill_fraction",
+        "pressure_Pa",
+        "temperature_K",
+        "wall_thickness_m",
+        "cooling_time_s",
+        "warpage_m",
+        "mass_kg"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "mold-weather-sensor-fill-and-pack",
+      "owner": "opencode-07",
+      "title": "Weather Sensor \u00b7 fill and pack",
+      "family": "molding",
+      "objective": "Create a product and manufacturable injection-mold candidate with a justified process study.",
+      "experiments": [
+        "Weather-exposed sensor enclosure with mounting lugs, seal groove, cable gland and drainage geometry.",
+        "Evaluate gate/runner alternatives, draft, parting surfaces, split core/cavity, ejector access, shrinkage compensation and cooling layout.",
+        "Focus on fill and pack; iterate geometry using actual solver outputs and separate geometric rules from process predictions.",
+        "Run fill/thermal/packing/warpage only with an appropriate solver and documented material model. A CAD cavity is not a mold-flow simulation."
+      ],
+      "required_data": [
+        "Grade-specific viscosity versus temperature/shear and pressure-volume-temperature data",
+        "Thermal conductivity, heat capacity, mold and melt temperatures, heat-transfer evidence",
+        "Measured or published benchmark matching the selected process model"
+      ],
+      "required_fields": [
+        "fill_fraction",
+        "pressure_Pa",
+        "temperature_K",
+        "wall_thickness_m",
+        "cooling_time_s",
+        "warpage_m",
+        "mass_kg"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "mold-weather-sensor-cooling-and-warp",
+      "owner": "opencode-07",
+      "title": "Weather Sensor \u00b7 cooling and warp",
+      "family": "molding",
+      "objective": "Create a product and manufacturable injection-mold candidate with a justified process study.",
+      "experiments": [
+        "Weather-exposed sensor enclosure with mounting lugs, seal groove, cable gland and drainage geometry.",
+        "Evaluate gate/runner alternatives, draft, parting surfaces, split core/cavity, ejector access, shrinkage compensation and cooling layout.",
+        "Focus on cooling and warp; iterate geometry using actual solver outputs and separate geometric rules from process predictions.",
+        "Run fill/thermal/packing/warpage only with an appropriate solver and documented material model. A CAD cavity is not a mold-flow simulation."
+      ],
+      "required_data": [
+        "Grade-specific viscosity versus temperature/shear and pressure-volume-temperature data",
+        "Thermal conductivity, heat capacity, mold and melt temperatures, heat-transfer evidence",
+        "Measured or published benchmark matching the selected process model"
+      ],
+      "required_fields": [
+        "fill_fraction",
+        "pressure_Pa",
+        "temperature_K",
+        "wall_thickness_m",
+        "cooling_time_s",
+        "warpage_m",
+        "mass_kg"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    },
+    {
+      "state": "planned",
+      "runtime_hours_budget": [
+        2,
+        12
+      ],
+      "compute": {
+        "cpu_only": true,
+        "max_cores": 4,
+        "max_memory_gib": 8,
+        "no_new_network_access": true
+      },
+      "stages": [
+        "requirements-and-data",
+        "analytic-benchmarks",
+        "parametric-model",
+        "mesh-and-boundaries",
+        "solver-baseline",
+        "convergence-and-sensitivity",
+        "independent-comparison",
+        "visual-publication",
+        "agent-proposed-next-design"
+      ],
+      "continuation": "Keep the same project, files, mesh, solver checkpoint and session until acceptance; a tool-call budget is not a new project.",
+      "proposal_rule": "After a substantive result, choose the next experiment from residual error, failed criteria and uncertainty. Save the reason and predicted outcome before executing. Never repeat an unchanged seed/artifact as new progress.",
+      "deliverables": [
+        "requirements.json",
+        "provenance.json",
+        "material-cards.json",
+        "src/",
+        "input-deck/",
+        "solver-log.txt",
+        "result-fields/",
+        "convergence.json",
+        "validation.json",
+        "report.md",
+        "design-history.json",
+        "screenshots/overview.png",
+        "screenshots/detail.png",
+        "screenshots/analysis.png"
+      ],
+      "fidelity": [
+        "geometry-only",
+        "analytical-verification",
+        "uncalibrated-simulation",
+        "calibrated-in-scope"
+      ],
+      "claims": "Only trusted host review can grant calibrated-in-scope. Solver completion, visual attractiveness and agent assertions cannot grant it.",
+      "id": "mold-weather-sensor-tooling-and-ejection",
+      "owner": "opencode-07",
+      "title": "Weather Sensor \u00b7 tooling and ejection",
+      "family": "molding",
+      "objective": "Create a product and manufacturable injection-mold candidate with a justified process study.",
+      "experiments": [
+        "Weather-exposed sensor enclosure with mounting lugs, seal groove, cable gland and drainage geometry.",
+        "Evaluate gate/runner alternatives, draft, parting surfaces, split core/cavity, ejector access, shrinkage compensation and cooling layout.",
+        "Focus on tooling and ejection; iterate geometry using actual solver outputs and separate geometric rules from process predictions.",
+        "Run fill/thermal/packing/warpage only with an appropriate solver and documented material model. A CAD cavity is not a mold-flow simulation."
+      ],
+      "required_data": [
+        "Grade-specific viscosity versus temperature/shear and pressure-volume-temperature data",
+        "Thermal conductivity, heat capacity, mold and melt temperatures, heat-transfer evidence",
+        "Measured or published benchmark matching the selected process model"
+      ],
+      "required_fields": [
+        "fill_fraction",
+        "pressure_Pa",
+        "temperature_K",
+        "wall_thickness_m",
+        "cooling_time_s",
+        "warpage_m",
+        "mass_kg"
+      ],
+      "acceptance": "Every field must reference actual output bytes and units. Missing solver/data is a blocked prerequisite, not a simulated success. Use tolerances justified for the observable, and preregister them before comparing refinements."
+    }
+  ]
+}

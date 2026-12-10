@@ -1,0 +1,152 @@
+[
+  {
+    "id": "hermes-07",
+    "runtime": "hermes",
+    "title": "Concurrent Operations"
+  },
+  {
+    "id": "hermes-08",
+    "runtime": "hermes",
+    "title": "Data Quality"
+  },
+  {
+    "id": "hermes-09",
+    "runtime": "hermes",
+    "title": "Capacity Engineering"
+  },
+  {
+    "id": "hermes-10",
+    "runtime": "hermes",
+    "title": "Retrieval Evaluation"
+  },
+  {
+    "id": "opencode-01",
+    "runtime": "opencode",
+    "title": "Work Order Systems"
+  },
+  {
+    "id": "opencode-02",
+    "runtime": "opencode",
+    "title": "Inventory & Reservations"
+  },
+  {
+    "id": "opencode-03",
+    "runtime": "opencode",
+    "title": "Temporal Knowledge"
+  },
+  {
+    "id": "opencode-04",
+    "runtime": "opencode",
+    "title": "Grounded Retrieval"
+  },
+  {
+    "id": "opencode-05",
+    "runtime": "opencode",
+    "title": "Urban 6G Radio Lab"
+  },
+  {
+    "id": "opencode-06",
+    "runtime": "opencode",
+    "title": "Experiment Pipelines"
+  },
+  {
+    "id": "opencode-07",
+    "runtime": "opencode",
+    "title": "Injection Tooling"
+  },
+  {
+    "id": "openclaw-01",
+    "runtime": "openclaw",
+    "title": "Corpus Engineering"
+  },
+  {
+    "id": "openclaw-02",
+    "runtime": "openclaw",
+    "title": "Citation Assurance"
+  },
+  {
+    "id": "openclaw-03",
+    "runtime": "openclaw",
+    "title": "Experiment Operations"
+  },
+  {
+    "id": "openclaw-04",
+    "runtime": "openclaw",
+    "title": "Global Logistics"
+  },
+  {
+    "id": "openclaw-05",
+    "runtime": "openclaw",
+    "title": "Automotive Forming"
+  },
+  {
+    "id": "openclaw-06",
+    "runtime": "openclaw",
+    "title": "Airless Tire Engineering"
+  },
+  {
+    "id": "openclaw-07",
+    "runtime": "openclaw",
+    "title": "Storage Reliability"
+  },
+  {
+    "id": "ubuntu-01",
+    "runtime": "hermes",
+    "title": "AEC Design Studio"
+  },
+  {
+    "id": "ubuntu-02",
+    "runtime": "hermes",
+    "title": "Spaceflight Mission Lab"
+  },
+  {
+    "id": "ubuntu-03",
+    "runtime": "hermes",
+    "title": "Drug Discovery"
+  },
+  {
+    "id": "ubuntu-04",
+    "runtime": "hermes",
+    "title": "Robotics Control Lab"
+  },
+  {
+    "id": "ubuntu-05",
+    "runtime": "hermes",
+    "title": "Fusion Reactor Lab"
+  },
+  {
+    "id": "ubuntu-06",
+    "runtime": "hermes",
+    "title": "Responsible AI & Governance"
+  },
+  {
+    "id": "windows-01",
+    "runtime": "hermes",
+    "title": "Automotive Works"
+  },
+  {
+    "id": "windows-02",
+    "runtime": "hermes",
+    "title": "Quantum Lab"
+  },
+  {
+    "id": "windows-03",
+    "runtime": "hermes",
+    "title": "Earth Observation"
+  },
+  {
+    "id": "windows-04",
+    "runtime": "hermes",
+    "title": "Molecular Properties"
+  },
+  {
+    "id": "windows-05",
+    "runtime": "hermes",
+    "title": "Manufacturing Design"
+  },
+  {
+    "id": "windows-06",
+    "runtime": "hermes",
+    "title": "Plasma Transport"
+  }
+]

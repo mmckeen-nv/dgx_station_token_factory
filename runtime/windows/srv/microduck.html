@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MicroDuck · Isaac Lab</title>
+<script>if (window.self === window.top) location.replace('/?interact=ubuntu-04');</script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#101a22;color:#edf4f4;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1060px;margin:auto;padding:clamp(16px,3vw,38px);display:grid;gap:18px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(22px,4vw,36px);line-height:1.12}#phase{color:#b3dc9d;margin:0}
+figure{margin:0}video,img{width:100%;max-height:62vh;background:#091118;object-fit:contain}figcaption,p{color:#b0c1cc;margin:5px 0}
+dl{padding:14px 0;border-block:1px solid #31424d;display:flex;gap:clamp(12px,3vw,32px);flex-wrap:wrap;margin:0}
+dt{font-size:.85em;color:#a5bac7}dd{margin:2px 0 0;font-size:1.25em;font-variant-numeric:tabular-nums}
+footer{font-size:.88em;color:#93a9b8;overflow-wrap:anywhere}[hidden]{display:none!important}
+</style>
+<main>
+<header><h1>MicroDuck walking</h1><p id="phase" role="status">Reading trainer status…</p></header>
+<figure hidden><div id="media"></div><figcaption></figcaption><p id="outcome"></p></figure>
+<dl hidden><div><dt>Iteration</dt><dd id="iteration"></dd></div><div><dt>Environment steps</dt><dd id="steps"></dd></div><div><dt>Mean reward</dt><dd id="mean_reward"></dd></div><div><dt>Parallel environments</dt><dd id="envs"></dd></div></dl>
+<p id="note"></p><footer></footer>
+</main>
+<script>
+const find = s => document.querySelector(s);
+const formats = new Intl.NumberFormat(undefined,{maximumFractionDigits:3});
+let activeMedia = '', pending = false;
+function showReplay(replay) {
+  if ((replay?.url || '') === activeMedia) return;
+  activeMedia = replay?.url || '';
+  const container = find('#media');
+  container.replaceChildren(); find('figure').hidden = !replay;
+  if (!replay) return;
+  const video = replay.type.startsWith('video/');
+  const asset = document.createElement(video ? 'video' : 'img');
+  if (video) { asset.muted = true; asset.loop = true; asset.autoplay = true; asset.playsInline = true; asset.controls = true; }
+  else { asset.alt = 'Recorded walking evaluation of the current MicroDuck policy'; }
+  asset.src = replay.url; container.append(asset);
+  find('figcaption').textContent = (replay.source === 'starting' ? 'Starting policy' : 'Current policy') + ' · ' + replay.job + ' · ' + replay.checkpoint;
+}
+function describeEvaluation(values) {
+  if (!values) return '';
+  const facts = [];
+  if (Number.isFinite(values.commanded_speed_mps)) facts.push('Target ' + formats.format(values.commanded_speed_mps) + ' m/s');
+  if (Number.isFinite(values.mean_forward_speed_mps)) facts.push('Measured ' + formats.format(values.mean_forward_speed_mps) + ' m/s');
+  if (Number.isFinite(values.forward_distance_m) && Number.isFinite(values.simulated_seconds))
+    facts.push(formats.format(values.forward_distance_m) + ' m forward in ' + formats.format(values.simulated_seconds) + ' s');
+  if (values.episode_ended) {
+    const reasons = (values.termination || []).map(term => term.replaceAll('_', ' '));
+    facts.push(reasons.includes('fell over') ? 'Fell over' : 'Episode ended' + (reasons.length ? ' (' + reasons.join(', ') + ')' : ''));
+  }
+  else if (values.episode_ended === false) facts.push('Completed evaluation');
+  return facts.join(' · ');
+}
+async function refresh() {
+  if (pending || document.hidden) return;
+  pending = true;
+  try {
+    const response = await fetch('/api/microduck/current',{cache:'no-store',signal:AbortSignal.timeout(7000)});
+    if (!response.ok) throw Error();
+    const row = await response.json();
+    const active = ['running','training','evaluating','starting'].includes(row.state);
+    const old = active && (!row.updated_at || row.observed_at - row.updated_at > 120);
+    find('#phase').textContent = row.paused ? 'Paused by operator' : old ? 'Trainer update overdue' : row.state[0].toUpperCase()+row.state.slice(1);
+    find('#note').textContent = row.error || row.reason || (!row.job ? (row.state === 'ready' ? 'Trainer ready for the robotics worker.' : 'Waiting for the Windows Station trainer.') : (!row.replay ? 'Waiting for this run’s first evaluated policy recording.' : ''));
+    let available = false;
+    for (const key of ['iteration','steps','mean_reward','envs']) {
+      const el = find('#'+key), valid = Number.isFinite(row[key]);
+      el.parentElement.hidden = !valid; el.textContent = valid ? formats.format(row[key]) : '';
+      available ||= valid;
+    }
+    find('dl').hidden = !available;
+    find('footer').textContent=['Windows DGX Station',row.task,row.job,row.gpu,row.checkpoint,row.updated_at && 'Updated '+new Date(row.updated_at*1000).toLocaleTimeString()].filter(Boolean).join(' · ');
+    showReplay(row.replay);
+    find('#outcome').textContent = describeEvaluation(row.evaluation);
+  } catch {
+    find('#phase').textContent='Trainer status unavailable';
+    find('#note').textContent='Reconnecting to the Windows Station.';
+    find('dl').hidden=true;find('footer').textContent='';showReplay(null);
+  } finally { pending = false; }
+}
+document.addEventListener('visibilitychange',refresh); refresh();setInterval(refresh,5000);
+</script>
+</html>

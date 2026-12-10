@@ -1,0 +1,77 @@
+schema_version = 1
+
+[llm_clients.glm]
+format = "openai_chat"
+base_url = "http://__DGX_LOOPBACK__:18110/v1"
+
+[llm_clients.qwen]
+format = "openai_chat"
+base_url = "http://__DGX_LOOPBACK__:18112/v1"
+
+[llm_clients.nvidia_cloud]
+format = "openai_chat"
+base_url = "__DGX_CLOUD_ORIGIN__/v1"
+api_key_env = "TOKENFACTORY_NVIDIA_CLOUD_KEY"
+
+[targets.glm]
+id = "glm-5.3-flash-nvfp4"
+llm_client = "glm"
+
+[targets.qwen]
+id = "qwen3.8-27b-nvfp4"
+llm_client = "qwen"
+
+[targets.cloud_glm]
+id = "nvidia/zai-org/glm-5.3"
+llm_client = "nvidia_cloud"
+
+[targets.cloud_glm_flash]
+id = "nvidia/zai-org/glm-5.3-flash"
+llm_client = "nvidia_cloud"
+
+[targets.cloud_kimi]
+id = "nvidia/moonshotai/kimi-k2.6"
+llm_client = "nvidia_cloud"
+
+[targets.cloud_deepseek]
+id = "nvidia/deepseek-ai/deepseek-v4-pro"
+llm_client = "nvidia_cloud"
+
+[targets.cloud_nemotron]
+id = "nvidia/nvidia/nemotron-3-ultra"
+llm_client = "nvidia_cloud"
+
+[routes.glm]
+id = "glm-5.3-flash-nvfp4"
+type = "passthrough"
+target = "glm"
+
+[routes.qwen]
+id = "qwen3.8-27b-nvfp4"
+type = "passthrough"
+target = "qwen"
+
+[routes.cloud_glm]
+id = "nvidia-cloud/glm"
+type = "passthrough"
+target = "cloud_glm"
+
+[routes.cloud_glm_flash]
+id = "nvidia-cloud/glm_flash"
+type = "passthrough"
+target = "cloud_glm_flash"
+
+[routes.cloud_kimi]
+id = "nvidia-cloud/kimi"
+type = "passthrough"
+target = "cloud_kimi"
+
+[routes.cloud_deepseek]
+id = "nvidia-cloud/deepseek"
+type = "passthrough"
+target = "cloud_deepseek"
+
+[routes.cloud_nemotron]
+id = "nvidia-cloud/nemotron"
+type = "passthrough"
+target = "cloud_nemotron"

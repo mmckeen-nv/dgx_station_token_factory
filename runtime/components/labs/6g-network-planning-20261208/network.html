@@ -1,0 +1,171 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="swarm-output-preview" content="__POSTER_SHA__"><meta name="radio-links" content="__LINKS_SHA__"><meta name="radio-plan" content="__PLAN_SHA__"><title>Street coverage · Urban Radio Lab</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#111b1d;color:#eef3e9;font:15px/1.45 "Helvetica Neue",Arial,sans-serif}main{max-width:1600px;margin:auto;padding:clamp(16px,2.4vw,42px)}header,.bar,.legend,.map-heading,.control{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #52605c;padding-bottom:10px;color:#bad0c6;font-size:13px}.unit{font-family:ui-monospace,monospace;font-size:12px;letter-spacing:.03em}.headline{margin:20px 0 16px;display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}h1{font-size:clamp(29px,3.5vw,56px);line-height:1.08;letter-spacing:-.055em;font-weight:500;margin:0}h2{font-size:18px;letter-spacing:-.025em;margin:0}.headline span,.muted{color:#aec0b9}.maps{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sheet{background:#172626;border:1px solid #445951;min-width:0}.map-heading{padding:10px 14px;background:#1b2929}.metric{font-variant-numeric:tabular-nums;color:#d8efa5;font-size:17px;font-weight:600}canvas{width:100%;height:clamp(280px,43vw,55vh);display:block;cursor:crosshair;touch-action:manipulation}.legend{justify-content:flex-start;font-size:12px;color:#c4cfc7;margin:10px 0 18px}.key{display:inline-flex;gap:5px;align-items:center}.dot{width:8px;height:8px;border-radius:50%;background:#48ccae}.dot.dead{background:#d38b78}.tri{color:#f3d57d}.control{background:#203130;padding:12px 14px;display:grid;grid-template-columns:auto minmax(80px,1fr) auto}.control button,.inspect button{font:inherit;border:1px solid #8aa098;background:#1e2d2c;color:#eef3e9;padding:6px 12px;border-radius:2px;cursor:pointer}.control button:hover{background:#344641}input{width:100%;accent-color:#c6dc92}output{font-family:ui-monospace,monospace;font-size:12px}.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#465751;border:1px solid #465751;margin:12px 0}.summary>div{background:#162322;padding:10px 13px}.summary small{display:block;color:#acbeb4}.summary strong{font:500 clamp(17px,2vw,25px)/1.45 "Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}.inspect{color:#d6e1d6;min-height:1.6em;margin:9px 0}.notes{margin-top:12px;border-top:1px solid #41544c;padding:10px 0;color:#bdcac2;font-size:13px}.notes summary{cursor:pointer;color:#e0e9df}.notes p{max-width:88ch}.notes a{color:#c7dca0}button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #f3d57d;outline-offset:3px}@media(max-width:650px){.maps{gap:6px}.map-heading{padding:7px;gap:2px}h2{font-size:14px}.metric{font-size:14px}canvas{height:clamp(180px,49vw,300px)}.summary{grid-template-columns:1fr 1fr 1fr}.summary>div{padding:7px}.headline{gap:4px;display:block}.unit{font-size:10px}.control{padding:8px}.legend{gap:8px}.summary strong{font-size:16px}}
+[hidden]{display:none!important}.views{margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.views button,.scene-tools button,.scene-tools select{font:inherit;color:inherit;background:#1b2b2c;border:1px solid #5b736e;padding:6px 11px;border-radius:3px;cursor:pointer}.views button[aria-pressed=true]{background:#d9e7cf;color:#142324}.views a{margin-left:auto;color:#c7dca0}.scene-box{height:clamp(290px,52vh,610px);position:relative;background:#182a31}.scene-box canvas{display:block;width:100%;height:100%;touch-action:none}.scene-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 14px;color:#bccbc3;font-size:13px}.scene-tools label{display:flex;align-items:center;gap:6px}.scene-tools select{padding:3px 6px}.scene-tools button{margin-left:auto;font-size:13px}
+.planner-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(268px,315px);gap:14px;align-items:start}.planner-map,.receiver-panel{min-width:0}
+.receiver-panel{background:#192828;border:1px solid #445951;padding:16px}.receiver-picker{display:flex;align-items:center;justify-content:space-between;gap:10px}.receiver-picker label{font-weight:600}.receiver-picker select{max-width:66%;font:inherit;color:#f0f4e9;background:#203532;border:1px solid #617a72;border-radius:3px;padding:6px 8px}
+.signal-readout{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;gap:6px}#rxSignal{font-size:clamp(23px,2.2vw,34px);font-weight:550;letter-spacing:-.05em;font-variant-numeric:tabular-nums}#rxStatus{font-size:12px;color:#ffb299}#rxStatus[data-served=true]{color:#83dec0}
+.receiver-panel p{margin:3px 0 12px;color:#c0cec7;font-size:13px}.receiver-panel dl{margin:14px 0;padding:8px 0;border-block:1px solid #405650}.receiver-panel dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;margin:4px 0}.receiver-panel dt{color:#b4c5be}.receiver-panel dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}.receiver-panel h3{font-size:14px;font-weight:600;margin:12px 0 2px}#signalChart{height:84px;min-height:0;width:100%;cursor:crosshair}#rxGate{font-size:11px;color:#b8c5bd}.receiver-panel summary{font-size:13px;color:#e7efe4;cursor:pointer}
+#rayList{margin:6px 0 0;padding:0;list-style:none;max-height:130px;overflow:auto}#rayList li{display:flex;justify-content:space-between;gap:6px;font-size:12px;padding:4px 0;font-variant-numeric:tabular-nums}#rayList .reflected{color:#ffb298}#rayList .direct{color:#65e6f2}.line-key{width:17px;height:3px;background:#52e9ff}.line-key.reflected{background:#ff9774}.legend{row-gap:4px}.scene-tools button{margin-left:0}.scene-tools #frameLink{margin-left:auto}#receiverHint{margin-top:14px}
+@media(max-width:850px){.planner-layout{grid-template-columns:minmax(0,1fr) minmax(225px,36%);gap:8px}.receiver-panel{padding:10px}.scene-tools{gap:6px}}
+@media(max-width:760px){.planner-layout{grid-template-columns:minmax(0,1fr)}.receiver-panel{padding:12px}.scene-box{height:clamp(240px,44vh,370px)}.scene-tools span{display:none}.scene-tools button{font-size:12px}.signal-readout{margin-top:8px}.receiver-panel dl{margin:8px 0}.legend{margin-bottom:8px}}
+#fleetStudy{margin:0 0 14px;padding:12px 14px;border-left:3px solid #9bc7a5;background:#1b2b2c}.fleet-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.fleet-head label{font-weight:600}.fleet-head select{background:#172626;color:inherit;border:1px solid #71877d;padding:6px;font:inherit}#fleetStudy details{margin-top:8px}#fleetStudy summary{cursor:pointer;color:#d6e8cf}#fleetStudy table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums;font-size:13px}#fleetStudy th,#fleetStudy td{padding:6px;border-bottom:1px solid #344942}#fleetStudy th:first-child,#fleetStudy td:first-child{text-align:left}#fleetStudy tr[data-chosen=true]{color:#cfeaa4}#fleetStudy small{color:#abbeb4}#fleetReason{margin:5px 0 0;color:#b7c9bf;font-size:13px}
+</style></head><body><main><header><b>Urban Radio Lab</b><span class="unit" id="instrument"></span></header>
+<div class="headline"><h1 id="district"></h1><span id="extent"></span></div>
+<nav class="views" aria-label="Radio views"><button id="view3d" aria-pressed="true">3D network</button><button id="view2d" aria-pressed="false">Coverage maps</button>__RAY_NAVIGATION__</nav>
+<section id="fleetStudy" hidden aria-label="Tower placement and fleet size"><div class="fleet-head"><label for="fleetCount">Compare active towers</label><select id="fleetCount"></select><span id="fleetResult"></span></div><p id="fleetReason"></p><details><summary>Coverage by tower count</summary><table><thead><tr><th>Towers</th><th>Training coverage</th><th>Held-out coverage</th><th>Gain per added tower¹</th></tr></thead><tbody id="fleetRows"></tbody></table><small>¹ Percentage points on training streets, relative to the preceding tested size.</small></details></section>
+<div class="planner-layout"><div class="planner-map"><section class="sheet" id="perspective"><div class="map-heading"><h2>Network deployment</h2><span id="sceneMetric" class="metric"></span></div><div class="scene-box" id="scene"></div><div class="scene-tools"><button id="startLayout" type="button">Starting layout</button><button id="endLayout" type="button">Optimized layout</button><label><input id="showMoves" type="checkbox" checked style="width:auto">Show relocations</label><span>Drag to orbit · scroll to zoom</span><label>Tower <select id="tower"><option value="">Inspect a tower</option></select></label><button id="frameLink" type="button">Frame receiver</button><button id="resetCamera" type="button">Reset camera</button></div></section>
+<p id="sceneIssue" role="status" hidden></p><div class="maps" id="flat" hidden><section class="sheet"><div class="map-heading"><h2>Starting network</h2><span class="metric" id="initial"></span></div><canvas id="base" aria-label="Starting tower positions and street coverage"></canvas></section>
+<section class="sheet"><div class="map-heading"><h2 id="planTitle">Optimized network</h2><span class="metric" id="current"></span></div><canvas id="map" aria-label="Selected iteration tower positions and street coverage"></canvas></section></div>
+<div class="legend"><span class="key"><b class="tri">▲</b> Active tower</span><span class="key"><span style="width:17px;border-top:2px dashed #e6ca75"></span> Moved from starting site</span><span class="key"><i class="dot"></i> Served street sample</span><span class="key"><i class="dot dead"></i> Below target</span><span class="key"><i class="line-key"></i> Direct ray</span><span class="key"><i class="line-key reflected"></i> Reflected ray</span><span id="sampleCount"></span></div>
+<div class="control"><button id="play" type="button">Replay search</button><input id="step" type="range" min="0" value="0" aria-label="Accepted network change"><output id="position" for="step"></output></div>
+</div><aside class="receiver-panel" aria-label="Receiver signal">
+<div class="receiver-picker"><label for="receiver">Street receiver</label><select id="receiver"><option value="">None selected</option></select></div><p id="receiverHint" hidden>Select a street point to follow its signal through the search.</p>
+<div id="signalBody"><div class="signal-readout"><strong id="rxSignal"></strong><span id="rxStatus"></span></div><p id="rxDelta"></p>
+<dl><div><dt>Serving tower</dt><dd id="rxTower"></dd></div><div><dt>Transmit power</dt><dd id="rxTransmit"></dd></div><div><dt>SINR</dt><dd id="rxSinr"></dd></div><div><dt>Sample</dt><dd id="rxRole"></dd></div></dl>
+<h3>Received power by step</h3><canvas id="signalChart" role="img"></canvas><p id="rxGate"></p>
+<details id="rayDetails" open><summary id="rayCount"></summary><ul id="rayList"></ul></details><p id="noRays" hidden>No active tower has a traced path to this receiver at this step.</p></div></aside></div>
+<p class="inspect" id="action"></p><div class="summary"><div><small>Held-out streets served</small><strong id="holdout"></strong></div><div><small>Total transmit power</small><strong id="power"></strong></div><div><small>Configurations scored</small><strong id="trials"></strong></div></div>
+<p class="inspect" id="probe">Select a tower or street sample on either map to inspect it.</p>
+<section id="rounds" hidden><h2>Search rounds</h2><p id="latestRound"></p></section><details class="notes"><summary>Propagation model and search evidence</summary><p id="method"></p><p id="limits"></p><p><a href="links.json">Open the raw site-to-receiver gains and path counts</a> · <a href="plan.json">Open the search history</a></p></details></main>
+<script>__SCENE_LIBRARY__</script><script id="receiver-evidence" type="application/json">__RECEIVER_DATA__</script><script>__RECEIVER_CONTROLS__</script><script id="geometry" type="application/json">__SCENE_GEOMETRY__</script><script id="result" type="application/json">__PLAN__</script><script>
+'use strict';
+const d=JSON.parse(document.getElementById('result').textContent);
+const get=id=>document.getElementById(id), total=d.receivers.length;
+const study=d.placement_study, fleetRuns=study?.counts||[];
+let run=fleetRuns.find(r=>r.count===study.selected_count);
+let first=run?.baseline_step??0, last=run?.final_step??(d.history.length-1);
+let current=last,timer=null,selected=null;
+const receiverView=receiverReplay(d,JSON.parse(get('receiver-evidence').textContent),chooseReceiver,jumpTo,()=>[first,last]);
+let receiverId=receiverView.initial;
+function chooseReceiver(id){
+ receiverId=id;selected=id===null?null:{kind:'street',id};render();
+ if(id!==null && get('flat').hidden)sceneView?.frameLink();
+}
+function inspectItem(item){
+ if(item.kind==='street')chooseReceiver(item.id);
+ else{selected=item;render()}
+}
+function jumpTo(step){stop();current=step;render()}
+
+const pct=n=>(100*n/total).toFixed(1)+'%', count=r=>r.train+r.holdout;
+const fmtW=m=>(m/1000).toFixed(2)+' W', sum=a=>a.reduce((v,n)=>v+n,0);
+get('instrument').textContent=d.solver+'  /  '+d.frequency_hz/1e9+' GHz';
+get('district').textContent=d.city[0].toUpperCase()+d.city.slice(1)+' street coverage';
+
+get('sampleCount').textContent=total+' fixed street samples';
+if(d.rounds?.length){
+ const run=d.rounds.at(-1);get('rounds').hidden=false;
+ get('latestRound').textContent='Round '+run.round+' tested '+run.evaluated.toLocaleString()+' configurations. '+(run.selected?'New best network selected.':'Previous network retained.')+' Challenger served '+run.train+' of '+d.train+' search samples and '+run.holdout+' of '+d.holdout+' held-out samples.';
+}
+
+get('method').textContent='One traced link matrix, '+d.valid_paths.toLocaleString()+' valid paths. '+d.solver+' traced line of sight and up to two specular reflections against the Overture building envelopes and terrain. Each candidate site used '+d.samples_per_site.toLocaleString()+' launch samples. All street receivers are 1.5 m above terrain and towers are 12 m above terrain.';
+get('limits').textContent='Service requires at least '+d.threshold+' dBm and 4 dB SINR at the strongest tower. Each of four fixed reuse groups uses a separate 20 MHz channel, with 7 dB receiver noise figure. Search uses '+d.train+' receivers to maximize the number served, breaking ties by link margin. The other '+d.holdout+' are held out. Results are uncalibrated simulations with assumed materials and no traffic, diffraction or wall penetration. Coordinates describe hypothetical installations.';
+function projection(canvas){
+ const w=canvas.clientWidth,h=canvas.clientHeight,[x0,y0,x1,y1]=d.bounds,k=Math.min((w-18)/(x1-x0),(h-18)/(y1-y0));
+ return {w,h,k,xy:([x,y])=>[w/2+(x-(x1+x0)/2)*k,h/2-(y-(y1+y0)/2)*k]};
+}
+function paint(canvas,r,link){
+ const {w,h,k,xy}=projection(canvas),ratio=Math.min(devicePixelRatio||1,2);
+ canvas.width=w*ratio;canvas.height=h*ratio;const g=canvas.getContext('2d');g.scale(ratio,ratio);
+ g.fillStyle='#172525';g.fillRect(0,0,w,h);
+ function trace(line){line.forEach((p,i)=>{const [x,y]=xy(p);if(i)g.lineTo(x,y);else g.moveTo(x,y)})}
+ g.save();const [l,b]=xy(d.bounds.slice(0,2)),[right,top]=xy(d.bounds.slice(2));
+ g.beginPath();g.rect(l,top,right-l,b-top);g.clip();
+ g.fillStyle='#354540';g.strokeStyle='#48584c';g.lineWidth=.45;
+ for(const rings of d.buildings){g.beginPath();for(const ring of rings){trace(ring);g.closePath()}g.fill('evenodd');g.stroke()}
+ g.strokeStyle='#516059';g.lineWidth=.65;g.beginPath();for(const rd of d.roads)trace(rd);g.stroke();
+ d.receivers.forEach((p,i)=>{const [x,y]=xy(p);g.fillStyle=r.served[i]?'#53d0b0':'#db907e';g.beginPath();g.arc(x,y,Math.max(1.1,Math.min(2.8,k*5)),0,Math.PI*2);g.fill()});
+ r.sites.forEach((sid,i)=>{const [x,y]=xy(d.sites[sid]);const s=3+Math.sqrt(r.mw[i]/800)*2;g.fillStyle='#f8dd86';g.strokeStyle='#202b29';g.lineWidth=1.3;g.beginPath();g.moveTo(x,y-s);g.lineTo(x+s,y+s*.8);g.lineTo(x-s,y+s*.8);g.closePath();g.fill();g.stroke()});
+ if(link){
+  const end=d.receivers[link.receiver];
+  for(const path of link.paths){
+   g.beginPath();trace([d.sites[link.site],...path.bounces,end]);
+   g.strokeStyle=path.bounces.length?'#ff9774':'#52e9ff';g.lineWidth=2;g.stroke();
+  }
+  const [x,y]=xy(end);g.beginPath();g.arc(x,y,5,0,2*Math.PI);g.strokeStyle='white';g.lineWidth=1.5;g.stroke();
+ }
+ if(selected){const p=selected.kind==='tower'?d.sites[r.sites[selected.id]]:d.receivers[selected.id];const [x,y]=xy(p);g.strokeStyle='white';g.lineWidth=1.5;g.beginPath();g.arc(x,y,8,0,2*Math.PI);g.stroke()}
+ g.restore();g.strokeStyle='#a6b3a8';g.fillStyle='#d7e1d8';g.fillRect(l,b+3,k*100,1);g.font='10px monospace';g.fillText('100 m',l+3,b-4);
+}
+let sceneView;
+function setView(spatial){
+ get('perspective').hidden=!spatial;get('flat').hidden=spatial;
+ get('view3d').setAttribute('aria-pressed',String(spatial));get('view2d').setAttribute('aria-pressed',String(!spatial));
+ if(spatial && !sceneView){
+  try{sceneView=window.createNetworkScene(get('scene'),d,JSON.parse(get('geometry').textContent),inspectItem);}
+  catch(error){get('sceneIssue').hidden=false;get('sceneIssue').textContent='3D rendering is unavailable in this browser. Showing the coverage maps.';get('view3d').disabled=true;setView(false);return;}
+ }
+ if(spatial)sceneView.resize();render();
+}
+get('view3d').onclick=()=>setView(true);get('view2d').onclick=()=>setView(false);
+get('frameLink').onclick=()=>sceneView?.frameLink();
+get('resetCamera').onclick=()=>sceneView?.reset();
+if(get('inspectRays'))get('inspectRays').onclick=()=>{
+ setView(true);chooseReceiver(receiverId??receiverView.initial);get('rayDetails').open=true;
+};
+get('showMoves').onchange=()=>render();
+get('startLayout').onclick=()=>jumpTo(first);get('endLayout').onclick=()=>jumpTo(last);
+function configureFleet(){
+ const base=d.history[first],end=d.history[last],n=base.sites.length;
+ get('extent').textContent=n+' active towers · '+d.sites.length+' candidate sites';
+ get('initial').textContent=pct(count(base))+' served';
+ get('step').min=first;get('step').max=last;
+ const tower=get('tower');tower.length=1;
+ for(let i=0;i<n;i++)tower.add(new Option('Tower '+(i+1),String(i)));
+ if(!run)return;
+ get('fleetResult').textContent=study.power_mw+' mW per tower · '+end.sites.filter((s,i)=>s!==base.sites[i]).length+' relocated';
+ const gain=run.gain_pp_per_tower;
+ const margin=gain==null?'Smallest fleet tested.':'Gain over the previous fleet size: '+Number(gain).toFixed(2)+' training percentage points per added tower.';
+ get('fleetReason').textContent=margin+' The study charges '+study.minimum_gain_pp_per_tower+' training percentage points per tower. Best tested score: '+study.selected_count+' towers.';
+}
+if(run){
+ get('fleetStudy').hidden=false;
+ for(const r of fleetRuns){
+  get('fleetCount').add(new Option(r.count+' towers'+(r.count===study.selected_count?' · recommended':''),String(r.count)));
+  const tr=get('fleetRows').insertRow();tr.dataset.chosen=String(r.count===study.selected_count);
+  for(const value of [r.count,(100*r.train/d.train).toFixed(1)+'%',(100*r.holdout/d.holdout).toFixed(1)+'%',r.gain_pp_per_tower==null?'—':r.gain_pp_per_tower.toFixed(2)]){
+   tr.insertCell().textContent=value;
+  }
+ }
+ get('fleetCount').value=String(run.count);
+ get('fleetCount').onchange=()=>{
+  stop();run=fleetRuns.find(r=>r.count===Number(get('fleetCount').value));
+  first=run.baseline_step;current=last=run.final_step;selected=null;configureFleet();render();
+ };
+}
+configureFleet();
+get('tower').onchange=e=>{selected=e.target.value===''?null:{kind:'tower',id:Number(e.target.value)};render()};
+function render(){
+ const r=d.history[current],base=d.history[first],m=r.move;
+ const distance=(from,to)=>Math.round(Math.hypot(d.sites[from][0]-d.sites[to][0],d.sites[from][1]-d.sites[to][1]));
+ get('startLayout').disabled=current===first;get('endLayout').disabled=current===last;
+ get('step').value=current;get('position').textContent=(current-first)+' / '+(last-first);
+ get('planTitle').textContent=current===last?'Optimized network':current===first?'Starting network':'Placement step '+(current-first);
+ get('current').textContent=pct(count(r))+' served';
+ get('holdout').textContent=base.holdout+' → '+r.holdout+' / '+d.holdout;
+ get('power').textContent=fmtW(sum(r.mw))+(study?' total':' / '+fmtW(d.budget_mw));
+ get('trials').textContent=(current===last?(d.total_evaluated||d.evaluated):r.evaluated).toLocaleString();
+ get('action').textContent=m?'Tower '+(m.tower+1)+' · '+(m.old_site===r.sites[m.tower]?'site '+(m.old_site+1):'site '+(m.old_site+1)+' → '+(r.sites[m.tower]+1)+' ('+distance(m.old_site,r.sites[m.tower])+' m)')+' · '+(study?r.mw[m.tower]+' mW throughout':m.old_mw+' → '+r.mw[m.tower]+' mW'):'Starting deployment · '+r.sites.length+' towers already transmitting. '+(study && r.sites.length>24?'The original 24 commissioning sites are supplemented by '+(r.sites.length-24)+' additional sites.':'');
+ get('probe').hidden=selected?.kind!=='tower';
+ if(selected?.kind==='tower'){
+  const i=selected.id;
+  get('probe').textContent='Tower '+(i+1)+' · site '+(base.sites[i]+1)+' → '+(r.sites[i]+1)+' · '+distance(base.sites[i],r.sites[i])+' m from start · '+r.mw[i]+' mW · reuse group '+(i%4+1);
+ }
+ get('sceneMetric').textContent=pct(count(base))+' → '+pct(count(r))+' served';
+ get('tower').value=selected?.kind==='tower'?String(selected.id):'';
+ const link=receiverView.linkAt(current,receiverId);
+ get('frameLink').disabled=!link;
+ receiverView.update(current,link);
+ if(get('flat').hidden){sceneView?.update(r,selected,link,base,get('showMoves').checked)}else{paint(get('base'),base,receiverView.linkAt(first,receiverId));paint(get('map'),r,link);}
+
+}
+function stop(){clearInterval(timer);timer=null;get('play').textContent='Replay search'}
+get('play').onclick=()=>{if(timer){stop();return}if(current===last)current=first;render();get('play').textContent='Pause';timer=setInterval(()=>{current=Math.min(last,current+1);render();if(current===last)stop()},450)};
+get('step').oninput=e=>jumpTo(Number(e.target.value));
+for(const id of ['base','map']){const canvas=get(id);canvas.onclick=e=>{const r=id==='base'?d.history[first]:d.history[current],{xy}=projection(canvas);let distance=144,best;
+ function consider(p,kind,i){const [x,y]=xy(p),dist=(e.offsetX-x)**2+(e.offsetY-y)**2;if(dist<distance){distance=dist;best={kind,id:i}}}
+ r.sites.forEach((sid,i)=>consider(d.sites[sid],'tower',i));if(!best)d.receivers.forEach((p,i)=>consider(p,'street',i));if(best)inspectItem(best)}}
+new ResizeObserver(()=>receiverView.update(current,receiverView.linkAt(current,receiverId))).observe(get('signalChart'));
+new ResizeObserver(()=>{if(!get('flat').hidden)render()}).observe(get('map'));setView(true);
+</script></body></html>

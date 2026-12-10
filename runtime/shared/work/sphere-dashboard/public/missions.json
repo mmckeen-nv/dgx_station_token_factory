@@ -1,0 +1,260 @@
+[
+  {
+    "id": "hermes-07",
+    "title": "Concurrent Operations",
+    "kind": "operations",
+    "summary": "Investigate correctness of a persistent multi-user work-order and inventory service under concurrent operations. Build a reproducible adversarial scheduler for races, cancellations, retries and crash recovery; compare actual transaction strategies. Produce minimal failing interleavings, recovery evidence and measured latency/correctness tradeoffs. Visualize a time-ordered transaction swimlane, lock/conflict graph and inspectable before/after database state. Inputs are synthetic operational scenarios explicitly labelled; correctness results must come from executing real concurrent code, not narrating races.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Concurrent Operations"
+  },
+  {
+    "id": "hermes-08",
+    "title": "Data Quality",
+    "kind": "operations",
+    "summary": "Build a data-quality investigation workbench for heterogeneous maintenance and manufacturing records. Define lineage, missingness, duplicate/entity conflicts, units and schema drift; inject controlled labelled faults into an immutable source copy and measure detection/repair precision and recall. Choose policies and demonstrate failures, avoid silent destructive repair. Show source tables, cell-level diffs, lineage and error distributions rather than spheres. Do not claim real corporate data if fixtures are synthetic.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Data Quality"
+  },
+  {
+    "id": "hermes-09",
+    "title": "Capacity Engineering",
+    "kind": "orbit",
+    "summary": "Develop a discrete-event capacity study with multiple service stations, finite buffers, shifts, setup times, breakdowns and heterogeneous priorities. Choose policies, run independent replications with warm-up and confidence intervals, compare bottleneck interventions. Validate against tractable queue/flow limiting cases and event invariants. Show an actual facility/queue layout, timeline, utilisation and delay distributions; simulation time is distinct from wall clock.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Capacity Engineering"
+  },
+  {
+    "id": "hermes-10",
+    "title": "Retrieval Evaluation",
+    "kind": "knowledge",
+    "summary": "Develop a rigorous retrieval evaluation suite over the available dated, tenant-scoped corpus. Design held-out queries, ambiguous/unanswerable cases and citation checks. Compare retrieval/ranking approaches and investigate error categories using actual returned documents. Preserve separate development/test questions and measure recall, ranking, citation correctness and abstention calibration. Build a document-centric evidence desk: query, ranked excerpts with provenance, highlighted exact spans, error matrix and paired runs; no orbital balls.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Retrieval Evaluation"
+  },
+  {
+    "id": "opencode-01",
+    "title": "Work Orders",
+    "kind": "operations",
+    "summary": "Implement a usable offline work-order product with persistent data, lifecycle rules, resource assignment, audit history and recovery. Choose the architecture and add real business behaviours using tests. Make a polished operator board, detail inspector, calendar/timeline and release comparison. Exercise multiple users and failure cases, document synthetic fixture data; no template UI with inert controls.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Work Orders"
+  },
+  {
+    "id": "opencode-02",
+    "title": "Inventory Planning",
+    "kind": "operations",
+    "summary": "Build a reservations/inventory planning application with event-ledger accounting, concurrency, expiry, cancellations and reconciliation. Compare allocation policies under demand and shortage scenarios; test conservation, idempotence and crash recovery against an independent ledger recomputation. UI should expose actual inventory flows, order timeline, conflicting reservations and policy results.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Inventory Planning"
+  },
+  {
+    "id": "opencode-03",
+    "title": "Historical Research",
+    "kind": "knowledge",
+    "summary": "Build a temporal knowledge workbench that can answer as-of questions using immutable document revisions. Choose indexing/ranking strategies, show temporal validity and exact supporting spans, handle contradictions and missing evidence. Evaluate with isolated held-out queries and incremental-update tests. Build a readable timeline/document comparison/search interface, not decorative nodes.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Historical Research"
+  },
+  {
+    "id": "opencode-04",
+    "title": "Knowledge Retrieval",
+    "kind": "knowledge",
+    "summary": "Build a local RAG application using only supplied evidence. Own chunking, ranking, query interpretation and citation rendering; compare lexical and available local embedding approaches without downloading from the internet. Measure answer groundedness/abstention and retrieval error on held-out questions. Expose source text, highlights, filters and paired retrieval runs with real data.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Knowledge Retrieval"
+  },
+  {
+    "id": "opencode-05",
+    "title": "Urban Radio Propagation",
+    "kind": "radio",
+    "summary": "Build an urban radio propagation and network-planning research lab for 6G-relevant questions, not a claimed complete 6G stack. Use a metric city model, explicit building heights/material assumptions, terrain, antenna positions/orientation/power, frequency, bandwidth and receiver routes. Implement and verify chosen free-space and documented urban LOS/NLOS reference models; identify valid frequency/distance/height ranges. TR 38.901 is a channel-model reference, not proof of a full 6G implementation. Where justified add ray occlusion/reflection/diffraction with convergence and independently checked canonical geometry; never call simple inverse-distance heat colouring ray tracing. Model interference and receiver noise consistently before SINR/throughput; distinguish theoretical bounds from achieved protocol throughput. Compare placement/beam/coverage decisions with uncertainty and blockers. Visuals: selectable 3D city, receiver traversal, ray/path inspection, linked coverage slices, LOS shadows, SINR legend and scenario comparison. Reference: https://www.etsi.org/deliver/etsi_tr/138900_138999/138901/18.00.00_60/tr_138901v180000p.pdf ; use an operator-staged copy if present, otherwise mark exact standard implementation pending source access.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Urban Radio Propagation"
+  },
+  {
+    "id": "opencode-06",
+    "title": "Research Pipeline",
+    "kind": "quantum",
+    "summary": "Build a reproducible numerical experiment platform with immutable inputs, dependency-aware CPU scheduling, caching keyed to actual source/inputs, resumable sweeps and sensitivity analysis. Demonstrate with substantive available scientific tasks and actual measured speed/accuracy tradeoffs; no fabricated runtime series. UI: run comparison, parameters, raw data, provenance, convergence plots and executable reproductions. Test that changed source invalidates stale cache and failed runs retain last-good published output.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Research Pipeline"
+  },
+  {
+    "id": "opencode-07",
+    "title": "Injection Tooling",
+    "kind": "cad",
+    "summary": "Design production-oriented injection-mould concepts for phone cases and functional housings. Own part thickness/ribs/bosses/draft, split/parting surfaces, gates/runners, ejectors and cooling layout; model separate part/core/cavity/slides. Investigate undercuts, pull-direction access, minimum sections, shrinkage assumptions and assembly clearances using real geometry. To claim fill/pack/cooling/warpage, use a verified available flow/thermal solver and sourced rheology/boundary data; otherwise state CAD-only limitations. No arbitrary coloured flow animation. Provide section/exploded/tool-sequence views and quantitative design comparisons from native solids. Multiple materials/design envelopes, one sustained project per milestone.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Injection Tooling"
+  },
+  {
+    "id": "windows-01",
+    "vm": "01",
+    "os": "Windows",
+    "title": "Factory Planning",
+    "kind": "vm",
+    "summary": "Build a substantial finite-capacity factory discrete-event study: routing, setup/changeovers, maintenance, shifts, buffers, operator resources and due dates. Choose and compare scheduling/policy interventions with replicated uncertainty, bottleneck analysis and flow conservation. Create a selectable floor plan, evolving true machine/queue state and Gantt timeline linked to the same event log, with utilisation/delivery/cost tradeoffs. Preserve actual source and execute experiments locally; do not just restyle one canned schedule.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Factory Planning"
+  },
+  {
+    "id": "windows-02",
+    "vm": "02",
+    "os": "Windows",
+    "title": "Quantum Computing",
+    "kind": "vm",
+    "summary": "Go beyond repeated Bell plots. Choose a small but substantive quantum-computation research problem: noisy variational optimisation, spin-chain dynamics, or error-detection experiment. Implement/choose a supported simulator and validate against exact small-system solutions; distinguish ideal amplitudes, sampled counts and noise channels. Design parameter sweeps with sampling/optimisation uncertainty, norm/unitarity or density-matrix trace/positivity checks and reproducible seeds. Own circuit/ansatz and experiment choices. Visuals: selectable circuit gates, probability/phase and entanglement/correlation plots, optimisation landscape/history and ideal/noisy comparison. State classical simulation limits, no quantum advantage claims.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Quantum Computing"
+  },
+  {
+    "id": "windows-03",
+    "vm": "03",
+    "os": "Windows",
+    "title": "Earth Observation",
+    "kind": "vm",
+    "summary": "Use the actual satellite-derived elevation tile and provenance. Design a geospatial terrain/change/hazard investigation: coordinate/vertical datum/no-data handling, metric slopes/curvature/drainage and constrained route comparison with resolution sensitivity. Distinguish DEM analysis from optical satellite imaging or newly captured observations; do not invent missing imagery. Build a high-quality georeferenced relief view with selectable profiles, draped measured layers, contour/gradient legends, route costs and uncertainty/data coverage. Terrain mesh/lighting must derive from elevations. Validate distance/units/slope against analytic surfaces and original grid. Choose a meaningful planning question rather than repeatedly moving a random route.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Earth Observation"
+  },
+  {
+    "id": "openclaw-01",
+    "title": "Corpus Engineering",
+    "kind": "knowledge",
+    "summary": "Build an incremental document ingestion/versioning pipeline with immutable source hashes, chunk lineage, deduplication, deletion propagation and stale-index detection. Use available corpus and explicitly labelled change fixtures. Test interrupted ingestion/recovery and incremental vs full rebuild equivalence. UI: document browser, actual version diffs, chunk/source inspection and pipeline timeline. Do not fabricate live external sources.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Corpus Engineering"
+  },
+  {
+    "id": "openclaw-02",
+    "title": "Citation Assurance",
+    "kind": "knowledge",
+    "summary": "Build a citation and evidence verification workbench: exact span attribution, source/version/tenant boundaries, contradictory documents and abstention. Generate controlled corruption cases without changing originals, measure false acceptance and false rejection on held-out cases. Visualize source pages/excerpts side by side with claims and exact provenance; produce failing examples and runnable regression suite.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Citation Assurance"
+  },
+  {
+    "id": "openclaw-03",
+    "title": "Experiment Operations",
+    "kind": "orbit",
+    "summary": "Build a durable experiment orchestration service with dependency DAGs, checkpoints, cancellation, retries, idempotent commits and reproducible environments. Exercise actual CPU jobs with deliberately interrupted/retried tasks and verify output hashes and resource limits. Show an evolving DAG, true logs and resource/timing charts. Solve one failure model at a time; never spawn extra agent supervisors.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Experiment Operations"
+  },
+  {
+    "id": "openclaw-04",
+    "title": "Global Logistics",
+    "kind": "logistics",
+    "summary": "Build a worldwide multimodal supply-chain discrete-event simulator. Choose a sourced port/route geography where locally available; identify synthetic lane capacities/demand explicitly. Model inventory, lead times, port queues, vessel/rail/truck legs, transshipment, stockouts and constrained rerouting. Generate reproducible weather, closure, labour/political/conflict and supplier interruptions as scenario inputs, not forecasts. Compare resilient sourcing/routing policies with Monte Carlo uncertainty and inventory/cargo conservation. Visualize a geographic globe/map with real route trajectories, inventories, shipments, disruption timeline and policy comparisons. Avoid straight-line routes across land being presented as navigable shipping lanes. No military targeting.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Global Logistics"
+  },
+  {
+    "id": "openclaw-05",
+    "title": "Automotive Forming",
+    "kind": "cad",
+    "summary": "Develop a genuinely curved automotive outer/inner door and tooling research project. Audit existing native CAD first; preserve the useful detailed assembly. Own the surface/feature design, draw direction, parting/binder geometry, trim/pierce sequence and manufacturability questions. Geometry must have thickness, crown, character lines, returns, aperture, reinforcement and clearance; no flat panel masquerading as a formed door. Separate nominal CAD, tooling and formed/deformed solver results. To claim forming, run an available verified nonlinear sheet/contact model with documented yield/hardening/anisotropy, friction, loading and mesh refinement, then evaluate thinning, strain paths, springback and wrinkling with numerical/experimental references. If solver/material data are unavailable, finish CAD/draft/thickness/clearance investigations and publish that forming validation is blocked; never substitute coloured heuristics. Visuals: actual sectional assembly, exploded component selection, tool contact progression from solver output, strain/thickness fields with units and comparison. Large portfolio: passenger/sport/utility doors, reinforcement and tooling variants; choose one sustained design at a time.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Automotive Forming"
+  },
+  {
+    "id": "openclaw-06",
+    "title": "Airless Tire Mechanics",
+    "kind": "cad",
+    "summary": "Research an airless tire with actual deformable structure, contact patch, hub/tread/spokes and load response. Choose a defensible elastic/hyperelastic model only when material data/tool support exist; state calibration range. Begin with structural/contact benchmarks and mesh/time convergence. Develop terrain contact cases for rough road, obstacle, wet surface, snow and ice; weather is not a colour: coefficients/constitutive laws need sources or sensitivity ranges. Measure force-displacement, footprint pressure, traction/slip and hysteresis only when supported by the actual solver. No physical-weather or roadworthiness claim for a simple kinematic wheel. If nonlinear contact is unavailable, author and verify a reduced-order model and label its limits while requesting missing prerequisites. Show mesh/deformed geometry, forces, terrain profile, contact patch and comparative curves derived from raw solver arrays; deformation exaggeration labelled. Vary architecture/load/material/terrain scientifically, not random seeds for activity.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Airless Tire Mechanics"
+  },
+  {
+    "id": "openclaw-07",
+    "title": "Operational Verification",
+    "kind": "operations",
+    "summary": "Build a visual operational release-verification lab for a persistent work-order application. Design stateful failure tests, migration/rollback checks, concurrency and input-boundary tests. Demonstrate actual failures and repairs, replay minimal counterexamples and compare releases. Show state transitions, database changes and regression timelines tied to captured execution; no synthetic success dashboards.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Operational Verification"
+  },
+  {
+    "id": "windows-04",
+    "vm": "04",
+    "os": "Windows",
+    "title": "Molecular Properties",
+    "kind": "vm",
+    "summary": "Build an independent, reproducible aqueous-solubility research and model-audit project over the available ESOL dataset. Choose feature/model/calibration experiments, diagnose data leakage, duplicated structures and scaffold imbalance. Use honest group-aware validation and untouched evaluation only if actually untouched. Show compound records, chemically faithful depictions, observed/predicted values, uncertainty and applicability limits. Numeric descriptors should not be decorative atom spheres. Provide real source, datasets/split hashes, fitting/evaluation logs, sensitivity and negative controls. No clinical claims or fake docking.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Molecular Properties"
+  },
+  {
+    "id": "windows-05",
+    "vm": "05",
+    "os": "Windows",
+    "title": "Manufacturing Design",
+    "kind": "vm",
+    "summary": "Replace the small bracket-only exercise with a sustained manufacturing design study. Choose one: injection tooling for a functional phone case, curved automotive-panel tooling, or airless-tire structural concept. Audit available CAD/solver tools before promising physics. Author a detailed design brief and parametric native geometry including thickness, interfaces, tooling access and assembly constraints. Export genuine inspectable solids/meshes and perform dimensional/topology/clearance tests. Develop physics only with supported constitutive data, solver validation and convergence; otherwise clearly separate geometry research from unvalidated forming/contact/weather. Show section/exploded/detail views, measured quantities and actual alternative comparison. Do not copy a supplied canned generator and call it an agent design.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Manufacturing Design"
+  },
+  {
+    "id": "windows-06",
+    "vm": "06",
+    "os": "Windows",
+    "title": "Transport Physics",
+    "kind": "vm",
+    "summary": "Develop a real numerical transport study beyond a repeatedly plotted one-dimensional diffusion curve. Choose a bounded coupled or heterogeneous 2D heat/transport problem with meaningful boundary/source conditions. Own discretisation and solver choices; compare manufactured/analytic solutions, energy/flux balance, grid/time convergence, positivity and stability. Add uncertainty/sensitivity for coefficients, no arbitrary physical-material claim. UI: interactive field view with actual time history, probes/cross sections, flux vectors, mesh controls, residual/conservation plots and baseline comparison. Run calculations and publish raw fields; never animate a hand-authored heat texture.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Transport Physics"
+  },
+  {
+    "id": "ubuntu-01",
+    "vm": "01",
+    "title": "Architectural Design",
+    "kind": "vm",
+    "summary": "Continue the existing detailed AEC portfolio and original house quality. Inspect the actual latest FCStd/STEP and prior defect reports, not just summaries claiming completion. Own coherent design development for the office park, parking garage, college campus and conceptual cruise ship. Preserve house reference quality and project-specific dimensional briefs. Develop connected circulation, structural/envelope organisation, openings, stairs/ramps, roof/drainage concepts and constructible relationships. Check boolean validity, wall/opening interference, ramp/landing transitions, clearances and export final-object selection. Evaluate a site/building design tradeoff with measured quantities and alternatives, rather than adding decoration. Cruise-ship work is spatial/naval concept only unless stability/structure analyses are actually implemented and validated. Show selectable components, section cuts, native geometry, plans/elevations, sun/shadow assumptions and material-consistent hero views, with clash overlays and issue-linked cameras. Verify close-up and wide views; fix clipping and overlapping surfaces. Use aec-portfolio briefs and actual source as constraints, not canned building-generator answers.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Architectural Design"
+  },
+  {
+    "id": "ubuntu-02",
+    "vm": "02",
+    "title": "Spaceflight Mission Design",
+    "kind": "vm",
+    "summary": "Move to the staged Spaceflight Mission Lab when its operator-installed dependencies/data are verified. Own flight plans for 25 differing spacecraft plus five independently designed mission concepts, 2026-11-03 through 2041-11-03. Use the supplied ephemerides/numerical tools as instruments: choose mission objectives, propulsion/mass/constraints, launch windows, flybys and insertion strategies, run simulations, diagnose infeasibility and improve plans. Do not claim a deterministic seed run is a new agent design. Keep full-flight paths selectable with planetary encounter inspection, physically declared scales, spacecraft models/specs and numerical error receipts. Require collision checks, mass/fuel/delta-v budgets, encounter/insertion outcomes and convergence; km units do not imply km accuracy. Retain real known-object source epochs/coverage. If the staged lab is unavailable, inspect existing REBOUND orbit code and correct unit/dimension/validation deficiencies; do not alternate unrelated terrain cycles or replay new random orbits as mission design. Never label drag-like coefficients as calibrated atmosphere. Preserve previous data/results.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Spaceflight Mission Design"
+  },
+  {
+    "id": "ubuntu-03",
+    "vm": "03",
+    "title": "Molecular Research",
+    "kind": "vm",
+    "summary": "Turn the ESOL/property lab into a genuine molecular generalisation study. First audit the repeated identical scores in existing cycles: trace which seed/feature/model parameters actually reach fitting, expose cached or unchanged code paths, and preserve evidence of the diagnosis. Choose a new scientific hypothesis about scaffold transfer, descriptor representation, calibration or applicability domain. Freeze data identities and split membership before fitting. Existing repeatedly viewed test labels are no longer an untouched test set: label retrospective results and use nested/group-aware validation or a genuinely untouched holdout for new claims. Compare models using uncertainty/error stratification, missing/invalid structures and chemical-domain coverage. Use actual RDKit conformers with geometry/energy provenance; conformers/docking scores are not efficacy. Interactive visuals: chemically correct selectable 2D/3D structures, atom/bond detail, error/scaffold maps, predicted-vs-measured plots with uncertainty and linked compound records. Do not repeat random forest with a new seed and unchanged results. No synthesis, clinical or drug-discovery success claims.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Molecular Research"
+  },
+  {
+    "id": "ubuntu-04",
+    "vm": "04",
+    "title": "Robot Learning",
+    "kind": "vm",
+    "summary": "Isaac training currently returns HTTP 401. Record this as blocked once; do not retry the endpoint, alter credentials, submit starts or create hundreds of duplicate failure cycles. Preserve the reference-policy label. Do useful offline work now: audit actual MicroDuck morphology/joints and existing rollout data, identify the commanded-vs-measured velocity tracking failure, design a training/evaluation protocol and implement metrics/fixtures that distinguish stability from command following. Compare real saved rollouts, analyse contact/foot slip/energy only if present, and develop held-out terrain/command tests. Render the actual robot and measured motion with synchronized contact/velocity plots and playback controls; never invent training or replace Isaac with unlabeled animation. Missing native rollout fields must be shown as unavailable. Resume authorised training only after operator confirms credentials and resource readiness. No new GPU allocation in this assignment.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Robot Learning"
+  },
+  {
+    "id": "ubuntu-05",
+    "vm": "05",
+    "title": "Plasma Dynamics",
+    "kind": "vm",
+    "summary": "Develop the existing Boris/magnetic-mirror study into a quantitatively defensible kinetic research lab. Choose a falsifiable confinement/transport question, establish Hamiltonian/field assumptions and compare analytic uniform-field invariants with mirror/gradient behaviour. Investigate adiabatic breakdown, loss cone and scattering using convergence and adequate ensemble uncertainty. A random pitch-angle kick is an idealised stochastic model, not collisionless plasma physics by assertion: derive/justify its interpretation and calibrate or disclose missing collision physics. Keep fields/divergence and boundary conditions consistent; test timestep, particle count and sample aliasing. Visualize actual field geometry, particle phase space/trajectories, loss surfaces, distributions and conservation plots with reproducible comparisons. Do not call a test-particle model a self-consistent reactor simulation or ignition prediction.",
+    "scope": "Current research assignment. Saved outputs may be work in progress; reproduction checks do not establish scientific or engineering qualification.",
+    "workload_type": "Plasma Dynamics"
+  },
+  {
+    "id": "ubuntu-06",
+    "vm": "06",
+    "title": "Network Traffic Observatory",
+    "kind": "vm",
+    "summary": "Hermes reviews simulated network flows, compares service patterns and cites records behind each finding.",
+    "scope": "Offline synthetic flow records. Inspect traffic volume, DNS latency, access decisions and analyst observations.",
+    "workload_type": "Cybersecurity"
+  }
+]

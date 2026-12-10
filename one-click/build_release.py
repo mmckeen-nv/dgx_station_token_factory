@@ -1,4 +1,4 @@
-"""Package only the listed launcher sources and the operator guide."""
+"""Package only the listed launcher sources and the relevant platform runtime."""
 import argparse
 import hashlib
 import io
@@ -17,6 +17,16 @@ def archive(platform, program):
     files = {n:(BASE/n).read_bytes() for n in COMMON+(LINUX if platform=='linux' else WINDOWS)
              +[f'viewer/{platform}.js',f'profiles/rehearsal.{platform}.json',f'profiles/fleet.{platform}.json']}
     files['agent_deploy.md'] = DOC.read_bytes()
+    runtime = BASE.parent / 'runtime'
+    for path in runtime.iterdir():
+        if path.is_file() and path.suffix in {'.py', '.json', '.md'}:
+            files['runtime/'+path.name] = path.read_bytes()
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('release_materializer', runtime/'materialize.py')
+    materializer = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(materializer)
+    for target, _ in materializer.entries(platform):
+        files[target.relative_to(BASE.parent).as_posix()] = target.read_bytes()
     stream = io.BytesIO()
     if platform == 'linux':
         stream.write(b'#!/usr/bin/env python3\n')

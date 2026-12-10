@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" data-result-reader><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title><!-- PAGE_TITLE --></title>
+<style>/* TABLE_STYLE */
+:root{color-scheme:light;font:15px/1.52 system-ui,-apple-system,sans-serif;color:#202e37;background:#fcfcfa;--ink:#243941;--sub:#53666d;--line:#d7dee0;--accent:#196b67}
+*{box-sizing:border-box}body{margin:0}main{max-width:1350px;margin:auto;padding:clamp(18px,4vw,56px)}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--ink);gap:1rem;padding-bottom:.6rem;color:var(--sub)}a{color:var(--accent);text-underline-offset:3px}#section{color:var(--ink);font-weight:650}h1{font:500 clamp(32px,4.8vw,62px)/1.08 Georgia,serif;letter-spacing:-.035em;margin:1.1rem 0 .55rem}#task{font:13px ui-monospace,monospace;color:var(--sub)}
+nav{display:flex;gap:1rem;overflow:auto;border-bottom:1px solid var(--line);margin-top:1.5rem}nav button{border:0;border-bottom:3px solid transparent;background:none;color:var(--sub);white-space:nowrap;padding:.65rem 0;font:inherit;cursor:pointer}nav button[aria-pressed=true]{color:var(--ink);border-color:var(--accent);font-weight:650}button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}#note{white-space:pre-wrap;max-width:85ch;color:var(--sub)}#plot{height:clamp(210px,33vh,360px);position:relative;margin-top:1.4rem}#plot[hidden],nav[hidden],#dateControl[hidden]{display:none}.controls{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:1.25rem 0 .5rem}h2{font-size:1.15rem;margin:0}#dateControl{font-size:.9rem}input,select{font:inherit;color:var(--ink);border:1px solid #aebdc0;background:white;border-radius:3px;padding:.36rem .5rem}.scroll{min-width:0}.datatable-container{overflow:auto}.datatable-top,.datatable-bottom{display:flex;align-items:center;gap:.75rem;justify-content:space-between;padding:.55rem 0;flex-wrap:wrap;color:var(--sub);font-size:13px}.datatable-wrapper{min-width:0}.datatable-table>tbody>tr>td,.datatable-table>thead>tr>th{border-bottom:1px solid var(--line);padding:.55rem .6rem;text-align:left;vertical-align:top}.datatable-table td{white-space:pre-wrap;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.datatable-table thead{background:#eff3f1}.datatable-table th{font-size:.85rem;color:var(--ink)}.datatable-sorter{font:inherit;color:inherit}.datatable-sorter:before,.datatable-sorter:after{opacity:.55}.datatable-pagination button{border:1px solid transparent;border-radius:3px}.datatable-pagination .datatable-active button{background:#dcebe6}details{border-top:1px solid var(--line);margin-top:1.4rem;padding:.65rem 0;color:var(--sub)}summary{cursor:pointer;width:fit-content}details a{display:block;overflow-wrap:anywhere}#tableHost[data-fields=true] td:first-child{min-width:125px;width:21%;color:var(--ink);font-weight:600}#tableHost[data-fields=true] td:nth-child(2){max-width:90ch}@media(max-width:600px){main{padding:16px}header{align-items:flex-start}nav{gap:.8rem}.datatable-table{font-size:.87rem}.controls{flex-wrap:wrap}.datatable-table th{min-width:80px}}
+</style></head><body><main>
+<header><span id="section"></span><a href="?worker-view=1">Worker report ↗</a></header>
+<h1></h1><div id="task"></div><nav aria-label="Result views"></nav><p id="note"></p>
+<div id="plot" hidden><canvas id="chart" role="img"></canvas></div>
+<div class="controls"><h2></h2><label id="dateControl" hidden>Valid on <input type="date" id="asOf"></label></div>
+<div id="tableHost" class="scroll"></div><details id="sources"><summary>Source records</summary><div></div></details>
+</main><script type="application/json" id="evidence">/* WORKER_DATA */</script>
+<script>/* TABLE_LIBRARY */</script><script>/* CHART_LIBRARY */</script>
+<script>
+'use strict';
+const evidence=JSON.parse(document.querySelector('#evidence').textContent);
+const $=s=>document.querySelector(s);
+const make=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
+const colors=['#186b68','#aa5336','#625997','#577229','#306a91'];
+const measurementFormat=new Intl.NumberFormat('en',{maximumSignificantDigits:6,useGrouping:false});
+let graph,grid,current;
+$('#section').textContent=evidence.section;$('h1').textContent=evidence.title;$('#task').textContent=evidence.task;
+function drawTable(){
+ if(grid){grid.destroy();grid=null}
+ const host=$('#tableHost');host.replaceChildren();host.dataset.fields=current.columns[0]==='Recorded field';
+ const table=document.createElement('table');table.setAttribute('aria-label',current.label);host.append(table);
+ const header=table.createTHead().insertRow();current.columns.forEach(h=>header.append(make('th',h)));
+ const body=table.createTBody(),date=$('#asOf').value;
+ const rows=current.rows.filter(r=>!current.asOf||!date||(r[current.asOf[0]]<=date&&(!r[current.asOf[1]]||date<r[current.asOf[1]])));
+ for(const r of rows){
+  const row=body.insertRow();
+  for(const value of r){
+   const td=row.insertCell();
+   if(typeof value==='number'&&!Number.isInteger(value)){
+    td.textContent=measurementFormat.format(value);
+    td.title=String(value);
+    td.dataset.order=String(value);
+   }else{td.textContent=value===null?'—':String(value)}
+  }
+ }
+ grid=new simpleDatatables.DataTable(table,{perPage:10,perPageSelect:[10,25,50],searchable:true,sortable:true,labels:{placeholder:'Search records…',noRows:'No records match',noResults:'No records match',info:'{start}–{end} of {rows} records'}});
+}
+function draw(index){
+ current=evidence.views[index];document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+ $('#note').textContent=current.note;$('#note').hidden=!current.note;$('#dateControl').hidden=!current.asOf;$('#asOf').value='';
+ $('h2').textContent=current.chart?'Measurements':current.label;
+ if(graph){graph.destroy();graph=null}
+ const c=current.chart;$('#plot').hidden=!c;
+ if(c){
+  const samples=c.series.map((s,i)=>({label:s.label,data:s.data,borderColor:colors[i%colors.length],backgroundColor:colors[i%colors.length],pointRadius:c.kind==='scatter'?5:(s.data.length<100?3:0),pointHoverRadius:5,borderWidth:2}));
+  $('#chart').setAttribute('aria-label',c.y+' by '+c.x);
+  graph=new Chart($('#chart'),{type:c.kind,data:{labels:c.labels??undefined,datasets:samples},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:samples.length>1,position:'top',align:'start',labels:{usePointStyle:true}}},scales:{x:{type:c.labels?'category':'linear',title:{display:true,text:c.x},grid:{display:false}},y:{title:{display:true,text:c.y},beginAtZero:c.kind==='bar'}}}});
+ }
+ const src=$('#sources div');src.replaceChildren();
+ for(const f of current.sources){const a=make('a',f.label);a.href=f.href;src.append(a)}
+ $('#sources').hidden=!current.sources.length;$('#sources').open=false;drawTable();
+}
+const nav=$('nav');nav.hidden=evidence.views.length===1;
+evidence.views.forEach((v,i)=>{const b=make('button',v.label);b.type='button';b.onclick=()=>draw(i);nav.append(b)});
+$('#asOf').addEventListener('input',drawTable);draw(0);
+</script></body></html>

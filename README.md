@@ -2,7 +2,7 @@
 
 Token Factory runs a swarm of AI workers on DGX Station hardware and shows their work in a shared dashboard called the **constellation**. A worker uses a model and tools to produce something you can inspect. In the Windows fleet, for example, the architecture worker edits a house in FreeCAD, while the aerodynamics worker runs a CPU solver and compares airfoil pressure fields in ParaView.
 
-This repository contains the **deployment launchers, site-profile templates and verification tools** for that demo. Use it to check that a Station can turn a local model request into a visible result, or to commission a fleet with the platform media supplied by your deployment team.
+This repository contains the **constellation dashboard, worker and workload source, monitoring dashboards, deployment launchers and verification tools**. The [runtime guide](runtime/README.md) maps each component to its source directory. Use it to check that a Station can turn a local model request into a visible result, or to commission a fleet with the platform media supplied by your deployment team.
 
 ## Start here with a deployment agent
 
@@ -30,8 +30,9 @@ Isolated rehearsals have passed on both platforms. End-to-end installation on cl
 | Use another local model or endpoint, change the peer, or move site media | Edit the **private site profile** created at setup. On Windows it lives at `%LOCALAPPDATA%\DGXTokenFactory\site.windows.json`. On Linux it normally lives at `~/.config/dgx-token-factory/site.linux.json` and follows `XDG_CONFIG_HOME`. On Windows, rehearsal model and CLI settings are resolved inside the selected WSL distribution. |
 | Change defaults for future installations | Edit the matching [platform and mode template](one-click/profiles/). Supply addresses, host identities and machine-specific values during setup. Keep credentials in the host credential store or SSH agent. |
 | Change the rehearsal assignment | Edit the worker prompt and the result checks together in [commission.py](one-click/commission.py). Use a fresh rehearsal directory to exercise the change. |
-| Change what a fleet worker builds | Update that workload in the Windows runtime or guest media, or in the Linux runtime overlay. Update the private fleet profile with the new media digest. The rehearsal prompt controls only the commissioning task. |
+| Change what a fleet worker builds | Edit the [worker assignments](runtime/components/assignments/briefs/) and matching platform runtime or lab tools. Rebuild the launch packages and stage the new release. The rehearsal prompt controls only the commissioning task. |
 | Change provisioning or acceptance | Edit the [Windows fleet installer](one-click/Windows-Fleet.ps1), [Linux fleet installer](one-click/linux_install.py) or [fresh-publication verifier](one-click/fleet_verify.py). |
+| Change the fleet overview, project interaction or native backend | Use [the runtime source map](runtime/README.md). The release materializer combines shared files with the platform version. |
 | Change how the rehearsal result appears | Edit the shared HTML and CSS or the platform-specific JavaScript in the [project viewer](one-click/viewer/). |
 
 Use a new rehearsal directory when changing the model, endpoint or CLI. For source or template changes, rebuild the packages, verify their checksums and run a fresh rehearsal from the rebuilt package. For an in-progress fleet installation, resume with its original profile so the journal can verify ownership. [Build instructions](agent_deploy.md#rebuild-from-source)

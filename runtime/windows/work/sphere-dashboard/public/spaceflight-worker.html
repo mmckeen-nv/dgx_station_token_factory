@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Spaceflight Mission Lab</title><style>*{box-sizing:border-box}html,body{height:100%;margin:0;background:#07151e;color:#dcebed;font:13px system-ui}body{display:flex;flex-direction:column}header{padding:9px 14px;display:flex;gap:14px;align-items:center;background:#10232e;border-bottom:1px solid #355361}header strong{color:#b9ea8b}header a{color:#b4d9ee}small{margin-left:auto;color:#adbec7}iframe{border:0;width:100%;flex:1;min-height:0}</style></head><body><header><strong>Spaceflight Mission Lab</strong><a id="full" href="/spaceflight-lab/space.html" target="lab">Complete lab</a><a id="latest" href="/result-preview.html?agent=ubuntu-02&raw=1&interactive=1" target="lab">Latest Station experiment</a><a href="/?interact=ubuntu-02">Interact with Agent</a><small id="provenance" role="status">Waiting for current worker output</small></header><iframe name="lab" title="Spaceflight Mission Lab" src="about:blank"></iframe><script data-current-worker-shell>
+const lab=document.querySelector('iframe'),statusText=document.querySelector('#provenance');
+const full=document.querySelector('#full'),latest=document.querySelector('#latest');
+let ready=false,revision=null,selected=full;
+for(const link of [full,latest])link.onclick=e=>{e.preventDefault();selected=link;if(ready)lab.src=link.href;};
+async function sync(){
+  try{
+    const res=await fetch('/api/lab-publication?agent=ubuntu-02',{cache:'no-store',signal:AbortSignal.timeout(5000)});
+    if(!res.ok)throw Error();
+    const data=await res.json(),next=data.source==='station';
+    if(next!==ready||(next&&revision!==data.revision)){ready=next;revision=data.revision;lab.src=ready?selected.href:'about:blank';}
+    statusText.textContent=ready?'Current Station worker publication':'Waiting for current worker output';
+  }catch{ready=false;lab.src='about:blank';statusText.textContent='Waiting for the Station';}
+  setTimeout(sync,8000);
+}
+sync();
+</script></body></html>
