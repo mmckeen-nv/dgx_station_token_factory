@@ -11,7 +11,13 @@ foreach ($g in $cfg.guests) {
     if ($g.name -notmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]{0,48}$' -or $g.switch -notmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]{0,48}$') { throw 'Invalid VM or switch name' }
     if ([int]$g.memoryGiB -lt 4 -or [int]$g.cpus -lt 1) { throw 'Invalid guest sizing' }
 }
-$selection = if ($null -eq $cfg.sandbox_agents) { 'all' } else { [string]$cfg.sandbox_agents }
+$notice='Agent/Workload customization is not available in this deployment. After deployment leverage your agent to change workloads OR change them manually.'
+if ($cfg.sandbox_agents -and $cfg.sandbox_agents -cne 'all') {throw $notice}
+$selection='all'
+$serviceRoot=if ($cfg.service_root) {[string]$cfg.service_root} else {'/srv/tokenfactory'}
+if ($serviceRoot -notmatch '^/[a-zA-Z0-9/._-]+$' -or $serviceRoot.Split('/') -contains '..') {throw 'Invalid WSL service root'}
+. (Join-Path $PSScriptRoot 'Fleet-Options.ps1')
+Test-FleetOptions $cfg
 $workerRoot = if ($cfg.worker_state_root) { [string]$cfg.worker_state_root } else { '/var/lib/tokenfactory' }
 if ($workerRoot -notmatch '^/[a-zA-Z0-9/._-]+$' -or $workerRoot.Split('/') -contains '..') {throw 'Invalid WSL worker state root'}
 $dataSource = if ($cfg.scientific_inputs) { [string]$cfg.scientific_inputs } else { 'public' }
@@ -24,7 +30,7 @@ $eligible = @($catalog.PSObject.Properties | Where-Object { $_.Value.platforms.w
 $workers = if ($selection -ceq 'all') { $eligible } else { @($selection.Split(',') | ForEach-Object { $_.Trim() }) }
 if (@($workers | Where-Object { $eligible -cnotcontains $_ }).Count -or @($workers | Select-Object -Unique).Count -ne @($workers).Count) { throw 'Invalid or repeated Windows sandbox ID' }
 $phases = @('Verify media and ownership','Prepare WSL and Hyper-V','Import clean WSL distribution','Create AEC and CFD guests','Enroll native services and guest routes','Start local GLM, control services and workers','Verify fresh publications and desktop receipts')
-if ($Plan) { [pscustomobject]@{platform='windows';root=$root;distro=$distro;steps=$phases;sandbox_agents=@($workers)} | ConvertTo-Json; return }
+if ($Plan) { [pscustomobject]@{platform='windows';root=$root;distro=$distro;steps=$phases;workers=@($workers);workloadPolicy=$notice;defaultModel="GLM 5.3 Flash";provider=$cfg.inference.models;policy=$cfg.inference.policy} | ConvertTo-Json; return }
 $id = [Security.Principal.WindowsIdentity]::GetCurrent()
 if (-not ([Security.Principal.WindowsPrincipal]::new($id)).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Run this launcher as administrator to provision the host' }
 if ([Environment]::GetEnvironmentVariable('PROCESSOR_ARCHITECTURE','Machine') -ne 'ARM64' -and $env:PROCESSOR_ARCHITECTURE -ne 'ARM64') { throw 'A Windows ARM64 Station is required' }
@@ -113,7 +119,33 @@ try {
         $vm=Get-VM $g.name
         if ($vm.State -eq 'Off') {Start-VM $vm}
     }
+    $helperWsl=& wsl.exe -d $distro --exec wslpath -a (Join-Path $PSScriptRoot 'enroll_fleet.py')
+    if ($LASTEXITCODE) {throw 'Cannot map enrollment code'}
+    $siteWsl=& wsl.exe -d $distro --exec wslpath -a $Site
+    if ($LASTEXITCODE) {throw 'Cannot map private site profile'}
+    $user=& wsl.exe -d $distro --exec id -un
+    if ($LASTEXITCODE -or -not $user) {throw 'Cannot read the default WSL account'}
+    if ($user.Trim() -eq 'root') {
+        $user='tokenfactory-controller'
+        & wsl.exe -d $distro -u root --exec id -u $user | Out-Null
+        if ($LASTEXITCODE) {Invoke-WSL @('useradd','--system','--create-home','--user-group',$user)}
+    }
+    function Invoke-Enrollment([string]$Phase) {
+        Invoke-WSL @('python3',$helperWsl.Trim(),'windows',$Phase,$siteWsl.Trim(),$serviceRoot,'--user',$user.Trim())
+    }
+    Step 'model-mode' {Invoke-Enrollment 'model-mode'}
     Step 'inference' {Invoke-WSL @('systemctl','start','tokenfactory-glm.service')}
+    Step 'verify-model' {Invoke-Enrollment 'models'}
+    Step 'controller-provider-enrollment' {Invoke-Enrollment 'install'}
+    if ($cfg.inference.api_key) {
+        Step 'hosted-switchyard' {
+            $transport=Invoke-Enrollment 'transport' | ConvertFrom-Json
+            . (Join-Path $PSScriptRoot 'Hosted-Switchyard.ps1')
+            Install-HostedSwitchyard $root $transport $cfg.inference.api_key (Join-Path $PSScriptRoot 'Start-Hosted.ps1')
+        }
+    }
+    Step 'controller-login' {Invoke-Enrollment 'health'}
+    Step 'route-canaries' {Invoke-Enrollment 'commission'}
     Step 'control' {Invoke-WSL @('systemctl','start','tokenfactory-model-broker.service','tokenfactory-catalog.service','tokenfactory-factory.service','tokenfactory-constellation.service','tokenfactory-native-ui.service')}
     Step 'workload-selection' {
         Invoke-WSL @('test','!','-e','/srv/tokenfactory/state/PAUSE')

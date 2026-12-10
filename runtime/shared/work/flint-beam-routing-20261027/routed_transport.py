@@ -307,6 +307,10 @@ def open_request(w,data,beam_tokens,telemetry=None):
  overview_begin(w)
  cfg=config()
  from context_budget import text_only,ContextBudgetError
+ from private_routes import SITE
+ if cfg.get("enabled") and SITE.get("policy")=="provider-first":
+  h=hosted_open(w,data,"site-provider-first",telemetry)
+  if h is not None:return h
  if not text_only(data):
   if not cfg.get('enabled'):raise ContextBudgetError('Local engines are text-only; enable a verified hosted vision route')
   overview_emit(w,'decision',reason='local-modality-unavailable:vision',source='capability-policy')

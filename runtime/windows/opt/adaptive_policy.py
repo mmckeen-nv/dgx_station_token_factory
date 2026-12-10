@@ -105,17 +105,23 @@ def choose(worker,body,queues,reserve=False):
   cfg=ext.load();external=cfg.get('enabled') is True
   # External gate remains independent from local routing. Overflow is opt-in.
   context_need=any(v['healthy'] for v in m.values()) and not eligible and not hard and not images
-  cloud_allowed=external and (hard or context_need or (cfg.get('overflow_enabled') and (not eligible or min(scores.values(),default=999)>20)))
+  cloud_allowed=external and (ext.SITE.get("policy")=="provider-first" or hard or context_need or (cfg.get('overflow_enabled') and (not eligible or min(scores.values(),default=999)>20)))
   if cloud_allowed:
    for c in ext.model_status(cfg):
-    if not c.get('enabled') or not c.get('available'):continue
+    if not c.get('enabled') or not c.get('available') or c['active']>=c['max_concurrency']:continue
     if images and not c.get('supports_vision'):continue
     ident=c['id'];recent=[r for r in recent_events(300)[-1000:] if r.get('served_model')==ident]
     if any(r['kind']=='end' and r['at']>time.time()-30 for r in recent):continue
     done=[r for r in recent if r['kind']=='complete'][-20:];service=sum(r['duration_s'] for r in done)/len(done) if done else 15
     score=service*(1+queues.get(ident,0)/2)
     # A cloud candidate must fit provider context; do not truncate a request.
-    if len(json.dumps(body).encode())+expected>c.get('context_window',131072):continue
+    if len(json.dumps(body).encode())+min(body.get('max_tokens') or 4096,c['max_output_tokens'])>c.get('context_window',131072):continue
+    if ext.SITE.get('preset')=='custom':
+     # Negative scores give eligible provider-first routes precedence over local service estimates.
+     provider_score=(list(ext.MODELS).index(c['key']) if ext.SITE['balance']=='priority'
+                     else (c['active']+queues.get(ident,0))/max(1,c['max_concurrency']))
+     if ext.SITE['policy']=='provider-first':score=-10000+provider_score
+     else:score=provider_score+min((v for k,v in scores.items() if k in PORTS),default=15)*0.8
     scores[ident]=score
  except ImportError:pass
  with admission_lock:

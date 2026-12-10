@@ -1,7 +1,6 @@
 {
   "schema": 1,
   "mode": "fleet",
-  "sandbox_agents": "all",
   "platform": "windows",
   "root": "D:\\SwarmDeployment",
   "scientific_inputs": "public",

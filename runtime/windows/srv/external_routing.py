@@ -11,6 +11,18 @@ MODELS={
  'deepseek':dict(label='DeepSeek V4 Pro',id='nvidia/deepseek-ai/deepseek-v4-pro',context_window=524288,provider_max_input_tokens=1048576,provider_max_output_tokens=384000),
  'nemotron':dict(label='Nemotron 3 Ultra',id='nvidia/nvidia/nemotron-3-ultra',context_window=524288,provider_max_input_tokens=1048576,provider_max_output_tokens=32768)}
 for k,m in MODELS.items():m.update(key=k,max_concurrency=30,max_output_tokens=8192 if k=='kimi' else 32768,supports_vision=False,input_modalities=['text'],route_id='nvidia-cloud/'+k,context_source='Migrated NVIDIA authenticated catalog; total context includes output reserve')
+# A deployment profile is written once, before worker services start.
+_site_file = Path(__file__).with_name('site-provider.json')
+SITE = json.loads(_site_file.read_text()) if _site_file.is_file() else {}
+if SITE:
+ KEY = Path(__file__).with_name('site-provider.credential')
+ if SITE.get('base_url'): URL = SITE['base_url'].rstrip('/') + '/chat/completions'
+ if SITE.get('preset') == 'custom':
+  MODELS = {key: dict(key=key, id=ident, label=ident, context_window=SITE['context_tokens'],
+      provider_max_input_tokens=SITE['context_tokens'], provider_max_output_tokens=SITE['output_tokens'],
+      max_output_tokens=SITE['output_tokens'], max_concurrency=SITE['concurrency'],
+      route_id='nvidia-cloud/'+key, supports_vision=False, input_modalities=['text'],
+      context_source='Configured provider limits') for key,ident in zip(('glm','glm_flash','kimi','deepseek','nemotron'),SITE['models'])}
 DEFAULT={'revision':0,'enabled':False,'mode':'escalations','max_concurrency':30,'timeout_seconds':180,'overflow_enabled':False,'models':{k:{'enabled':True} for k in MODELS}}
 def setup():ROOT.mkdir(mode=0o700,parents=True,exist_ok=True)
 def atomic(path,value):
@@ -34,10 +46,10 @@ def active_count(key):
 def model_status(cfg=None):
  cfg=cfg or load();models=[]
  for key,meta in MODELS.items():
-  receipt=read(ROOT/('canary-'+key+'.json'),{});prior=receipt.get('ok') is True and receipt.get('model')==meta['id'];health=read(ROOT/('health-'+key+'.json'),{});cooldown=max(0,health.get('retry_after',0)-time.time())
+  receipt=read(ROOT/('canary-'+key+'.json'),{});prior=receipt.get('ok') is True and receipt.get('model')==meta['id'] and (not SITE or receipt.get('endpoint')==URL);health=read(ROOT/('health-'+key+'.json'),{});cooldown=max(0,health.get('retry_after',0)-time.time())
   models.append({**meta,'enabled':cfg.get('models',{}).get(key,{}).get('enabled',True),'available':prior and KEY.is_file() and cooldown<=0,'active':active_count(key),'max_concurrency':min(meta['max_concurrency'],cfg['max_concurrency']),'health_retry_seconds':round(cooldown),'validation_status':('tool-canary-passed (Linux reference)' if receipt.get('source')=='linux-reference' else 'tool-canary-passed') if prior else 'not-tested','validation_at':receipt.get('at'),'vision_validation_status':'not-verified','max_input_tokens':meta['context_window']-meta['max_output_tokens']})
  return models
-def catalog(refresh=False):return {'source':'__DGX_CLOUD_ORIGIN__/v1/models','models':model_status()}
+def catalog(refresh=False):return {'source':URL.rsplit('/',2)[0]+'/models','models':model_status()}
 def record(**row):
  setup();row['at']=time.time();p=ROOT/'events.jsonl'
  with (ROOT/'events.lock').open('a') as lock:
@@ -59,7 +71,7 @@ def status():
    except ValueError:pass
  except OSError:pass
  requests=[r for r in rows if r.get('event')=='request']
- return {'config':cfg,'switchyard_enabled':snapshot()['routingEnabled'],'can_manage':True,'models':models,'switchyard_control':'Local latency and capacity routing; external escalation/overflow only when enabled','endpoint':URL,'model':MODELS['glm']['id'],'credential_present':KEY.is_file(),'active':sum(m['active'] for m in models),'recent_requests':len(requests),'recent_successes':sum(r.get('ok',False) for r in requests),'recent_fallbacks':sum(r.get('event')=='fallback' for r in rows),'recent':requests[-20:],'canary':{'ok':any(m['available'] and m['enabled'] for m in models),'scope':'Prior Linux provider validation unless explicitly retested on Station'},'adapter_loaded':True,'adapter_scope':{'fleet':True,'deployment':'windows-dgx-station'},'catalog':catalog()}
+ return {'config':cfg,'switchyard_enabled':snapshot()['routingEnabled'],'can_manage':True,'models':models,'provider_policy':SITE.get('policy'),'switchyard_control':('Provider policy: '+SITE['policy']+'; balancing: '+SITE['balance']) if SITE.get('preset')=='custom' else 'Local latency and capacity routing; external escalation/overflow only when enabled','provider_preset':SITE.get('preset','default'),'endpoint':URL,'model':MODELS['glm']['id'],'credential_present':KEY.is_file(),'active':sum(m['active'] for m in models),'recent_requests':len(requests),'recent_successes':sum(r.get('ok',False) for r in requests),'recent_fallbacks':sum(r.get('event')=='fallback' for r in rows),'recent':requests[-20:],'canary':{'ok':any(m['available'] and m['enabled'] for m in models),'scope':'Prior Linux provider validation unless explicitly retested on Station'},'adapter_loaded':True,'adapter_scope':{'fleet':True,'deployment':'windows-dgx-station'},'catalog':catalog()}
 def payload(data,key):
  if key not in MODELS:raise ValueError('Unknown model')
  allowed=('messages','tools','tool_choice','parallel_tool_calls','temperature','top_p','stop','response_format','seed','frequency_penalty','presence_penalty','stream')
@@ -97,6 +109,9 @@ def update(action,revision,options=None):
   else:raise ValueError('Unknown action')
   nxt.update(revision=cfg['revision']+1,updated_at=time.time());atomic(ROOT/'previous.json',cfg);atomic(ROOT/'config.json',nxt);record(event='config',action=action,revision=nxt['revision'])
  return status()
+def transport_url():
+ return 'http://__DGX_LOOPBACK__:'+('18113' if SITE.get('has_key') else '18111')+'/v1/chat/completions'
+
 def canary(key='glm'):
  """Explicit UI test action only. Never called automatically by status or enable."""
  if key not in MODELS:raise ValueError('Unknown model')
@@ -107,7 +122,7 @@ def canary(key='glm'):
   if stream:body['stream_options']={'include_usage':True}
   else:body.pop('stream_options',None)
   try:
-   p=subprocess.run(['/mnt/c/Windows/System32/curl.exe','-sS','--max-time','45','-H','Content-Type: application/json','-H','x-switchyard-origin: explicit-operator-canary','--data-binary','@-','http://__DGX_LOOPBACK__:18111/v1/chat/completions'],input=json.dumps(body),capture_output=True,text=True,timeout=48,env={**os.environ,'WSL_INTEROP':'/run/WSL/1_interop'})
+   p=subprocess.run(['/mnt/c/Windows/System32/curl.exe','-sS','--max-time','45','-H','Content-Type: application/json','-H','x-switchyard-origin: explicit-operator-canary','--data-binary','@-',transport_url()],input=json.dumps(body),capture_output=True,text=True,timeout=48,env={**os.environ,'WSL_INTEROP':'/run/WSL/1_interop'})
    if p.returncode:raise RuntimeError('Transport error')
    if stream:
     objects=[json.loads(line[6:]) for line in p.stdout.splitlines() if line.startswith('data: ') and line.strip()!='data: [DONE]'];parts={}
@@ -120,7 +135,7 @@ def canary(key='glm'):
     obj=json.loads(p.stdout);calls=[c['function'] for c in obj['choices'][0]['message'].get('tool_calls') or []];done=True
    ok=done and any(c['name']=='report_result' and json.loads(c['arguments']).get('value')==4 for c in calls);checks.append({'stream':stream,'ok':ok})
   except Exception as exc:checks.append({'stream':stream,'ok':False,'error':type(exc).__name__})
- result={'at':time.time(),'ok':all(x['ok'] for x in checks),'seconds':round(time.monotonic()-start,2),'model':MODELS[key]['id'],'model_key':key,'source':'station-explicit-canary','checks':checks};atomic(ROOT/('canary-'+key+'.json'),result);return result
+ result={'at':time.time(),'ok':all(x['ok'] for x in checks),'seconds':round(time.monotonic()-start,2),'model':MODELS[key]['id'],'model_key':key,'endpoint':URL,'source':'station-explicit-canary','checks':checks};atomic(ROOT/('canary-'+key+'.json'),result);return result
 
 class Reservation:
  def __init__(self,handles):self.handles=handles

@@ -12,7 +12,7 @@ Browse the [complete workload catalog](WORKLOADS.md) for the assignments, source
 
 Copy this request into your deployment agent’s chat for a first run.
 
-> Read `agent_deploy.md` and run an isolated rehearsal on the designated Station. Identify the platform, use the existing local inference service and create a private site profile outside the checkout. Use a fresh rehearsal directory. Verify the package checksum and preview the plan, then run the launcher. Open the returned project URL and confirm that the batch ID and total on screen match the receipt. Report the worker model, completed tools and artifact hash. Leave the running fleet online. If you need a missing site setting or access, tell me which one and let me supply it locally.
+> Read `agent_deploy.md` and deploy the standard fleet on the designated installation targets. Detect the platform, verify the release checksum and use the guided setup to collect private site settings. Preview the plan before provisioning. Verify each worker publishes fresh output in the constellation and report which models served inference. If the targets already serve a live demo, run the isolated rehearsal there and reserve full provisioning for dedicated targets.
 
 ### Choose the deployment mode
 
@@ -39,6 +39,14 @@ Isolated rehearsals have passed on both platforms. End-to-end installation on cl
 
 Use a new rehearsal directory when changing the model, endpoint or CLI. For source or template changes, rebuild the packages, verify their checksums and run a fresh rehearsal from the rebuilt package. For an in-progress fleet installation, resume with its original profile so the journal can verify ownership. [Build instructions](agent_deploy.md#rebuild-from-source)
 
-### What setup can change
+### Fleet setup
 
-The rehearsal accepts the model ID advertised by a running local OpenAI-compatible endpoint. Full fleet installs use the serving and routing recipes from their platform media. Changing the managed model requires compatible weights, server configuration and broker routing. Addresses, media locations and sandbox worker selection belong in private site configuration. Use the [workload catalog](WORKLOADS.md) to choose workers.
+Press Enter at the launcher's first prompt to deploy the standard fleet. Linux starts Beam and Muse-Glimmer on two DGX Stations. Windows ARM starts GLM 5.3 Flash. The default keeps the local routing policy and asks for an optional NVIDIA Inference Hub key. External inference starts off in the default deployment.
+
+Choose **custom** to add an OpenAI-compatible inference provider. The wizard asks for its API base URL, private API key, ordered model IDs, context limits, concurrency and Switchyard policy. Choose when to go hosted and whether to prefer model order or available capacity. The local platform models remain available for fallback. The dashboard reads model IDs from the backend and routing inventory.
+
+Both installers include OpenShell Controller. Choose a password during setup or press Enter for `password`. **Change the default password** in the controller UI under `/setup-account`. The deployment agent checks an authenticated login. The site still supplies the model weights, platform media and enrollment dependencies listed in the runbook.
+
+Agent/Workload customization is not available in this deployment. After deployment leverage your agent to change workloads OR change them manually.
+
+See [Customizing agents and desktop guests](CUSTOMIZE_WORKLOADS.md) for the post-deployment workflow.

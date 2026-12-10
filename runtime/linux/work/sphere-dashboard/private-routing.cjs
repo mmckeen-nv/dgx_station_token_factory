@@ -37,7 +37,7 @@ async function authenticate(req,dependencies){
 }
 
 const MODEL_VIEW_FIELDS=['key','id','label','enabled','available','active','context_window','max_output_tokens','max_input_tokens','max_concurrency','supports_vision','validation_status','vision_validation_status','health_retry_seconds'];
-function routingView(data){return {config:{enabled:data.config?.enabled===true,overflow_enabled:data.config?.overflow_enabled===true,revision:Number(data.config?.revision)||0},switchyard_enabled:data.switchyard_enabled===true,models:(data.models||[]).map(model=>Object.fromEntries(MODEL_VIEW_FIELDS.filter(key=>Object.hasOwn(model,key)).map(key=>[key,model[key]])))};}
+function routingView(data){return {provider_policy:['escalation','overflow','provider-first'].includes(data.provider_policy)?data.provider_policy:null,provider_preset:data.provider_preset==='custom'?'custom':'default',config:{enabled:data.config?.enabled===true,overflow_enabled:data.config?.overflow_enabled===true,revision:Number(data.config?.revision)||0},switchyard_enabled:data.switchyard_enabled===true,models:(data.models||[]).map(model=>Object.fromEntries(MODEL_VIEW_FIELDS.filter(key=>Object.hasOwn(model,key)).map(key=>[key,model[key]])))};}
 let viewCache,viewAt=0,viewPending;
 async function readView(){if(viewCache&&Date.now()-viewAt<5000)return viewCache;if(viewPending)return viewPending;viewPending=run({action:'status'}).then(data=>{const view=routingView(data);if(!viewCache||view.config.revision>=viewCache.config.revision){viewCache=view;viewAt=Date.now();}return viewCache;}).finally(()=>viewPending=null);return viewPending;}
 

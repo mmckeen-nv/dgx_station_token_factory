@@ -10,8 +10,10 @@
  const world=document.createElement('section');world.id='cloud-world';world.hidden=true;world.tabIndex=-1;world.setAttribute('aria-label','NVIDIA cloud model constellation');world.innerHTML='<section id="cloud-diagram" aria-label="Drag to orbit the NVIDIA cloud models"><canvas id="cloud-scene" aria-label="Three-dimensional cloud model constellation"></canvas><div id="cloud-labels"></div><button id="cloud-dgx-return" aria-label="Return to DGX Station View" title="Return to DGX Station View"></button><h1 id="cloud-view-title">NVIDIA Cloud Models</h1></section>';stage.append(world);
  const diagram=el('cloud-diagram'),canvas=el('cloud-scene'),ctx=canvas.getContext('2d'),labels=new Map();let W=0,H=0,layout=[];
  for(const key of keys){const n=document.createElement('div');n.className='cloud-model-label';n.innerHTML='<strong></strong><small></small>';el('cloud-labels').append(n);labels.set(key,n);}
- const centerLabel=document.createElement('div');centerLabel.id='cloud-dgx-label';centerLabel.innerHTML='<strong>DGX Station Agents</strong><small>Muse-Glimmer → Beam → NVIDIA Cloud</small>';el('cloud-labels').append(centerLabel);
- const models=()=>{const list=current?.models;if(Array.isArray(list))return keys.map(key=>({key,label:names[key],max_concurrency:30,context_window:null,enabled:false,available:false,...list.find(x=>x.key===key)}));return keys.map(key=>({key,label:names[key],id:key==='glm'?current?.model:'',enabled:false,available:false,max_concurrency:30,context_window:null,active:0,validation_status:'Waiting for model registry'}));};
+ for(const label of labels.values())label.hidden=true;
+ keys.splice(0);
+ const centerLabel=document.createElement('div');centerLabel.id='cloud-dgx-label';centerLabel.innerHTML='<strong>DGX Station Agents</strong><small>Active fleet → Switchyard → provider</small>';el('cloud-labels').append(centerLabel);
+ const models=()=>current?.models||[];
  const context=n=>Number.isFinite(n)?Math.round(n/1024)+'K context':'Context unverified';
  function renderModels(){const list=el('cloud-model-list');list.replaceChildren();for(const model of models()){const card=document.createElement('section');card.className='cloud-catalog-model'+(model.enabled?' in-use':'');card.dataset.model=model.key;const heading=document.createElement('label');heading.className='external-switch';const text=document.createElement('span');text.textContent=model.label;const input=document.createElement('input');input.type='checkbox';input.checked=!!model.enabled;input.disabled=busy||saving||desired!==null||current?.can_manage===false||(!model.available&&!model.enabled);input.setAttribute('aria-label','Enable '+model.label);input.onchange=()=>action('model',{model:model.key,enabled:input.checked});const track=document.createElement('i');heading.append(text,input,track);const detail=document.createElement('p');detail.textContent=context(model.context_window)+(Number.isFinite(model.max_output_tokens)?' · '+Math.round(model.max_output_tokens/1024)+'K output':'')+' · '+(model.max_concurrency||30)+' slots';const state=document.createElement('small');state.textContent=model.active?(model.enabled&&current.config.enabled?'':'Finishing ')+model.active+' active':!model.available?(model.validation_status||'Unavailable'):(model.enabled?(current.config.enabled?'Ready':'External routing disabled'):'Disabled');card.append(heading,detail,state);card.onclick=e=>{if(!e.target.closest('label,input')){selected=model.key;updateSelection();}};list.append(card);}updateSelection();}
  function updateSelection(){for(const card of el('cloud-model-list').children)card.classList.toggle('selected',card.dataset.model===selected);}
@@ -45,13 +47,30 @@ function renderControls() {
  cloud.classList.toggle('external-off', !config.enabled);
  const selectedModels = models().filter(model => model.enabled);
  el('external-summary').textContent = config.enabled
-  ? 'Local models first · Cloud overflow ' + (config.overflow_enabled ? 'on' : 'off') + ' · ' + selectedModels.filter(model => model.available).length + ' of ' + selectedModels.length + ' selected hosted models available.'
+  ? (current.provider_policy==='provider-first'?'Hosted models first':current.provider_policy==='escalation'?'Hosted escalation for difficult work':'Local models first') + ' · Cloud overflow ' + (config.overflow_enabled ? 'on' : 'off') + ' · ' + selectedModels.filter(model => model.available).length + ' of ' + selectedModels.length + ' selected hosted models available.'
   : 'External inference is off. Hosted model selections and overflow settings are saved.';
  renderModels();
 }
 function accept(data) {
  if (typeof data.config?.enabled !== 'boolean' || !Number.isInteger(data.config.revision)) throw Error('The board could not confirm the routing settings.');
  if (!current || data.config.revision >= current.config.revision) current = data;
+ if(Array.isArray(current.models)){
+  const rows=current.models.filter(row=>labels.has(row.key));
+  keys.splice(0,keys.length,...rows.map(row=>row.key));
+  for(const [key,label] of labels)label.hidden=!keys.includes(key);
+  if(!keys.includes(selected))selected=keys[0];
+  for(const row of rows){
+   names[row.key]=row.label||row.id;
+   short[row.key]=current.provider_preset==='custom'?row.id.split('/').pop().slice(0,9):short[row.key];
+   if(current.provider_preset==='custom')window.ModelCatalog[row.key]={name:row.id,total:'',source:row.id,configured:true};
+  }
+  if(current.provider_preset==='custom'){
+   cloud.querySelector('span').textContent='Inference provider';
+   el('external-browse').textContent='View provider models';
+   if(!opened)topButton.textContent='View provider models';
+  }
+  dispatchEvent(new CustomEvent('fleet-provider-registry',{detail:current}));
+ }
  renderControls();
 }
 async function requestPolicy(url, init = {}) {
@@ -176,7 +195,7 @@ renderControls();
  const touch=()=>{lastInteraction=performance.now();window.OrbitalMotion?.noteInteraction();};addEventListener('scene-user-interaction',e=>lastInteraction=e.detail?.at??performance.now());
  const fade=document.createElement('div');fade.id='cloud-view-fade';fade.hidden=true;fade.setAttribute('aria-hidden','true');document.body.append(fade);
  function positionNavigation(){const bounds=stage.getBoundingClientRect(),center=opened?diagram.getBoundingClientRect().x-bounds.x+diagram.clientWidth/2:(stage.clientWidth-(stage.clientWidth<850?150:205))/2;topButton.style.left=center+'px';}
- function commitView(next){opened=next;world.hidden=!next;document.body.classList.toggle('cloud-focused',next);for(const n of document.querySelectorAll('#windows,#core,.orbit-controls'))n.inert=next;topButton.textContent=next?'Return to DGX Station View':'View NVIDIA Cloud Models';dispatchEvent(new CustomEvent('cloud-view-change',{detail:{open:next}}));resize();if(next){world.focus({preventScroll:true});refresh();}else topButton.focus({preventScroll:true});}
+ function commitView(next){opened=next;world.hidden=!next;document.body.classList.toggle('cloud-focused',next);for(const n of document.querySelectorAll('#windows,#core,.orbit-controls'))n.inert=next;topButton.textContent=next?'Return to DGX Station View':el('external-browse').textContent;dispatchEvent(new CustomEvent('cloud-view-change',{detail:{open:next}}));resize();if(next){world.focus({preventScroll:true});refresh();}else topButton.focus({preventScroll:true});}
  async function changeView(next){if(next&&!externalEnabled)return;if(closing||opened===next)return;touch();closing=true;document.querySelector('.metric-assumptions').open=false;if(reduced()){commitView(next);closing=false;return;}fade.hidden=false;try{transition=fade.animate([{opacity:0},{opacity:1}],{duration:110,easing:'linear',fill:'forwards'});await transition.finished;commitView(next);transition=fade.animate([{opacity:1},{opacity:0}],{duration:110,easing:'linear',fill:'forwards'});await transition.finished;}finally{fade.hidden=true;fade.getAnimations().forEach(a=>a.cancel());transition=null;closing=false;if(!externalEnabled&&opened)commitView(false);}}
  function open(){return changeView(true);}
  function close(){return changeView(false);}
@@ -200,7 +219,7 @@ renderControls();
  function sphere(node,model,now){const enabled=current?current.config.enabled&&model.enabled:publicPolicy?.externalEnabled&&publicPolicy.models?.find(m=>m.key===model.key)?.enabled,alpha=enabled?1:.5,pulse=pulses.get(model.key),strength=pulse?Math.max(0,1-(now-pulse.at)/600):0,r=node.r;ctx.save();ctx.translate(node.x,node.y);const gradient=ctx.createRadialGradient(-r*.3,-r*.35,0,0,0,r);gradient.addColorStop(0,enabled?'#264766':'#243540');gradient.addColorStop(.65,enabled?'#10283e':'#14202b');gradient.addColorStop(1,enabled?'#081725':'#283b4b');ctx.globalAlpha=alpha;ctx.fillStyle=gradient;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();
   if(strength){ctx.shadowColor=colors[pulse.kind];ctx.shadowBlur=20*strength;ctx.strokeStyle=colors[pulse.kind];ctx.globalAlpha=strength;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,r+2,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;}
   const tris=frameMesh;
-  for(const tri of tris){ctx.beginPath();tri.points.forEach((p,i)=>i?ctx.lineTo(p.x*r,p.y*r):ctx.moveTo(p.x*r,p.y*r));ctx.closePath();ctx.globalAlpha=alpha*(.035+tri.z*.07);ctx.fillStyle=strength?colors[pulse.kind]:'#96baf1';ctx.fill();ctx.strokeStyle='#b4c9ff';ctx.globalAlpha=alpha*(.25+tri.z*.38);ctx.lineWidth=.55;ctx.stroke();}ctx.globalAlpha=alpha;ctx.fillStyle='#e2edff';ctx.textAlign='center';ctx.font='600 '+(model.key==='nemotron'?15:model.key==='deepseek'?17:23)+'px "NVIDIA Sans",sans-serif';ctx.fillText(short[model.key],0,2);ctx.font='8px "NVIDIA Sans",sans-serif';ctx.fillStyle='#b3c8e6';ctx.fillText(model.key==='glm'?'5.3':model.key==='glm_flash'?'5.3 FLASH':model.key==='kimi'?'K2.6':model.key==='deepseek'?'V4 PRO':'3 ULTRA',0,19);ctx.restore();
+  for(const tri of tris){ctx.beginPath();tri.points.forEach((p,i)=>i?ctx.lineTo(p.x*r,p.y*r):ctx.moveTo(p.x*r,p.y*r));ctx.closePath();ctx.globalAlpha=alpha*(.035+tri.z*.07);ctx.fillStyle=strength?colors[pulse.kind]:'#96baf1';ctx.fill();ctx.strokeStyle='#b4c9ff';ctx.globalAlpha=alpha*(.25+tri.z*.38);ctx.lineWidth=.55;ctx.stroke();}ctx.globalAlpha=alpha;ctx.fillStyle='#e2edff';ctx.textAlign='center';ctx.font='600 '+(model.key==='nemotron'?15:model.key==='deepseek'?17:23)+'px "NVIDIA Sans",sans-serif';ctx.fillText(short[model.key],0,2);ctx.font='8px "NVIDIA Sans",sans-serif';ctx.fillStyle='#b3c8e6';ctx.fillText(current?.provider_preset==='custom'?'':model.key==='glm'?'5.3':model.key==='glm_flash'?'5.3 FLASH':model.key==='kimi'?'K2.6':model.key==='deepseek'?'V4 PRO':'3 ULTRA',0,19);ctx.restore();
  }
  function cube(now,c){const angle=yaw*.35+turn*.4,p=.26+pitch*.3,verts=[];for(const z of[-1,1])for(const y of[-1,1])for(const x of[-1,1]){const v=CloudMotion.rotate({x:x*61,y:y*61,z:z*61},angle,p);verts.push({x:c.x+v.x,y:c.y+v.y,z:v.z});}const faces=[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]].map(ids=>({ids,z:ids.reduce((n,i)=>n+verts[i].z,0)/4})).sort((a,b)=>a.z-b.z),pulse=dgxPulse,strength=pulse?Math.max(0,1-(now-pulse.at)/650):0;
   for(const face of faces){ctx.beginPath();face.ids.forEach((i,j)=>j?ctx.lineTo(verts[i].x,verts[i].y):ctx.moveTo(verts[i].x,verts[i].y));ctx.closePath();ctx.fillStyle='rgba(110,180,195,.025)';ctx.fill();ctx.strokeStyle=strength?colors[pulse.kind]:'rgba(169,219,220,'+(face.z>0?.42:.16)+')';ctx.globalAlpha=strength?Math.max(.35,strength):1;ctx.lineWidth=.8;ctx.stroke();}ctx.globalAlpha=1;
@@ -219,7 +238,7 @@ renderControls();
  function draw(now){requestAnimationFrame(draw);if(document.hidden){lastAt=now;return;}const delta=lastAt?Math.min(.05,(now-lastAt)/1000):0;lastAt=now;for(let i=packets.length-1;i>=0;i--){const p=packets[i];if(p.direction==='out'&&now-p.at>p.duration+150||p.direction==='in'&&(p.session.releaseAt!==undefined&&now>p.session.releaseAt||p.session.complete&&now-p.at>3500))packets.splice(i,1);}if(!opened)return;const paused=stage.classList.contains('motion-paused')||reduced();const idle=window.OrbitalMotion?.idleFor()??now-lastInteraction;if(!paused&&!drag&&idle>=10000){const ramp=Math.min(1,(idle-10000)/1200);turn+=delta*.024*ramp*ramp*(3-2*ramp);}ctx.clearRect(0,0,W,H);const frame=cloudFrame();layout=CloudMotion.constellation(W,frame.height,yaw,pitch,turn,keys.length).map(n=>({...n,r:n.r*1.32,y:n.y+frame.top}));const key=yaw+':'+pitch+':'+turn;if(key!==meshKey){meshKey=key;frameMesh=mesh.map(tri=>tri.map(p=>CloudMotion.rotate(p,yaw+turn*.4,pitch))).map(points=>({points,z:points.reduce((s,p)=>s+p.z,0)/3})).filter(t=>t.z>0).sort((a,b)=>a.z-b.z);}const c=frame.center,all=models(),nodes=layout.map((n,i)=>({...n,key:keys[i]}));
   for(const n of nodes){ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.quadraticCurveTo((c.x+n.x)/2+15,(c.y+n.y)/2-15,n.x,n.y);ctx.strokeStyle='#7096d326';ctx.lineWidth=.7;ctx.stroke();}
   for(const n of nodes.filter(n=>n.z<0).sort((a,b)=>a.z-b.z))sphere(n,all.find(m=>m.key===n.key),now);cube(now,c);for(const n of nodes.filter(n=>n.z>=0).sort((a,b)=>a.z-b.z))sphere(n,all.find(m=>m.key===n.key),now);
-  for(const n of nodes){const label=labels.get(n.key);label.style.transform=`translate(${n.x}px,${n.y+n.r+16}px)`;label.style.opacity=String(.5+(n.depth+1)*.25);const spec=window.ModelCatalog[n.key];label.firstChild.textContent=names[n.key]+' · '+spec.total;label.lastChild.textContent=spec.active?spec.active+' active parameters':'Total parameters';label.title=spec.source;}
+  for(const n of nodes){const label=labels.get(n.key);label.style.transform=`translate(${n.x}px,${n.y+n.r+16}px)`;label.style.opacity=String(.5+(n.depth+1)*.25);const spec=window.ModelCatalog[n.key];label.firstChild.textContent=names[n.key]+(spec.total?' · '+spec.total:'');label.lastChild.textContent=spec.active?spec.active+' active parameters':(spec.total?'Total parameters':(all.find(m=>m.key===n.key)?.id||''));label.title=spec.source;}
   centerLabel.style.transform=`translate(${c.x}px,${c.y+97}px)`;
   if(!paused)for(const p of packets){const n=nodes.find(n=>n.key===p.session.model);if(n)packet(p,now,n,c,nodes);}for(let i=packets.length-1;i>=0;i--){const p=packets[i];if(p.direction==='out'&&now-p.at>p.duration+150||p.direction==='in'&&(p.session.releaseAt!==undefined&&now>p.session.releaseAt||p.session.complete&&now-p.at>3500))packets.splice(i,1);}ctx.globalAlpha=1;
  }

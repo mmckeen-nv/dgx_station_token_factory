@@ -149,10 +149,15 @@ function createServer() {
    if(req.method!=='GET'){res.writeHead(405);res.end();return;}
    res.setHeader('Cache-Control','no-store');
    if(url.pathname==='/api/models'){
-    const health=async port=>{try{return (await fetch('http://__DGX_LOOPBACK__:'+port+'/health',{signal:AbortSignal.timeout(2000)})).ok;}catch{return false;}};
-    const [beam,flint]=await Promise.all([health(8005),health(8007)]);let routingEnabled=false;
+    const identify=async(port,expected)=>{try{
+     const r=await fetch('http://__DGX_LOOPBACK__:'+port+'/v1/models',{signal:AbortSignal.timeout(2000)});
+     if(!r.ok)throw Error();
+     const rows=(await r.json()).data||[], model=rows.find(m=>m.id===expected)||(rows.length===1?rows[0]:null);
+     return {available:!!model,id:model?.id||null};
+    }catch{return {available:false,id:null};}};
+    const [beam,flint]=await Promise.all([identify(8005,'reflection/Beam-1.0-501B-A23B-NVFP4'),identify(8007,'muse-glimmer-nvfp4')]);let routingEnabled=false;
     try{routingEnabled=JSON.parse(await fs.readFile('__DGX_LINUX_HOME__/work/flint-beam-routing-20261027/routing-config.json','utf8')).enabled===true;}catch{}
-    res.setHeader('Content-Type','application/json');res.end(JSON.stringify({beam:{available:beam},flint:{available:flint},routingEnabled}));return;
+    res.setHeader('Content-Type','application/json');res.end(JSON.stringify({beam,flint,routingEnabled}));return;
    }
    if(url.pathname==='/api/metrics'){
     const s=await dashboardSample();

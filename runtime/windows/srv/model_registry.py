@@ -22,8 +22,8 @@ def snapshot():
   client = target['llm_client']
   if client not in LOCAL_SLOTS or (dedicated and client == 'qwen'):
    continue
-  ident=target['id'];base=route['llm_clients'][target['llm_client']]['base_url'].rstrip('/');rows=get(base+'/models').get('data',[]);served=next((m for m in rows if m['id']==ident),{});health=get(base.removesuffix('/v1')+'/health');name,size,active=known.get(ident,(ident,'',''))
-  models.append({'key':LOCAL_SLOTS[client],'id':ident,'name':name,'total':size,'active':active,'dtype':'NVFP4','configured':True,'enabled':True,'available':bool(health and served),'context':served.get('max_model_len'),'maxBatch':32 if ident.startswith('glm') else 8,'source':'NVIDIA publisher model configuration; live vLLM identity'})
+  ident=target['id'];base=route['llm_clients'][target['llm_client']]['base_url'].rstrip('/');rows=get(base+'/models').get('data',[]);served=next((m for m in rows if m['id']==ident),rows[0] if len(rows)==1 else {});health=get(base.removesuffix('/v1')+'/health');ident=served.get('id',ident);name,size,active=known.get(ident,(ident,'',''))
+  models.append({'key':LOCAL_SLOTS[client],'id':ident,'name':name,'total':size,'active':active,'dtype':'NVFP4' if ident in known else '','configured':True,'enabled':True,'available':bool(health and served),'context':served.get('max_model_len'),'maxBatch':32 if ident.startswith('glm') else 8,'source':'NVIDIA publisher model configuration; live vLLM identity'})
  cfg = external_routing.load()
  local_count = sum(m['available'] for m in models)
  cloud_count = sum(m['enabled'] and m['available'] for m in external_routing.model_status(cfg)) if cfg['enabled'] else 0

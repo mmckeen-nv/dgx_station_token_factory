@@ -62,6 +62,15 @@
  for(const id of ['station1','station2','flint','beam0','beam1','nic0','nic1'])localGroup.append(nodes.querySelector('[data-node='+id+']'));
  for(const n of nodes.querySelectorAll('.arch-service-title,.arch-service-copy,path'))localGroup.append(n);
  for(const n of world.querySelectorAll('.arch-legend span'))if(n.textContent==='Cloud overflow')n.classList.add('arch-external');
+ addEventListener('fleet-provider-registry',({detail})=>{
+  const rows=detail.models;
+  nodes.querySelectorAll('.arch-cloud-model').forEach((el,i)=>{el.textContent=rows[i]?.label||rows[i]?.id||'';});
+  nodes.querySelectorAll('.arch-cloud-parameters').forEach((el,i)=>{el.textContent=rows[i]?.context_window?Math.round(rows[i].context_window/1024)+'K context':'';});
+  if(detail.provider_preset==='custom'){
+   const label=nodes.querySelector('[data-node="cloud"] .arch-node-title')||nodes.querySelector('[data-node="cloud"] text');
+   if(label)label.textContent='Inference provider';
+  }
+ });
  function applyCloudVisibility(){
   cloudVisible=window.ExternalInferenceUI?.isEnabled()===true;
   for(const n of world.querySelectorAll('.arch-external'))n.setAttribute('aria-hidden',String(!cloudVisible));

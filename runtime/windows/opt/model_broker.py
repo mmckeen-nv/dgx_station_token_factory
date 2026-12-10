@@ -101,7 +101,7 @@ def dispatch(model):
    if cloud_key:body=ext.payload(body,cloud_key)
    start=time.monotonic();queue_s=start-queued
    record('request',**fields,queue_s=queue_s,routing=decision)
-   cmd=['/mnt/c/Windows/System32/curl.exe','-sS','-N','--max-time','600','-H','Content-Type: application/json','-H','x-switchyard-session-id: '+worker,'-H','x-switchyard-origin: station-worker','--data-binary','@-','http://__DGX_LOOPBACK__:18111/v1/chat/completions']
+   cmd=['/mnt/c/Windows/System32/curl.exe','-sS','-N','--max-time','600','-H','Content-Type: application/json','-H','x-switchyard-session-id: '+worker,'-H','x-switchyard-origin: station-worker','--data-binary','@-',ext.transport_url() if cloud_key else 'http://__DGX_LOOPBACK__:18111/v1/chat/completions']
    env={**os.environ,'WSL_INTEROP':'/run/WSL/1_interop'}
    if not stream:
     p=subprocess.run(cmd,input=json.dumps(body),text=True,capture_output=True,timeout=610,env=env)

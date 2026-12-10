@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
+from fleet_options import ask_linux
 
 
 def settings_path():
@@ -10,7 +11,7 @@ def settings_path():
 
 
 def configure(directory, target):
-    mode=input('Deployment mode (rehearsal/fleet): ').strip()
+    mode=input('Deployment mode [fleet] (Enter to clone the demo, or type rehearsal): ').strip() or 'fleet'
     if mode not in ('rehearsal','fleet'):
         raise ValueError('Expected rehearsal or fleet')
     data=json.loads((directory/'profiles'/f'{mode}.linux.json').read_text())
@@ -26,7 +27,9 @@ def configure(directory, target):
                 if not val and (not default or default=='0'*64):
                     raise ValueError('Value required for '+prefix+key)
                 obj[key]=val or default
+    choices = ask_linux() if mode == "fleet" else {}
     collect(data)
+    data.update(choices)
     target.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
     with tempfile.NamedTemporaryFile('w',dir=target.parent,delete=False) as handle:
         path=Path(handle.name)

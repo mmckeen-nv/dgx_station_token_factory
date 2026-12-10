@@ -38,7 +38,7 @@ The catalog lists the worker identity, assignment, source and supervisor on each
 
 ## Deploy or edit a workload
 
-Set `sandbox_agents` in the private fleet profile to `all` or comma-separated worker IDs from the table. The launcher validates the selection before provisioning. Linux always commissions its twelve guests. Windows always commissions AEC and CFD. The choice applies to a new installation. An existing installation is bound to its original profile by its installation journal.
+The deployment wizard always installs the standard roster. For changes after deployment, follow [Customizing agents and desktop guests](CUSTOMIZE_WORKLOADS.md).
 
 The [machine-readable catalog](runtime/components/assignments/catalog.json) is the inventory used for selection and source checks. Edit the linked brief to change the task. Change solver code or starting fixtures in the linked source directory. Each release packages the catalog and the corresponding platform source. The operator supplies inference weights, OS media, tool installations and the platform enrollment kit.
 

@@ -142,6 +142,9 @@ async def _choose_external(data,session,targets,weights):
   'general':['glm_flash','glm','kimi','nemotron','deepseek']}
  order=preferences[profile];available=dict(zip(targets,weights))
  ranked=sorted(targets,key=lambda key:(order.index(key) if key in order else len(order),-available[key]))
+ from private_routes import SITE
+ if SITE.get("preset")=="custom":
+  ranked=sorted(targets,key=lambda key:-available[key]) if SITE["balance"]=="capacity" else list(targets)
  selected=[]
  # libsy remains the selection authority; each ranked compatible pool contains
  # one target, so no random primary can defeat the workload capability policy.

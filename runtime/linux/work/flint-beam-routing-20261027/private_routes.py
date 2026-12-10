@@ -16,6 +16,18 @@ for model in MODELS.values():model.update(max_concurrency=30,max_output_tokens=3
 MODELS['kimi'].update(max_output_tokens=8192,output_limit_evidence='8192 accepted; 16384 and 32768 returned provider404 despite catalog metadata')
 for key,model in MODELS.items():
  model.update(supports_vision=key in ('glm','glm_flash','kimi'),input_modalities=['text','image'] if key in ('glm','glm_flash','kimi') else ['text'])
+# A deployment profile is written once, before worker services start.
+_site_file = Path(__file__).with_name('site-provider.json')
+SITE = json.loads(_site_file.read_text()) if _site_file.is_file() else {}
+if SITE:
+ KEY = Path(__file__).with_name('site-provider.credential')
+ if SITE.get('base_url'): URL = SITE['base_url'].rstrip('/') + '/chat/completions'
+ if SITE.get('preset') == 'custom':
+  MODELS = {key: dict(key=key, id=ident, label=ident, context_window=SITE['context_tokens'],
+      provider_max_input_tokens=SITE['context_tokens'], provider_max_output_tokens=SITE['output_tokens'],
+      max_output_tokens=SITE['output_tokens'], max_concurrency=SITE['concurrency'],
+      route_id='nvidia-cloud/'+key, supports_vision=False, input_modalities=['text'],
+      context_source='Configured provider limits') for key,ident in zip(('glm','glm_flash','kimi','deepseek','nemotron'),SITE['models'])}
 DEFAULT={'revision':0,'enabled':False,'mode':'escalations','max_concurrency':30,'timeout_seconds':180,'overflow_enabled':False}
 class NoRedirect(urllib.request.HTTPRedirectHandler):
  def redirect_request(self,*args,**kwargs):return None
@@ -36,6 +48,7 @@ def load():
  except (OSError,ValueError,KeyError,AssertionError,TypeError):return {**DEFAULT,'models':{k:{'enabled':True} for k in MODELS}}
 def eligible(reason,cfg=None):
  cfg=cfg or load()
+ if reason=='site-provider-first':return SITE.get('policy')=='provider-first'
  if reason.startswith(('beam-quality-escalation:','beam-response-escalation:','local-context-overflow:','local-modality-unavailable:')):return True
  return bool(cfg.get('overflow_enabled')) and reason.startswith(('local-overload:','beam-unavailable:'))
 pressure_lock=threading.Lock();pressure_cache={'at':0,'busy':False}
@@ -58,7 +71,7 @@ def local_pressure():
   pressure_cache.clear();pressure_cache.update(value);return dict(value)
 def catalog(refresh=False):
  # Four reviewed targets only. Provider IDs and caps cannot be set by a browser.
- return {'source':'__DGX_CLOUD_ORIGIN__/v1/models','models':model_status(load())}
+ return {'source':URL.rsplit('/',2)[0]+'/models','models':model_status(load())}
 def active_count(key):
  busy=0
  for i in range(30):
@@ -72,7 +85,8 @@ def model_status(cfg):
  result=[]
  for k,m in MODELS.items():
   ok=False
-  try:ok=bool(json.loads((ROOT/('canary-'+k+'.json')).read_text()).get('ok'))
+  try:
+   receipt=json.loads((ROOT/('canary-'+k+'.json')).read_text());ok=receipt.get('ok') and receipt.get('model')==m['id'] and (not SITE or receipt.get('endpoint')==URL)
   except (OSError,ValueError):pass
   cooldown=0
   try:cooldown=max(0,json.loads((ROOT/('health-'+k+'.json')).read_text()).get('retry_after',0)-time.time())
@@ -90,11 +104,16 @@ def record(**row):
   fcntl.flock(f,fcntl.LOCK_EX);f.write(json.dumps(row)+'\n')
 def reserve(cfg,key='glm'):
  setup()
- for i in range(MODELS[key]['max_concurrency']):
-  f=(ROOT/(key+'-slot-'+str(i)+'.lock')).open('a')
-  try:fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB);return f
-  except BlockingIOError:f.close()
- return None
+ from contextlib import ExitStack
+ locks=ExitStack()
+ for prefix,limit in [('all',cfg['max_concurrency']),(key,MODELS[key]['max_concurrency'])]:
+  for i in range(limit):
+   f=(ROOT/(prefix+'-slot-'+str(i)+'.lock')).open('a')
+   try:fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)
+   except BlockingIOError:f.close();continue
+   locks.enter_context(f);break
+  else:locks.close();return None
+ return locks
 def payload(data,key='glm'):
  # Explicit OpenAI-compatible fields; strip local engine extensions and template options.
  allowed=('messages','tools','tool_choice','parallel_tool_calls','temperature','top_p','stop','response_format','seed','frequency_penalty','presence_penalty','stream')
@@ -144,7 +163,11 @@ def try_open(w,data,reason,telemetry=None):
  if not routing_config().get('enabled') or not cfg['enabled'] or not eligible(reason,cfg):return None
  from context_budget import external_counts
  from routing_policy import choose_external
- counts=external_counts(data);candidates=[];weights=[]
+ if SITE.get('preset') == 'custom':
+  # Conservative byte budget includes the serialized tool definitions.
+  counts=dict.fromkeys(MODELS,len(json.dumps(data,ensure_ascii=False).encode())+2048)
+ else:counts=external_counts(data)
+ candidates=[];weights=[]
  from context_budget import text_only
  vision=not text_only(data)
  for m in model_status(cfg):
@@ -186,7 +209,7 @@ def status():
  test=None
  try:test={'ok':any(m['available'] and m['enabled'] for m in model_status(cfg)),'at':time.time()}
  except (OSError,ValueError):pass
- return {'config':cfg,'switchyard_enabled':routing_config().get('enabled') is True,'models':models,'switchyard_control':'Local compatible capacity first; libsy Stage locals; capability/task-ranked libsy hosted targets; disabled pins Beam','endpoint':URL,'model':MODEL,'credential_present':KEY.is_file(),'active':busy,'recent_requests':len(requests),'recent_successes':sum(r.get('ok',False) for r in requests),'recent_fallbacks':sum(r.get('event')=='fallback' for r in rows),'recent':recent,'canary':test,'adapter_loaded':bool(scope.get('fleet')),'adapter_scope':scope,'catalog':catalog(),'local_pressure':local_pressure()}
+ return {'config':cfg,'switchyard_enabled':routing_config().get('enabled') is True,'models':models,'provider_policy':SITE.get('policy'),'switchyard_control':('Provider policy: '+SITE['policy']+'; balancing: '+SITE['balance']) if SITE.get('preset')=='custom' else 'Local compatible capacity first; libsy Stage locals; capability/task-ranked libsy hosted targets; disabled pins Beam','provider_preset':SITE.get('preset','default'),'endpoint':URL,'model':next(iter(MODELS.values()))['id'],'credential_present':KEY.is_file(),'active':busy,'recent_requests':len(requests),'recent_successes':sum(r.get('ok',False) for r in requests),'recent_fallbacks':sum(r.get('event')=='fallback' for r in rows),'recent':recent,'canary':test,'adapter_loaded':bool(scope.get('fleet')),'adapter_scope':scope,'catalog':catalog(),'local_pressure':local_pressure()}
 def canary(key='glm'):
  if key not in MODELS:raise ValueError('Unknown model')
  setup();cfg=dict(DEFAULT);cfg['timeout_seconds']=45;start=time.monotonic()
@@ -207,7 +230,7 @@ def canary(key='glm'):
      obj=json.loads(raw);calls=obj['choices'][0]['message'].get('tool_calls') or [];passed=any(c['function']['name']=='report_result' and json.loads(c['function']['arguments']).get('value')==4 for c in calls)
     results.append({'stream':stream,'ok':passed,'status':h.status})
   except Exception as e:results.append({'stream':stream,'ok':False,'error':type(e).__name__})
- result={'at':time.time(),'ok':all(x['ok'] for x in results),'seconds':round(time.monotonic()-start,2),'checks':results};result.update(model=MODELS[key]['id'],model_key=key);atomic(ROOT/('canary-'+key+'.json'),result);return result
+ result={'at':time.time(),'ok':all(x['ok'] for x in results),'seconds':round(time.monotonic()-start,2),'checks':results};result.update(model=MODELS[key]['id'],model_key=key,endpoint=URL);atomic(ROOT/('canary-'+key+'.json'),result);return result
 def update(action,revision,options=None):
  setup()
  with (ROOT/'config.lock').open('a') as f:

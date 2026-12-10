@@ -19,7 +19,8 @@ $adjacent = Join-Path $PSScriptRoot 'site.windows.json'
 if ($Configure -or (-not $Site -and -not (Test-Path $personal) -and -not (Test-Path $adjacent))) {
     if ($Site) {throw 'Configure writes the per-user profile. Use -Site to deploy an existing profile.'}
     if (Test-Path $personal) {throw "Edit your existing site profile at $personal"}
-    $mode = Read-Host 'Deployment mode (rehearsal/fleet)'
+    $mode = Read-Host 'Deployment mode [fleet] (Enter to clone the demo, or type rehearsal)'
+    if (-not $mode) { $mode = 'fleet' }
     if ($mode -notin @('rehearsal','fleet')) {throw 'Expected rehearsal or fleet'}
     $settings = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot "profiles\$mode.windows.json") | ConvertFrom-Json
     function Read-Fields($obj, [string]$prefix) {
@@ -40,13 +41,29 @@ if ($Configure -or (-not $Site -and -not (Test-Path $personal) -and -not (Test-P
             }
         }
     }
+    if ($mode -eq 'fleet') {
+        . (Join-Path $PSScriptRoot 'Fleet-Options.ps1')
+        $choices = Read-FleetOptions
+    }
     Read-Fields $settings ''
+    if ($mode -eq 'fleet') {
+        $settings | Add-Member -NotePropertyName inference -NotePropertyValue $choices.inference
+        $settings | Add-Member -NotePropertyName controller_password -NotePropertyValue $choices.controller_password
+    }
+    if ($mode -eq 'fleet') {Test-FleetOptions $settings}
     [IO.Directory]::CreateDirectory((Split-Path $personal)) | Out-Null
-    $stream = [IO.File]::Open($personal,'CreateNew','Write','None')
+    $privateTemp = $personal+'.'+[guid]::NewGuid().ToString('N')
+    [IO.File]::WriteAllBytes($privateTemp,[byte[]]@())
     try {
+        $acl = Get-Acl -LiteralPath $privateTemp
+        $acl.SetAccessRuleProtection($true,$false)
+        $identity = [Security.Principal.WindowsIdentity]::GetCurrent().User
+        $acl.SetAccessRule([Security.AccessControl.FileSystemAccessRule]::new($identity,'FullControl','Allow'))
+        Set-Acl -LiteralPath $privateTemp -AclObject $acl
         $bytes = [Text.Encoding]::UTF8.GetBytes(($settings | ConvertTo-Json -Depth 12))
-        $stream.Write($bytes,0,$bytes.Length)
-    } finally { $stream.Dispose() }
+        [IO.File]::WriteAllBytes($privateTemp,$bytes)
+        [IO.File]::Move($privateTemp,$personal)
+    } finally { if(Test-Path -LiteralPath $privateTemp) {Remove-Item -LiteralPath $privateTemp} }
     Write-Host "Saved site profile to $personal"
     return
 }

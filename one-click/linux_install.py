@@ -9,6 +9,9 @@ import shlex
 import subprocess
 
 from commission import write_json
+from fleet_options import validate, PRESETS, NOTICE
+from enroll_fleet import controller, provider, commission, health, check_models
+import pwd
 from fleet_verify import expected, verify, workload_tools
 
 ROLES=('peer','core')
@@ -101,9 +104,10 @@ def deploy(cfg,plan=False):
     phases=['inspect both nodes','prepare core and peer','verify weights','start Beam ranks and Muse',
             'commission control services','provision Ubuntu guests','pair nodes','install guest workloads',
             'commission Windows guests','qualify and start workers','verify fresh publications']
-    selection=cfg.get('sandbox_agents','all')
+    opts=validate(cfg)
+    selection='all'
     workers=expected('linux',selection)
-    if plan:return {'workers':workers,'scope':'Linux dual-Station fleet','phases':phases,'peer':peer}
+    if plan:return {'inference':PRESETS['linux'],'provider':opts.get('models',[]),'policy':opts.get('policy','release default'),'workloads':NOTICE,'workers':workers,'scope':'Linux dual-Station fleet','phases':phases,'peer':peer}
     core,peer_node=nodes['core'],nodes['peer']
     state=Path(cfg['journal']).expanduser()
     state.parent.mkdir(parents=True,exist_ok=True)
@@ -135,6 +139,9 @@ def deploy(cfg,plan=False):
             step('runtime-'+r,lambda:n.overlay('install-current-runtime'))
             step('units-'+r,lambda:n.tool('services','install-units'))
             step('security-'+r,lambda:n.tool('security_install',privileged=True))
+        root=Path(core.root)
+        step('provider-enrollment',lambda:provider(cfg,'linux',root))
+        step('controller-enrollment',lambda:controller(root,'linux',pwd.getpwuid(root.stat().st_uid).pw_name,cfg.get('controller_password','password')))
         fleet_root=Path(core.root)/'work/autonomous-fleet-20261027'
         step('workload-selection',lambda:workload_tools().install('linux',fleet_root,selection))
         for r,n in nodes.items():step('beam-weights-'+r,lambda:n.tool('models','verify','beam'))
@@ -144,6 +151,7 @@ def deploy(cfg,plan=False):
                 list(pool.map(lambda n:n.tool('models','start','beam'),nodes.values()))
         step('beam-ranks',beam)
         step('muse',lambda:core.tool('models','start','muse'))
+        step('verify-local-models',lambda:check_models('linux'))
         for r,n in nodes.items():
             step('control-'+r,lambda:n.tool('services','start-control'))
             step('ubuntu-'+r,lambda:n.tool('vm_setup','provision',privileged=True))
@@ -155,6 +163,8 @@ def deploy(cfg,plan=False):
             step('windows-guests-'+r,lambda:n.overlay('commission-windows-guests'))
         step('pair-desktops',pair)
         step('qualify',lambda:core.tool('qualify'))
+        step('controller-login',lambda:health(cfg.get('controller_password','password')))
+        step('route-canaries',lambda:commission(cfg,'linux',Path(core.root)))
         for r,n in nodes.items():step('commission-'+r,lambda:n.overlay('release-install-holds'))
         step('native',lambda:core.tool('services','start-fleet'))
         for r,n in nodes.items():step('start-guests-'+r,lambda:n.tool('vm_setup','start-guests'))

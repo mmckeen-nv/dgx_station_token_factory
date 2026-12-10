@@ -66,6 +66,7 @@ def _bootstrap(root,c):
   credentials=json.loads(identity.read_text());password=credentials['password'];auth=credentials['auth_secret']
   for app in ['openshell_controller','openshell-ui-build-20261007']:
    dest=root/app/'.env.local'
+   if app=='openshell_controller' and dest.is_file() and (dest.parent/'.fleet-auth-enrolled').exists():continue
    content='OPENSHELL_CONTROL_PASSWORD='+password+'\nOPENSHELL_CONTROL_AUTH_SECRET='+auth+'\nHOSTNAME=__DGX_LOOPBACK__\nPORT='+('3000' if app=='openshell_controller' else '3002')+'\n'
    if dest.exists() and dest.read_text()!=content:raise RuntimeError('Web identity differs from this installation; refusing rotation')
    dest.write_text(content);dest.chmod(0o600)

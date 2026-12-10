@@ -7,9 +7,9 @@ import zipfile
 
 BASE = Path(__file__).resolve().parent
 DOC = BASE.parent/'agent_deploy.md'
-COMMON = ['launch.py','commission.py','rehearsal.py','artifact_service.py','fleet_verify.py',
-          'viewer/result-preview.html','viewer/result-preview.css','checks/workloads.py']
-WINDOWS = ['Deploy-Windows.ps1','Windows-Fleet.ps1','Build-Windows.ps1','Bootstrap.cs']
+COMMON = ['enroll_fleet.py','fleet_options.py','launch.py','commission.py','rehearsal.py','artifact_service.py','fleet_verify.py',
+          'viewer/result-preview.html','viewer/result-preview.css','checks/workloads.py','checks/fleet_setup.py']
+WINDOWS = ['Hosted-Switchyard.ps1','Start-Hosted.ps1','Fleet-Options.ps1','Deploy-Windows.ps1','Windows-Fleet.ps1','Build-Windows.ps1','Bootstrap.cs']
 LINUX = ['linux_install.py','deploy-swarm-linux','configure.py']
 
 
@@ -17,6 +17,7 @@ def archive(platform, program):
     files = {n:(BASE/n).read_bytes() for n in COMMON+(LINUX if platform=='linux' else WINDOWS)
              +[f'viewer/{platform}.js',f'profiles/rehearsal.{platform}.json',f'profiles/fleet.{platform}.json']}
     files['agent_deploy.md'] = DOC.read_bytes()
+    files['CUSTOMIZE_WORKLOADS.md'] = (BASE.parent/'CUSTOMIZE_WORKLOADS.md').read_bytes()
     files['WORKLOADS.md'] = (BASE.parent/'WORKLOADS.md').read_bytes()
     runtime = BASE.parent / 'runtime'
     for path in runtime.iterdir():

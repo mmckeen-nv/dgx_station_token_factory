@@ -1,7 +1,6 @@
 {
   "schema": 1,
   "mode": "fleet",
-  "sandbox_agents": "all",
   "platform": "linux",
   "peer_ssh": "",
   "journal": "~/swarm-deployment/install.json",
