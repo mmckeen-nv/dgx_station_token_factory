@@ -9,6 +9,18 @@ $files=@(foreach($arg in @($Baseline,$Candidate)){
     if(!$path.StartsWith($work+'\',[StringComparison]::OrdinalIgnoreCase) -or [IO.Path]::GetExtension($path) -notin '.vtu','.vtk','.pvtu'){throw 'Expected a CFD project volume field'}
     $path
 })
+# Keep the measured reference on the left and the current design on the right.
+$currentFile=Join-Path $work 'live-cycles\current.json'
+if ($files.Count -eq 2 -and (Test-Path -LiteralPath $currentFile)) {
+    $current=(Get-Content -LiteralPath $currentFile -Raw | ConvertFrom-Json).id
+    if ($current -match '^run-[0-9a-f]{12}$') {
+        $folder=(Join-Path (Split-Path $currentFile) $current)+'\'
+        if ($files[0].StartsWith($folder,[StringComparison]::OrdinalIgnoreCase) -and
+            !$files[1].StartsWith($folder,[StringComparison]::OrdinalIgnoreCase)) {
+            throw 'The two fields are reversed. Pass the reference baseline first, then the candidate field from the current cycle.'
+        }
+    }
+}
 $dir=Join-Path $work 'presentation'
 New-Item -Force -Type Directory -Path $dir|Out-Null
 $state=Join-Path $dir ('comparison-'+[guid]::NewGuid().ToString('N')+'.pvsm')

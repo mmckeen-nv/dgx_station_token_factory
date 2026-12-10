@@ -231,6 +231,14 @@ if __name__ == "__main__":
                                                    "points":section["points"], **section["measuredProfile"]}
                 except (ValueError, OSError) as exc:
                     snapshot["currentGeometry"] = {"file":str(coords[0]), "readError":str(exc)}
+        if snapshot.get("directory") and snapshot.get("phase") == "work":
+            folder = Path(snapshot["directory"])
+            latest = max((project / "presentation").glob("comparison-*.json"),
+                         key=lambda p: p.stat().st_mtime, default=None)
+            fields = record(latest).get("fields", []) if latest else []
+            if len(fields) == 2 and Path(fields[0].get("file", "")).is_relative_to(folder) and any(
+                    Path(fields[1].get("file", "")) == Path(ref["volume"]) for ref in references):
+                snapshot["presentationIssue"] = "The displayed fields are reversed. Republish with the measured NACA reference as baseline (first argument) and the current cycle candidate second."
         snapshot["availableNaca0012References"] = references
         snapshot["completionEvidence"] = "Show two real matched pressure fields in ParaView. Candidate needs a zero-exit solver receipt. The baseline needs a successful solve. Candidate must live in the current cycle folder."
     else:

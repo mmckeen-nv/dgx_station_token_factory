@@ -76,11 +76,11 @@ async function takeControl(){
         if(!reply.ok)throw Error(reply.status===409?'Another tab has control.':reply.status===403?'Reload to renew the console session.':'Guest VNC unavailable.');
         const session=await reply.json();
         const {default:RFB}=await import('/novnc/core/rfb.js');
-        const isAec = document.title.startsWith('AEC');
+        const losslessDesktop = ownerPane || document.title.startsWith('AEC');
         const {encodings} = await import('/novnc/core/encodings.js');
         // For the AEC text desktop, send complete changed pixel rectangles.
         // CopyRect and lossy image encodings can leave gray strips in the chat.
-        class AecDesktop extends RFB {
+        class LosslessDesktop extends RFB {
             _sendEncodings() {
                 RFB.messages.clientEncodings(this._sock, [
                     encodings.encodingZlib, encodings.encodingRaw,
@@ -93,7 +93,7 @@ async function takeControl(){
                 ]);
             }
         }
-        const Desktop = isAec ? AecDesktop : RFB;
+        const Desktop = losslessDesktop ? LosslessDesktop : RFB;
         if(current!==generation)return;
         stopPreview?.();stopPreview=null;screen.hidden=false;
         const ws=new URL('/rfb/'+session.ticket,location.href);ws.protocol=location.protocol==='https:'?'wss:':'ws:';
@@ -104,7 +104,7 @@ async function takeControl(){
             take.disabled=false;take.textContent='Release control';take.setAttribute('aria-pressed','true');
             status.textContent='Mouse and keyboard connected';
             // Pipeline incremental updates when the server lacks continuous updates.
-            if (!isAec) requestClock=setInterval(()=>{
+            if (!losslessDesktop) requestClock=setInterval(()=>{
                 if(!client._enabledContinuousUpdates&&client._rfbConnectionState==='connected'){
                     RFB.messages.fbUpdateRequest(client._sock,true,0,0,client._fbWidth,client._fbHeight);
                 }

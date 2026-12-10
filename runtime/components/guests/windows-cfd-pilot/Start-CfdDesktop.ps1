@@ -20,7 +20,9 @@ terminal:
 '@
 if(!(Test-Path "$dir\config.yaml")){[IO.File]::WriteAllText("$dir\config.yaml",$config,$utf8)}
 $key=[IO.File]::ReadAllText('C:\ProgramData\CFD-Worker\guest-token').Trim()
-[IO.File]::WriteAllText("$dir\.env","OPENAI_API_KEY=$key`n",$utf8)
+# A native heartbeat must be able to retry once local inference recovers.
+# Keep the individual request timeouts and retry limits.
+[IO.File]::WriteAllText("$dir\.env","OPENAI_API_KEY=$key`nHERMES_STREAM_STALE_GIVEUP=0`n",$utf8)
 $m=Invoke-RestMethod http://__DGX_CFD_GATEWAY__:39118/v1/models -Headers @{Authorization="Bearer $key"} -TimeoutSec 10
 if($m.data.id -notcontains 'station-auto'){throw 'Model discovery failed'}
 $pkg=Get-AppxPackage NousResearch.HermesBundled

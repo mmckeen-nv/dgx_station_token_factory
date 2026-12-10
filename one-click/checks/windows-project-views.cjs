@@ -5,15 +5,24 @@ const assert = require('node:assert/strict');
 async function verify(base) {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN });
   try {
-    const page = await browser.newPage({viewport: {width: 1536, height: 864}});
+    const target = new URL(base);
+    const auth = process.env.OPERATOR_CERT && process.env.OPERATOR_KEY;
+    const port = Number(process.env.OPERATOR_PORT || 24400);
+    const clientCertificates = auth ? Array.from({length:33}, (_, index) => ({
+      origin:'https://'+target.hostname+':'+(port+index),
+      certPath:process.env.OPERATOR_CERT,keyPath:process.env.OPERATOR_KEY
+    })) : undefined;
+    const page = await browser.newPage({viewport: {width: 1536, height: 864},clientCertificates});
     await page.goto(base, {waitUntil: 'domcontentloaded'});
     const dialog = page.locator('#worker-output-dialog[open]');
     await page.locator('.roster-item').filter({hasText:'Airfoil CFD Lab'}).click();
+    const agent = dialog.frameLocator('.harness-pane iframe');
+    await agent.locator('#status').filter({hasText:/Mouse and keyboard connected|Another tab has control/}).waitFor();
     const project = dialog.frameLocator('.project-pane iframe');
     const image = project.locator('img[alt="Live ParaView airfoil project"]');
     await image.waitFor({state:'visible'});
     assert.ok(await image.evaluate(el => el.naturalWidth > 0 && getComputedStyle(el).clipPath !== 'none'));
-    assert.equal(new URL(await image.evaluate(el => el.ownerDocument.URL)).origin, new URL(base).origin);
+    assert.equal(new URL(await image.evaluate(el => el.ownerDocument.URL)).origin, new URL(page.url()).origin);
     await dialog.getByRole('button',{name:'Back to constellation'}).click();
 
     await page.locator('.roster-item').filter({hasText:'Fusion Reactor Lab'}).click();

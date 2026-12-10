@@ -106,3 +106,7 @@ Use the fleet choice (the default) on dedicated targets. Use rehearsal for a dis
 Agent/Workload customization is not available in this deployment. After deployment leverage your agent to change workloads OR change them manually.
 
 Use [CUSTOMIZE_WORKLOADS.md](CUSTOMIZE_WORKLOADS.md) and the [catalog](WORKLOADS.md) for post-deployment changes. To verify the materialized sources, run `python3 components/assignments/workloads.py windows --check-release .` from the rendered root, substituting `linux` for a Linux release. For Windows, `scientific_inputs` accepts `public` or an absolute WSL directory containing the pinned ESOL and terrain inputs.
+
+## LAN operator access
+
+Configure the Station gateway during host enrollment so **Interact with Agent** opens the native session over the LAN. Enroll each operator browser and verify the TLS, WebSocket, and split-view checks in the [LAN operator guide](runtime/components/operator-lan/README.md).

@@ -639,19 +639,12 @@ async function attachNative(dialog, card) {
   if (request.signal.aborted || !dialog.open || dialog.dataset.worker !== id) return;
   if (!target.url) throw Error(target.reason || 'The worker has no available native session.');
   const url = new URL(target.url, location.href);
-  const loopback = ['__DGX_LOOPBACK__','localhost','[::1]'].includes(url.hostname);
-  if ((url.origin !== location.origin && !loopback) || !['http:','https:'].includes(url.protocol)) throw Error('Unavailable worker session address.');
-  if (loopback && url.origin !== location.origin && !['localhost','__DGX_LOOPBACK__','[::1]'].includes(location.hostname)) {
-   const a = document.createElement('a');
-   a.href = stationViewerOrigin()+'/?interact='+encodeURIComponent(id);
-   a.textContent = 'Open the SSH-connected constellation';
-   status.replaceChildren('This session uses the operator’s private SSH connection. ', a);
-   return;
-  }
+  const sameStation = url.hostname === location.hostname && url.protocol === location.protocol;
+  if (!sameStation || !['http:', 'https:'].includes(url.protocol)) throw Error('Invalid Station session address.');
   const frame = document.createElement('iframe');
   frame.title = id + ' · native agent session';
   frame.allow = 'fullscreen';
-  frame.referrerPolicy = 'same-origin';
+  frame.referrerPolicy = 'origin';
   frame.src = url.href;
   status.replaceChildren();
   pane.append(frame);
@@ -662,8 +655,13 @@ async function attachNative(dialog, card) {
 }
 
 function showWorkerOutput(id, withAgent=(id === 'ubuntu-04')) {
- if (withAgent && requiresStationForward(id)) {
-  location.assign(stationViewerOrigin()+'/?interact='+encodeURIComponent(id)); return;
+ if (withAgent && !localStation() && location.protocol !== 'https:') {
+  const target = new URL('/',location.href);
+  target.protocol = 'https:';
+  target.port = document.querySelector('meta[name="operator-port"]')?.content || '24400';
+  target.searchParams.set('interact',id);
+  location.assign(target.href);
+  return;
  }
  const card = cards.get(id);
  if (!card) return;
@@ -743,19 +741,34 @@ async function followOpenSession(dialog) {
  } catch {} finally {dialog.sessionCheckPending=false;}
 }
 function projectSource(id) { return outputSource(id); }
-function stationViewerOrigin() { return 'http://localhost:3110'; }
-function isGuestChat(id) { return /^(ubuntu|windows)-0[1-6]$/.test(id); }
-function requiresStationForward(id) {
- return isGuestChat(id) && !['localhost','__DGX_LOOPBACK__','[::1]'].includes(location.hostname);
+function localStation() { return ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname); }
+let operatorManifest;
+async function lanWorker(id, signal) {
+ if (!operatorManifest) {
+  const res = await fetch('/operator-lan.json',{signal,cache:'no-store'});
+  if (!res.ok) throw Error('The Station operator gateway is unavailable.');
+  operatorManifest = await res.json();
+ }
+ const row = operatorManifest[id];
+ if (!row) return null;
+ if (!Number.isInteger(row.port) || row.port < 1024 || row.port > 65535 ||
+     typeof row.path !== 'string' || !row.path.startsWith('/') || row.path.startsWith('//')) {
+  throw Error('Invalid native session route.');
+ }
+ const target = new URL(location.origin);
+ target.port = String(row.port);
+ return {url:target.origin+row.path};
 }
-async function resolveNativeWorker(card) {
+function isGuestChat(id) { return /^(ubuntu|windows)-0[1-6]$/.test(id); }
+async function resolveNativeWorker(card, signal) {
  const id=card.a.id;
  if (isGuestChat(id)) {
   if (id==='ubuntu-06') return {reason:'The passive security observer has no writable chat session.'};
+  if (!localStation()) return (await lanWorker(id,signal)) || {reason:'No native guest route is configured.'};
   const number=Number(id.slice(-2));
   const port=(id.startsWith('ubuntu-') ? 44200 : 44300)+number;
   const row=id.startsWith('ubuntu-') ? vmWorkerCache.find(w=>w.id===id.slice(-2)) : windowsWorkerCache.find(w=>w.id===id);
-  return {url:'http://localhost:'+port+'/__enter',turn:row?.turn??null};
+  return {url:location.protocol+'//'+location.hostname+':'+port+'/__enter',turn:row?.turn??null};
  }
  return {url:card.a.url,turn:card.a.session??null};
 }

@@ -784,20 +784,14 @@ async function attachNative(dialog, card) {
   const target = await resolveNativeWorker(card, request.signal);
   if (request.signal.aborted || !dialog.open || dialog.dataset.worker !== id) return;
   if (!target.url) throw Error(target.reason || 'The worker has no available native session.');
+  projectFrame(dialog);
   const url = new URL(target.url, location.href);
-  const loopback = ['__DGX_LOOPBACK__','localhost','[::1]'].includes(url.hostname);
-  if ((url.origin !== location.origin && !loopback) || !['http:','https:'].includes(url.protocol)) throw Error('Unavailable worker session address.');
-  if (loopback && url.origin !== location.origin && !['localhost','__DGX_LOOPBACK__','[::1]'].includes(location.hostname)) {
-   const a = document.createElement('a');
-   a.href = stationViewerOrigin()+'/?interact='+encodeURIComponent(id);
-   a.textContent = 'Open the SSH-connected constellation';
-   status.replaceChildren('This session uses the operator’s private SSH connection. ', a);
-   return;
-  }
+  const sameStation = url.hostname === location.hostname && url.protocol === location.protocol;
+  if (!sameStation || !['http:', 'https:'].includes(url.protocol)) throw Error('Invalid Station session address.');
   const frame = document.createElement('iframe');
   frame.title = id + ' · native agent session';
   frame.allow = 'fullscreen';
-  frame.referrerPolicy = 'same-origin';
+  frame.referrerPolicy = 'origin';
   frame.src = url.href;
   status.replaceChildren();
   pane.append(frame);
@@ -807,9 +801,14 @@ async function attachNative(dialog, card) {
  }
 }
 
-function showWorkerOutput(id, withAgent=(id === 'ubuntu-04')) {
- if (withAgent && requiresStationForward(id)) {
-  location.assign(stationViewerOrigin()+'/?interact='+encodeURIComponent(id)); return;
+function showWorkerOutput(id, withAgent=(id === 'ubuntu-04' || id === 'cfd-01')) {
+ if (withAgent && !localStation() && location.protocol !== 'https:') {
+  const target = new URL('/',location.href);
+  target.protocol = 'https:';
+  target.port = document.querySelector('meta[name="operator-port"]')?.content || '24400';
+  target.searchParams.set('interact',id);
+  location.assign(target.href);
+  return;
  }
  const card = cards.get(id);
  if (!card) return;
@@ -889,26 +888,54 @@ async function followOpenSession(dialog) {
   }
  } catch {} finally {dialog.sessionCheckPending=false;}
 }
-function stationViewerOrigin() { return 'http://localhost:23110'; }
+function localStation() { return ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname); }
+let operatorManifest;
+async function lanWorker(id, signal) {
+ if (!operatorManifest) {
+  const res = await fetch('/operator-lan.json',{signal,cache:'no-store'});
+  if (!res.ok) throw Error('The Station operator gateway is unavailable.');
+  operatorManifest = await res.json();
+ }
+ const row = operatorManifest[id];
+ if (!row) return null;
+ if (!Number.isInteger(row.port) || row.port < 1024 || row.port > 65535 ||
+     typeof row.path !== 'string' || !row.path.startsWith('/') || row.path.startsWith('//')) {
+  throw Error('Invalid native session route.');
+ }
+ const target = new URL(location.origin);
+ target.port = String(row.port);
+ return {url:target.origin+row.path};
+}
 function isGuestChat(id) { return id==='ubuntu-01' || id==='cfd-01' || id==='windows-01'; }
 function desktopPort(id) { return id === 'ubuntu-01' ? 39109 : id === 'cfd-01' ? 39119 : null; }
 function projectSource(id) {
  if (id === 'cfd-01') return '/result-preview.html?agent=cfd-01&view=project';
- if (id === 'ubuntu-04' && !requiresStationForward()) return 'http://localhost:41088/';
- const port = desktopPort(id);
- if (!port) return outputSource(id);
- if (requiresStationForward()) return '/result-preview.html?agent=' + encodeURIComponent(id);
- return 'http://localhost:' + port + '/watch?view=project';
+ if (localStation() && location.port === '23110') {
+  if (id === 'ubuntu-04') return location.protocol+'//'+location.hostname+':41088/';
+  if (desktopPort(id)) return location.protocol+'//'+location.hostname+':'+desktopPort(id)+'/watch?view=project';
+ }
+ if (location.protocol === 'https:' && operatorManifest) {
+  const stream = id === 'ubuntu-04' ? operatorManifest['microduck-project'] : null;
+  const desktop = desktopPort(id) && operatorManifest[id];
+  if (stream || desktop) return location.protocol+'//'+location.hostname+':'+(stream||desktop).port+(stream?'/':'/watch?view=project');
+ }
+ return outputSource(id);
 }
 async function resolveNativeWorker(card, signal) {
  const id = card.a.id;
- if (id==='ubuntu-01' || id==='cfd-01') {
-  return {url:'http://localhost:' + desktopPort(id) + '/interact?view=hermes'};
+ if (!localStation()) {
+  const target=await lanWorker(id,signal);
+  if (!target) throw Error('This worker has no configured operator route.');
+  if (desktopPort(id)) return target;
+  const res=await fetch('/native-agent?id='+encodeURIComponent(id),{signal,cache:'no-store'});
+  if (!res.ok) throw Error('The Station could not locate the native session.');
+  const state=await res.json();
+  return state.available ? {...target,turn:state.turn} : {reason:state.reason};
  }
+ if (desktopPort(id)) return {url:location.protocol+'//'+location.hostname+':'+desktopPort(id)+'/interact?view=hermes'};
  const response = await fetch('/native-agent?id=' + encodeURIComponent(id), {cache:'no-store',signal});
  if (!response.ok) throw Error('The station could not connect to this worker’s native interface.');
  const entry = await response.json();
- return entry.available ? {url:entry.url,turn:entry.turn} : {reason:entry.reason};
+ if (!entry.available) return {reason:entry.reason};
+ const local=new URL(entry.url, location.href);local.hostname=location.hostname;return {url:local.href,turn:entry.turn};
 }
-
-function requiresStationForward() { return !['localhost','__DGX_LOOPBACK__','[::1]'].includes(location.hostname) || location.port !== '23110'; }
