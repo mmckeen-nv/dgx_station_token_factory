@@ -1,0 +1,34 @@
+[
+  {
+    "platform": "windows",
+    "model": "glm5.3-flash",
+    "tools": [
+      "read",
+      "write"
+    ],
+    "units": [
+      133,
+      190,
+      144,
+      81
+    ],
+    "total": 548,
+    "artifact_sha256": "20217449ffcf86182993d4930460a4729f32c78e871ed5b8d77cb1ca82b66c52"
+  },
+  {
+    "platform": "windows",
+    "model": "glm5.3-flash",
+    "tools": [
+      "read",
+      "write"
+    ],
+    "units": [
+      9,
+      6,
+      154,
+      28
+    ],
+    "total": 197,
+    "artifact_sha256": "ba69bf32c28ee38701938448d23f3c00ec9a7adf237458f4a621109a709afdac"
+  }
+]

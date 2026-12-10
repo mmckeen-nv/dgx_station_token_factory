@@ -1,0 +1,52 @@
+"""Package only the listed launcher sources and the operator guide."""
+import argparse
+import hashlib
+import io
+from pathlib import Path
+import zipfile
+
+BASE = Path(__file__).resolve().parent
+DOC = BASE.parent/'agent_deploy.md'
+COMMON = ['launch.py','commission.py','rehearsal.py','artifact_service.py','fleet_verify.py',
+          'viewer/result-preview.html','viewer/result-preview.css']
+WINDOWS = ['Deploy-Windows.ps1','Windows-Fleet.ps1','Build-Windows.ps1','Bootstrap.cs']
+LINUX = ['linux_install.py','deploy-swarm-linux','configure.py']
+
+
+def archive(platform, program):
+    files = {n:(BASE/n).read_bytes() for n in COMMON+(LINUX if platform=='linux' else WINDOWS)
+             +[f'viewer/{platform}.js',f'profiles/rehearsal.{platform}.json',f'profiles/fleet.{platform}.json']}
+    files['agent_deploy.md'] = DOC.read_bytes()
+    stream = io.BytesIO()
+    if platform == 'linux':
+        stream.write(b'#!/usr/bin/env python3\n')
+        files['__main__.py'] = (BASE/'linux_bootstrap.py').read_bytes()
+    else:
+        files['Deploy-Swarm-Windows.exe'] = program.read_bytes()
+    with zipfile.ZipFile(stream,'w',compression=zipfile.ZIP_DEFLATED) as out:
+        for name,data in sorted(files.items()):
+            info = zipfile.ZipInfo(name,(2026,1,1,0,0,0))
+            info.external_attr = (0o100755 if name in LINUX or name.endswith('.exe') else 0o100644)<<16
+            out.writestr(info,data,compress_type=zipfile.ZIP_DEFLATED)
+    return stream.getvalue()
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--windows-exe',type=Path,default=BASE/'Deploy-Swarm-Windows.exe')
+    parser.add_argument('--out',type=Path,default=BASE.parent/'dist/one-click')
+    args = parser.parse_args()
+    args.out.mkdir(parents=True,exist_ok=True)
+    checks = []
+    for platform,name in [('windows','Deploy-Swarm-Windows.zip'),('linux','deploy-swarm-linux.run')]:
+        data=archive(platform,args.windows_exe)
+        path=args.out/name
+        path.write_bytes(data)
+        if platform=='linux':
+            path.chmod(0o755)
+        checks.append(hashlib.sha256(data).hexdigest()+'  '+name)
+    (args.out/'SHA256SUMS').write_text('\n'.join(checks)+'\n')
+
+
+if __name__ == '__main__':
+    main()

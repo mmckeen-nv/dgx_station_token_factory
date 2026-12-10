@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "mode": "fleet",
+  "platform": "windows",
+  "root": "D:\\SwarmDeployment",
+  "distro": "",
+  "url": "",
+  "wslImage": {
+    "path": "D:\\SwarmMedia\\runtime-clean.tar",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "hostSetup": {
+    "path": "D:\\SwarmMedia\\Install-SiteRuntime.ps1",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "guests": [
+    {
+      "role": "aec",
+      "name": "Constellation-AEC",
+      "switch": "Constellation-Internal",
+      "memoryGiB": 8,
+      "cpus": 4,
+      "image": {
+        "path": "D:\\SwarmMedia\\aec-clean.vhdx",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "role": "cfd",
+      "name": "Constellation-CFD",
+      "switch": "Constellation-Internal",
+      "memoryGiB": 8,
+      "cpus": 4,
+      "image": {
+        "path": "D:\\SwarmMedia\\cfd-clean.vhdx",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+here=$(CDPATH='' cd -P -- "$(dirname -- "$0")" && pwd)
+if [ "$#" -eq 0 ]; then
+    site="$here/site.linux.json"
+    if [ ! -f "$site" ]; then
+        printf '%s' 'Path to Linux site JSON: '
+        IFS= read -r site
+    fi
+    set -- "$site"
+fi
+exec python3 "$here/launch.py" linux "$@"

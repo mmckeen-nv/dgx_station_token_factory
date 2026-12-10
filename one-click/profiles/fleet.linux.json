@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "mode": "fleet",
+  "platform": "linux",
+  "peer_ssh": "",
+  "journal": "~/swarm-deployment/install.json",
+  "url": "",
+  "verify_minutes": 60,
+  "core": {
+    "kit": "/srv/media/dgx-swarm-essentials",
+    "kit_sha256": "2d9af3130df586ba1f9c2302cda503d8d016ef61aab1e3a82011732424b1f257",
+    "cache": "/var/tmp/swarm-media-core",
+    "source_dir": "/srv/media/mirror",
+    "site": "/srv/media/core.json",
+    "site_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "overlay": "/srv/media/current-runtime.sh",
+    "overlay_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "peer": {
+    "kit": "/srv/media/dgx-swarm-essentials",
+    "kit_sha256": "2d9af3130df586ba1f9c2302cda503d8d016ef61aab1e3a82011732424b1f257",
+    "cache": "/var/tmp/swarm-media-peer",
+    "source_dir": "/srv/media/mirror",
+    "site": "/srv/media/peer.json",
+    "site_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "overlay": "/srv/media/current-runtime.sh",
+    "overlay_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  }
+}

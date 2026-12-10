@@ -1,0 +1,62 @@
+[CmdletBinding()]
+param([string]$Site, [switch]$Plan, [switch]$Configure)
+$ErrorActionPreference = 'Stop'
+$personal = Join-Path $env:LOCALAPPDATA 'DGXTokenFactory\site.windows.json'
+$adjacent = Join-Path $PSScriptRoot 'site.windows.json'
+if ($Configure -or (-not $Site -and -not (Test-Path $personal) -and -not (Test-Path $adjacent))) {
+    if ($Site) {throw 'Configure writes the per-user profile. Use -Site to deploy an existing profile.'}
+    if (Test-Path $personal) {throw "Edit your existing site profile at $personal"}
+    $mode = Read-Host 'Deployment mode (rehearsal/fleet)'
+    if ($mode -notin @('rehearsal','fleet')) {throw 'Expected rehearsal or fleet'}
+    $settings = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot "profiles\$mode.windows.json") | ConvertFrom-Json
+    function Read-Fields($obj, [string]$prefix) {
+        foreach ($prop in $obj.PSObject.Properties) {
+            $value = $prop.Value
+            $key = $prop.Name
+            if ($value -is [array]) {
+                foreach ($item in $value) { Read-Fields $item ($prefix+$key+'.'+$item.role+'.') }
+            } elseif ($value -is [pscustomobject]) {
+                Read-Fields $value ($prefix+$key+'.')
+            } elseif ($value -is [string] -and $key -notin @('mode','platform','role')) {
+                $label = $prefix+$key
+                $required = (-not $value -or $value -match '^0{64}$')
+                if (-not $required) { $label += ' ['+$value+']' }
+                $answer = Read-Host $label
+                if ($answer) { $prop.Value = $answer }
+                elseif ($required) { throw "Value required for $label" }
+            }
+        }
+    }
+    Read-Fields $settings ''
+    [IO.Directory]::CreateDirectory((Split-Path $personal)) | Out-Null
+    $stream = [IO.File]::Open($personal,'CreateNew','Write','None')
+    try {
+        $bytes = [Text.Encoding]::UTF8.GetBytes(($settings | ConvertTo-Json -Depth 12))
+        $stream.Write($bytes,0,$bytes.Length)
+    } finally { $stream.Dispose() }
+    Write-Host "Saved site profile to $personal"
+    return
+}
+if (-not $Site) { if (Test-Path $adjacent) { $Site = $adjacent } else { $Site = $personal } }
+if (-not (Test-Path -LiteralPath $Site -PathType Leaf)) {throw "Missing site profile: $Site"}
+$Site = (Resolve-Path -LiteralPath $Site).Path
+$config = Get-Content -LiteralPath $Site -Raw -Encoding UTF8 | ConvertFrom-Json
+if ($config.schema -ne 1 -or $config.platform -ne 'windows') { throw 'Expected a schema 1 Windows profile' }
+if ($config.mode -eq 'fleet') {
+    & (Join-Path $PSScriptRoot 'Windows-Fleet.ps1') -Config $config -Site $Site -Plan:$Plan
+    return
+}
+if ($config.mode -ne 'rehearsal') { throw 'Unknown deployment mode' }
+$distro = [string]$config.distro
+if ($distro -notmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]*$') { throw 'Invalid WSL distribution name' }
+function Get-WslPath([string]$path) {
+    $result = & wsl.exe -d $distro --exec wslpath -a $path
+    if ($LASTEXITCODE -ne 0 -or -not $result) { throw "Cannot map path in $distro" }
+    return ($result | Select-Object -Last 1).Trim()
+}
+$script = Get-WslPath (Join-Path $PSScriptRoot 'launch.py')
+$profile = Get-WslPath $Site
+$opts = @()
+if ($Plan) { $opts += '--plan' }
+& wsl.exe -d $distro --exec python3 $script windows $profile @opts
+if ($LASTEXITCODE -ne 0) { throw "WSL deployment exited with $LASTEXITCODE" }

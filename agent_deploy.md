@@ -1,0 +1,91 @@
+# Deploy the DGX swarm
+
+There are two deployment modes. Use **rehearsal** on a Station that is already serving a demo. It runs one new native OpenCode task through local inference and opens the resulting artifact in an isolated copy of that platform’s constellation project viewer. Use **fleet** on dedicated installation targets. It provisions services and guests and can install host packages, enable Windows features and change networking. The fleet path needs the platform media described below.
+
+## Which release to run
+
+| Target | Start here | Execution account |
+| --- | --- | --- |
+| Windows ARM DGX Station | Extract the entire `Deploy-Swarm-Windows.zip` to a local folder. Open `Deploy-Swarm-Windows.exe`. | Use the Windows account that owns the WSL distribution. Use elevation under that account for fleet installation. |
+| Linux dual DGX Station | On the core, run `chmod +x deploy-swarm-linux.run`, then `./deploy-swarm-linux.run`. | Use the intended fleet owner with Python 3.9 or later. Full installation requires the kit’s Ubuntu 24.04 ARM64 environment and noninteractive sudo and SSH. |
+
+On first launch, choose rehearsal or fleet and enter the site settings. Setup writes a per-user profile under `%LOCALAPPDATA%\DGXTokenFactory` on Windows or `$XDG_CONFIG_HOME/dgx-token-factory` (normally `~/.config/dgx-token-factory`) on Linux. Launch again to deploy. To explicitly start setup, use `-Configure` on Windows or `--configure` on Linux. To automate deployment, supply an external site JSON as shown below. Supply the peer identity, endpoint, model and local paths for your own installation. Keep all site profiles, credentials, private keys, deployment journals and native session logs outside version control. Use the host credential store or SSH agent for authentication. Check the archive against the separately supplied `SHA256SUMS` before extraction. These development packages are unsigned.
+
+## Rehearse alongside a live fleet
+
+1. Copy the matching rehearsal profile to a site JSON. Windows ships the template in `profiles`. To extract the Linux template from the launcher, run the following on the core.
+
+   ```sh
+   unzip -p deploy-swarm-linux.run profiles/rehearsal.linux.json > site.linux.json
+   ```
+
+2. Set `opencode` to the native CLI executable in the worker OS, `endpoint` to the local OpenAI-compatible loopback URL ending in `/v1`, and `model` to an exact ID returned by its `/models` endpoint. On Windows these paths and the loopback URL are **inside the selected WSL distribution**. Point `root` at a new private directory on the local Linux filesystem. The artifact catalog requires 20 GiB free. Use a different root for each independent test. The host needs its local inference service running and an installed OpenCode with its OpenAI-compatible provider available.
+3. Preview the selected mode, then run it.
+
+   **Linux**
+
+   ```sh
+   ./deploy-swarm-linux.run ./site.linux.json --plan
+   ./deploy-swarm-linux.run ./site.linux.json
+   ```
+
+   **Windows PowerShell**
+
+   ```powershell
+   .\Deploy-Swarm-Windows.exe -Site .\site.windows.json -Plan
+   .\Deploy-Swarm-Windows.exe -Site .\site.windows.json
+   ```
+
+4. Read the result JSON. Open its `url` on the Station. On Windows the WSL loopback listener is available to the host when WSL localhost forwarding is enabled. The project viewer must render the batch identifier and sum given by the receipt. Under `root/installation`, `receipt.json` contains the native session ID, model, completed tools, four input quantities, total and HTML SHA-256. The launcher compares the preview and downloadable bytes against the original worker-authored file.
+5. Run the same command again. The session, batch ID and digest should stay the same. A different root must produce a new session and batch. Each rehearsal has a private catalog and an OS-assigned loopback port. The normal fleet overview uses its existing listener.
+
+**Troubleshooting.** A missing model ID means to inspect the actual local server’s model list. If the CLI is missing, supply its executable path inside the selected OS. A failed tool, missing report, wrong batch/total or digest mismatch is a failed qualification. Inspect the isolated run directory, correct the cause and retry. Rehearsal never excuses an old result by refreshing its timestamp. To stop the preview, match the PID in `installation/listener.json` to the `rehearsal.py --serve` process and exact rehearsal root before terminating that process. Preserve the receipt for the deployment record.
+
+## Prepare a clean Windows fleet
+
+Use `profiles/fleet.windows.json` as the site template. Supply absolute paths and trusted SHA-256 values. Zero digests in the template mark missing media. Stage the following before starting.
+
+- A generalized WSL2 root filesystem with systemd, CUDA support for the GB300, the pinned local GLM service, model weights, broker, current UI, catalog, factory, native harness UI and 29 worker assignments. Supply the December release versions of the workers and project viewers.
+- Two separately generalized and licensed Windows ARM VHDX files, one for AEC with FreeCAD and the original house, one for CFD with the CPU solver, ParaView and NACA 0012 input. Include the native Hermes Desktop runtime and each guest’s commissioning workflow. Provision fresh identities from site enrollment. Exclude historical outputs, credentials and active sessions from the media.
+- A versioned site enrollment PowerShell script at `hostSetup.path`. The launcher invokes it as `-Site <absolute-profile> -Action Install` after importing WSL and creating the guests, then `-Action VerifyDesktops` after startup. Install must enroll service identities, configure the two guest routes, the WSL startup task, local GLM routing, Switchyard, authenticated desktop access and the site’s LAN listener. VerifyDesktops must wait for fresh native AEC save/reopen and CFD solver and ParaView evidence for the new site and fail with a nonzero exit code if either is missing. Keep site secrets in the designated host secret store.
+- Unique distribution and VM names, sufficient disk for the input media and installed copies, and an unused deployment root. The built-in VM configuration uses Generation 2, Secure Boot, vTPM and internal networking.
+
+Run `-Plan` first, then run the same EXE with the fleet profile as administrator. A required Windows reboot returns a diagnostic. After an approved reboot, sign into the same account and relaunch with the same profile. The phase journal lives under `root/deployment.json`. The launcher checks media hashes and machine identity on each run. If a crash left an unjournaled VM or WSL distribution, inspect its files and ownership before reconciling it. The launcher refuses names already owned by another deployment.
+
+The WSL acceptance check takes an initial catalog inventory, waits for publications from the 29 expected workers and verifies new content hashes, task identity, download bytes and the project viewer. The two native desktop receipts are separate from this count. A timeout lists the workers still missing fresh output.
+
+## Prepare a clean Linux core and peer
+
+Use the same release of the essentials kit on both nodes. The template is pinned to the SHA-256 of the **inner SHA256SUMS file** in the November 12 kit. Obtain the November 12 essentials kit from your deployment media store and verify its inner SHA256SUMS file against the profile. The kit’s external mirror, current runtime overlay, licensed guest media and model weights are separate inputs.
+
+1. Stage the extracted essentials kit on both hosts. Use its `kit.py plan --role core` or `--role peer` to enumerate each role’s assets. Stage the role’s mirror in `source_dir`, or provide `mirror` for its HTTPS source. Include the locked model files for Muse on the core and Beam on both nodes. Supply the exact GPU CDI identity and cross-node fabric configuration.
+2. Create a **kit site JSON for each node** with `payload/installer.py init-config`. Its arguments include `--output`, `--root`, `--role`, `--core-host`, `--peer-host`, `--core-fabric`, `--peer-fabric` and `--user`. Point each site at its model paths, GPU and verified Windows guest base. The installer checks its own site schema. The core site’s peer user and host must match the deployment profile.
+3. Stage a checksum-pinned release overlay script on each node. Its interface is `bash current-runtime.sh <action> <kit-site-json>`. Implementations accept these actions.
+
+   | Action | Required behavior |
+   | --- | --- |
+   | `preflight` | Read-only validation of current media, credentials, virtualization support, disk capacity, port availability, GPU placement, private fabric and operator holds. |
+   | `install-current-runtime` | Install the December runtime, UI, native interaction and workload changes onto the owned, stopped kit deployment. Verify the release hashes and apply the site configuration. |
+   | `commission-windows-guests` | Provision and enroll the three Windows guests assigned to this node with their real applications, unique identities and publisher routes. |
+   | `release-install-holds` | Release only holds created by this install, after inference qualification. An operator pause takes precedence. |
+
+4. Extract the outer profile template and set the two sets of node-local absolute paths and hashes, the trusted peer SSH identity, journal location and dashboard URL. Confirm the core can reach the peer with strict host-key checking. Keep keys outside the profile. The example journal path is local to the core.
+
+   ```sh
+   unzip -p deploy-swarm-linux.run profiles/fleet.linux.json > site.linux.json
+   ./deploy-swarm-linux.run ./site.linux.json --plan
+   ./deploy-swarm-linux.run ./site.linux.json
+   ```
+
+5. The orchestrator checks both machine IDs and release locks, stages and builds each role, verifies weights, starts both Beam ranks and Muse, provisions and pairs the guests, qualifies local inference and starts the assigned workers. A lock prevents simultaneous installs using the same journal. Completed phases are recorded after success. Retry with the identical profile. If a substep reports a partial or foreign installation, inspect its ownership and receipts before repair. Never remove a production root to clear that diagnostic.
+6. The verifier requires new downloadable content for each of the 30 expected worker identities and matches it to the current project route. Successful receipts are written beside the core journal as `*.publications.json`. Synchronize the hosts’ clocks. Task-specific solver correctness and native desktop interaction require the corresponding workload probes.
+
+## Acceptance and release status
+
+On December 10, 2026, both rehearsal launchers executed a fresh worker turn on the actual Stations. The first Windows turn used GLM-5.3-Flash and produced 548 units. The first Linux turn used Muse and produced 323 units. A packaged relaunch recovered the same session and SHA-256 on both platforms. A second isolated installation on each host produced an independently authored report, 197 units on Windows and 475 on Linux. Chrome verified the visible batch identifier and total in the real project-viewer iframe on both hosts. Both existing fleet overviews also loaded during the rehearsal. The release qualification directory contains the sanitized native-work receipts from the isolated rehearsals.
+
+The authorized isolated test reuses existing local inference and the native harness. Clean fleet qualification still requires generalized Windows media, the Windows enrollment script, the current Linux deployment overlay and unused targets. The public launch packages exclude site credentials and proprietary payloads. Do not mark the full rollout qualified until fresh-work receipts, both desktop checks, a second LAN browser and post-reboot recovery pass on clean targets.
+
+## Rebuild from source
+
+Run `one-click/Build-Windows.ps1` on Windows to build the AnyCPU .NET executable. From the source tree, run `python3 one-click/build_release.py --windows-exe /path/to/Deploy-Swarm-Windows.exe` to assemble both distributables and their SHA-256 list under `dist/one-click`. The builder packages an explicit file list. Verify the resulting SHA-256 values before distributing a new build.

@@ -1,0 +1,37 @@
+[
+  {
+    "platform": "linux",
+    "model": "muse-glimmer-nvfp4",
+    "tools": [
+      "read",
+      "write",
+      "read"
+    ],
+    "units": [
+      69,
+      47,
+      188,
+      19
+    ],
+    "total": 323,
+    "artifact_sha256": "de9c6530e5ef9911917ac52871f4208a1ec6cd7330f6ba24c593f0349e5acdcd"
+  },
+  {
+    "platform": "linux",
+    "model": "muse-glimmer-nvfp4",
+    "tools": [
+      "read",
+      "read",
+      "write",
+      "read"
+    ],
+    "units": [
+      1,
+      183,
+      35,
+      256
+    ],
+    "total": 475,
+    "artifact_sha256": "1a99918e733434f5b949e462339345e10f439b1565044811eef53efb3844307f"
+  }
+]

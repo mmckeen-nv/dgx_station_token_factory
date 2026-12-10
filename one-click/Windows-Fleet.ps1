@@ -1,0 +1,115 @@
+[CmdletBinding()]
+param([Parameter(Mandatory)]$Config,[Parameter(Mandatory)][string]$Site,[switch]$Plan)
+$ErrorActionPreference = 'Stop'
+$cfg = $Config
+$root = [IO.Path]::GetFullPath($cfg.root)
+$distro = [string]$cfg.distro
+if ($distro -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]{0,48}$' -or $root -eq [IO.Path]::GetPathRoot($root)) { throw 'Invalid installation root or distribution' }
+if (@($cfg.guests).Count -ne 2 -or (@($cfg.guests.role | Sort-Object) -join ',') -ne 'aec,cfd') { throw 'Expected AEC and CFD Windows guests' }
+if (@($cfg.guests.name | Select-Object -Unique).Count -ne 2) { throw 'Duplicate guest name' }
+foreach ($g in $cfg.guests) {
+    if ($g.name -notmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]{0,48}$' -or $g.switch -notmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]{0,48}$') { throw 'Invalid VM or switch name' }
+    if ([int]$g.memoryGiB -lt 4 -or [int]$g.cpus -lt 1) { throw 'Invalid guest sizing' }
+}
+$phases = @('Verify media and ownership','Prepare WSL and Hyper-V','Import clean WSL distribution','Create AEC and CFD guests','Enroll native services and guest routes','Start local GLM, control services and workers','Verify fresh publications and desktop receipts')
+if ($Plan) { [pscustomobject]@{platform='windows';root=$root;distro=$distro;steps=$phases} | ConvertTo-Json; return }
+$id = [Security.Principal.WindowsIdentity]::GetCurrent()
+if (-not ([Security.Principal.WindowsPrincipal]::new($id)).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Run this launcher as administrator to provision the host' }
+if ([Environment]::GetEnvironmentVariable('PROCESSOR_ARCHITECTURE','Machine') -ne 'ARM64' -and $env:PROCESSOR_ARCHITECTURE -ne 'ARM64') { throw 'A Windows ARM64 Station is required' }
+$resources = @($cfg.wslImage,$cfg.hostSetup) + @($cfg.guests | ForEach-Object { $_.image })
+foreach ($file in $resources) {
+    if (-not [IO.Path]::IsPathRooted([string]$file.path) -or $file.sha256 -notmatch '^[a-fA-F0-9]{64}$') { throw 'Supply an absolute media path and trusted SHA-256' }
+    if ((Get-FileHash -Algorithm SHA256 -LiteralPath $file.path).Hash -ne $file.sha256) { throw "Media checksum failure: $($file.path)" }
+}
+$signature = (Get-FileHash -Algorithm SHA256 -LiteralPath $Site).Hash
+$journalFile = Join-Path $root 'deployment.json'
+if ((Test-Path $root) -and -not (Test-Path $journalFile)) { throw 'Select a fresh install root; existing unowned directory' }
+if (-not (Test-Path $root)) {
+    if (Get-NetTCPConnection -State Listen -LocalPort 3110 -ErrorAction SilentlyContinue) {throw 'Port 3110 already serves another deployment'}
+    New-Item -Path $root -ItemType Directory -ErrorAction Stop | Out-Null
+}
+$lock = [IO.File]::Open((Join-Path $root 'install.lock'),'OpenOrCreate','ReadWrite','None')
+try {
+    $script:journal = if (Test-Path $journalFile) {Get-Content -Raw $journalFile | ConvertFrom-Json} else {[pscustomobject]@{profile=$signature;machine=$env:COMPUTERNAME;done=@()}}
+    if ($journal.profile -ne $signature -or $journal.machine -ne $env:COMPUTERNAME) { throw 'Installation ownership mismatch' }
+    function Save-Journal {
+        $tmp=$journalFile+'.new'
+        [IO.File]::WriteAllText($tmp,($script:journal | ConvertTo-Json -Depth 6))
+        if ([IO.File]::Exists($journalFile)) {[IO.File]::Replace($tmp,$journalFile,($journalFile+'.previous'))} else {[IO.File]::Move($tmp,$journalFile)}
+    }
+    function Step([string]$name,[scriptblock]$operation) {
+        if ($script:journal.done -contains $name) {return}
+        Write-Host "Applying $name"
+        & $operation
+        $script:journal.done=@($script:journal.done)+$name
+        Save-Journal
+    }
+    function Invoke-WSL([string[]]$Command) {
+        & wsl.exe -d $distro -u root --exec @Command
+        if ($LASTEXITCODE -ne 0) {throw "WSL step failed: $($Command[0])"}
+    }
+    Save-Journal
+    $reboot=$false
+    foreach ($name in @('Microsoft-Hyper-V-All','Microsoft-Windows-Subsystem-Linux','VirtualMachinePlatform')) {
+        $feature=Get-WindowsOptionalFeature -Online -FeatureName $name
+        if ($feature.State -eq 'EnablePending') {$reboot=$true;continue}
+        if ($feature.State -ne 'Enabled') {$r=Enable-WindowsOptionalFeature -Online -FeatureName $name -All -NoRestart; if ($r.RestartNeeded) {$reboot=$true}}
+    }
+    if ($reboot) {throw 'Windows requires a reboot. After reboot, reopen this launcher with the same profile.'}
+    Step 'import-wsl' {
+        $distros=@(& wsl.exe --list --quiet | ForEach-Object { ($_ -replace "\x00","").Trim() })
+        if ($distros -contains $distro) {throw "Refusing to adopt existing WSL distribution $distro"}
+        & wsl.exe --import $distro (Join-Path $root 'wsl') $cfg.wslImage.path --version 2
+        if ($LASTEXITCODE -ne 0) {throw 'WSL import failed'}
+    }
+    foreach ($g in $cfg.guests) {
+        Step ("guest-"+$g.role) {
+            $dir=Join-Path $root $g.name
+            $disk=Join-Path $dir 'guest.vhdx'
+            $vm=Get-VM -Name $g.name -ErrorAction SilentlyContinue
+            if ($vm) {
+                $attached=@(Get-VMHardDiskDrive -VM $vm)
+                if (@($attached).Count -ne 1 -or $attached[0].Path -ne $disk -or
+                    $vm.Notes -ne ('Constellation '+$signature) -or $vm.State -ne 'Off') {
+                    throw "Cannot resume configuration of VM $($g.name). Inspect ownership and state."
+                }
+            } else {
+                $sw=Get-VMSwitch -Name $g.switch -ErrorAction SilentlyContinue
+                if ($sw -and $sw.SwitchType -ne 'Internal') {throw 'Guest requires an internal switch'}
+                if (-not $sw) {New-VMSwitch -Name $g.switch -SwitchType Internal | Out-Null}
+                New-Item -ItemType Directory -Path $dir -Force | Out-Null
+                if (-not (Test-Path -LiteralPath $disk)) {
+                    Copy-Item -LiteralPath $g.image.path -Destination ($disk+'.partial') -Force
+                    if ((Get-FileHash -LiteralPath ($disk+'.partial')).Hash -ne $g.image.sha256) {throw 'Incomplete guest image copy'}
+                    [IO.File]::Move(($disk+'.partial'),$disk)
+                } elseif ((Get-FileHash -LiteralPath $disk).Hash -ne $g.image.sha256) {throw 'Existing staged disk differs from release'}
+                $vm=New-VM -Name $g.name -Generation 2 -MemoryStartupBytes ([int64]$g.memoryGiB * 1GB) -VHDPath $disk -SwitchName $g.switch -Path $dir
+                Set-VM -VM $vm -Notes ('Constellation '+$signature)
+            }
+            Set-VM -VM $vm -ProcessorCount ([int]$g.cpus) -AutomaticStartAction Start -AutomaticStopAction ShutDown -AutomaticCheckpointsEnabled $false
+            Set-VMFirmware -VM $vm -EnableSecureBoot On -SecureBootTemplate MicrosoftWindows
+            if (-not (Get-VMSecurity -VM $vm).TpmEnabled) {
+                Set-VMKeyProtector -VM $vm -NewLocalKeyProtector
+                Enable-VMTPM -VM $vm
+            }
+        }
+    }
+    # Release-owned host integration enrolls this site's identities, Switchyard, guest desktop relays,
+    # WSL boot task and authenticated LAN routes. Its hash is verified above on every invocation.
+    Step 'host-enrollment' { & powershell.exe -NoProfile -File $cfg.hostSetup.path -Site $Site -Action Install; if ($LASTEXITCODE -ne 0) {throw 'Host enrollment failed'} }
+    foreach ($g in $cfg.guests) {
+        $vm=Get-VM $g.name
+        if ($vm.State -eq 'Off') {Start-VM $vm}
+    }
+    Step 'inference' {Invoke-WSL @('systemctl','start','tokenfactory-glm.service')}
+    Step 'control' {Invoke-WSL @('systemctl','start','tokenfactory-model-broker.service','tokenfactory-catalog.service','tokenfactory-factory.service','tokenfactory-constellation.service','tokenfactory-native-ui.service')}
+    Step 'workers' {
+        Invoke-WSL @('test','!','-e','/srv/tokenfactory/state/PAUSE')
+        Invoke-WSL @('systemctl','start','tokenfactory-workers.service')
+    }
+    & powershell.exe -NoProfile -File $cfg.hostSetup.path -Site $Site -Action VerifyDesktops
+    if ($LASTEXITCODE -ne 0) {throw 'AEC/CFD native guest evidence missing'}
+    $verify = & wsl.exe -d $distro --exec wslpath -a (Join-Path $PSScriptRoot 'fleet_verify.py')
+    if ($LASTEXITCODE -ne 0) {throw 'Cannot map fleet verifier'}
+    Invoke-WSL @('python3',($verify | Select-Object -Last 1).Trim(),'windows',[string]$cfg.url)
+} finally { $lock.Dispose() }
