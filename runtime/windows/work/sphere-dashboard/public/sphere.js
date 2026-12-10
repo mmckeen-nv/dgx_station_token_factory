@@ -893,6 +893,7 @@ function stationViewerOrigin() { return 'http://localhost:23110'; }
 function isGuestChat(id) { return id==='ubuntu-01' || id==='cfd-01' || id==='windows-01'; }
 function desktopPort(id) { return id === 'ubuntu-01' ? 39109 : id === 'cfd-01' ? 39119 : null; }
 function projectSource(id) {
+ if (id === 'cfd-01') return '/result-preview.html?agent=cfd-01&view=project';
  if (id === 'ubuntu-04' && !requiresStationForward()) return 'http://localhost:41088/';
  const port = desktopPort(id);
  if (!port) return outputSource(id);

@@ -43,11 +43,17 @@ if "cfd_observed" not in s:
     apps.append('ParaView · two pressure fields' if cfd_observed.get('fieldCount')==2 else 'ParaView open')
    states['cfd-01']={'runtime':'hermes','status':'unavailable' if not cfd_live else 'working' if cfd_active or (fresh and cfd_observed.get('solving')) else 'ready','summary':' · '.join(apps) or ('Windows guest desktop available' if cfd_live else 'Desktop unavailable')}""")
 j=js.read_text()
-anchor='function toggleAgentWebUI(id){'
-hook="if(id==='cfd-01'){location.assign('http://localhost:39119/');return;}"
-if hook not in j:
-    if j.count(anchor)!=1:raise RuntimeError('Unknown worker window')
-    j=j.replace(anchor,anchor+hook)
+# Current constellations own project and interaction navigation. On older
+# builds, send the tile to the continuously refreshed, same-origin guest view.
+if 'function showWorkerOutput(' not in j:
+    anchor='function toggleAgentWebUI(id){'
+    old="if(id==='cfd-01'){location.assign('http://localhost:39119/');return;}"
+    hook="if(id==='cfd-01'){location.assign('/result-preview.html?agent=cfd-01');return;}"
+    if old in j:
+        j=j.replace(old,hook)
+    elif hook not in j:
+        if j.count(anchor)!=1:raise RuntimeError('Unknown worker window')
+        j=j.replace(anchor,anchor+hook)
 compile(s,str(app),'exec')
 for p,contents in ((js,j),(app,s)):
     if p.read_text()!=contents:
