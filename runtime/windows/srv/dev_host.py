@@ -58,8 +58,44 @@ class Handler(BaseHTTPRequestHandler):
      while chunk:=r.read(65536):self.wfile.write(chunk)
   except (BrokenPipeError,ConnectionResetError):pass
   except Exception as e:self.send({'error':str(e)},503)
+ def grafana(self):
+  from http.client import HTTPConnection, HTTPException
+  import shutil
+  host=self.headers.get('Host','')
+  allowed=['localhost','__DGX_LOOPBACK__',*read(R/'config/network.json',{}).get('allowed_hosts',[])]
+  if host.split(':')[0] not in allowed:return self.send({'error':'Unrecognized host'},403)
+  headers={k:self.headers[k] for k in ('Accept','Accept-Encoding','Content-Type','If-None-Match') if self.headers.get(k)}
+  body=None
+  if self.command=='POST':
+   origin=self.headers.get('Origin')
+   if origin and urllib.parse.urlsplit(origin).netloc!=host:return self.send({'error':'Unexpected origin'},403)
+   try:size=int(self.headers.get('Content-Length','0'))
+   except ValueError:return self.send({'error':'Invalid request size'},400)
+   if size<0 or size>4*1024*1024:return self.send({'error':'Query too large'},413)
+   body=self.rfile.read(size)
+  upstream=HTTPConnection('__DGX_WINDOWS_HOST__',3311,timeout=20)
+  try:
+   upstream.request(self.command,self.path,body=body,headers=headers)
+   reply=upstream.getresponse()
+  except (HTTPException,OSError):
+   upstream.close()
+   return self.send({'error':'Windows Grafana is unavailable'},502)
+  try:
+   self.send_response(reply.status)
+   for name,value in reply.getheaders():
+    if name.lower() in ('content-type','content-encoding','content-length','etag','vary','cache-control','content-security-policy','last-modified'):
+     self.send_header(name,value)
+    elif name.lower()=='location':
+     target=urllib.parse.urlsplit(value)
+     if target.path.startswith('/grafana/'):
+      self.send_header(name,urllib.parse.urlunsplit(('','',target.path,target.query,target.fragment)))
+   self.end_headers()
+   if self.command!='HEAD':shutil.copyfileobj(reply,self.wfile,64*1024)
+  except (HTTPException,OSError):pass
+  finally:upstream.close()
  def do_HEAD(self):self.do_GET()
  def do_GET(self):
+  if self.path.startswith('/grafana/'):return self.grafana()
   if self.headers.get('Host','').split(':')[0] not in ('localhost','__DGX_LOOPBACK__',*read(R/'config/network.json',{}).get('allowed_hosts',[])):return self.send({'error':'Loopback host required'},403)
   if analysis_proxy.handle(self):return
   u=urllib.parse.urlsplit(self.path);p=u.path
@@ -205,6 +241,7 @@ class Handler(BaseHTTPRequestHandler):
   if not file.is_relative_to(WEB.resolve()) or not file.is_file():return self.send({'error':'Not found'},404)
   self.send(file.read_bytes(),mime=mimetypes.guess_type(str(file))[0] or 'application/octet-stream')
  def do_POST(self):
+  if self.path.startswith('/grafana/'):return self.grafana()
   if self.path.startswith('/analysis/retrieval/'):
    if self.headers.get('Host','').split(':')[0] not in ('localhost','__DGX_LOOPBACK__',*read(R/'config/network.json',{}).get('allowed_hosts',[])):return self.send({'error':'Unrecognized host'},403)
    if analysis_proxy.handle(self):return

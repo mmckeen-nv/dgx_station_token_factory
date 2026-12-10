@@ -9,7 +9,7 @@ s=p.read_text();marker='nav.append(button);'
 if 'station-grafana-button' not in s:
     assert s.count(marker)==1
     src=s.replace(marker,marker+"""
- const monitoring=document.createElement('button');monitoring.type='button';monitoring.id='station-grafana-button';monitoring.className=button.className;monitoring.textContent='Grafana';monitoring.setAttribute('aria-label','Open Windows Station Grafana');monitoring.onpointerdown=e=>e.stopPropagation();monitoring.onclick=()=>{const u=new URL(location.href);u.port=location.port==='23110'?'23311':'3311';u.pathname='/d/windows-swarm/windows-station-swarm-telemetry';u.search='';u.hash='';location.assign(u.href)};nav.append(monitoring);
+ const monitoring=document.createElement('button');monitoring.type='button';monitoring.id='station-grafana-button';monitoring.className=button.className;monitoring.textContent='Grafana';monitoring.setAttribute('aria-label','Open Windows Station Grafana');monitoring.onpointerdown=e=>e.stopPropagation();monitoring.onclick=()=>{location.assign('/grafana/d/windows-swarm/windows-station-swarm-telemetry')};nav.append(monitoring);
 """)
     tmp=p.with_suffix('.grafana-tmp.js');shutil.copy2(p,tmp);tmp.write_text(src);subprocess.run(['node','--check',str(tmp)],check=True);tmp.replace(p)
 css=p.with_suffix('.css');s=css.read_text()
