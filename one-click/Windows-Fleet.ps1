@@ -29,8 +29,9 @@ $catalog = Get-Content -LiteralPath (Join-Path $assignments 'catalog.json') -Raw
 $eligible = @($catalog.PSObject.Properties | Where-Object { $_.Value.platforms.windows.owner -eq 'sandbox' } | ForEach-Object { $_.Name })
 $workers = if ($selection -ceq 'all') { $eligible } else { @($selection.Split(',') | ForEach-Object { $_.Trim() }) }
 if (@($workers | Where-Object { $eligible -cnotcontains $_ }).Count -or @($workers | Select-Object -Unique).Count -ne @($workers).Count) { throw 'Invalid or repeated Windows sandbox ID' }
-$phases = @('Verify media and ownership','Prepare WSL and Hyper-V','Import clean WSL distribution','Create AEC and CFD guests','Enroll native services and guest routes','Start local GLM, control services and workers','Verify fresh publications and desktop receipts')
-if ($Plan) { [pscustomobject]@{platform='windows';root=$root;distro=$distro;steps=$phases;workers=@($workers);workloadPolicy=$notice;defaultModel="GLM 5.3 Flash";provider=$cfg.inference.models;policy=$cfg.inference.policy} | ConvertTo-Json; return }
+. (Join-Path $PSScriptRoot 'Windows-Driver.ps1')
+$phases = @('Verify media and ownership','Switch GB300 from TCC to MCDM if needed','Prepare WSL and Hyper-V','Import clean WSL distribution','Create AEC and CFD guests','Enroll native services and guest routes','Start local GLM, control services and workers','Verify fresh publications and desktop receipts')
+if ($Plan) { [pscustomobject]@{platform='windows';root=$root;distro=$distro;steps=$phases;workers=@($workers);workloadPolicy=$notice;defaultModel="GLM 5.3 Flash";provider=$cfg.inference.models;policy=$cfg.inference.policy;driver=(Get-GB300DriverReport)} | ConvertTo-Json -Depth 5; return }
 $id = [Security.Principal.WindowsIdentity]::GetCurrent()
 if (-not ([Security.Principal.WindowsPrincipal]::new($id)).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Run this launcher as administrator to provision the host' }
 if ([Environment]::GetEnvironmentVariable('PROCESSOR_ARCHITECTURE','Machine') -ne 'ARM64' -and $env:PROCESSOR_ARCHITECTURE -ne 'ARM64') { throw 'A Windows ARM64 Station is required' }
@@ -67,12 +68,17 @@ try {
         if ($LASTEXITCODE -ne 0) {throw "WSL step failed: $($Command[0])"}
     }
     Save-Journal
-    $reboot=$false
+    # Recheck even on resume. A successful mode request can still be pending.
+    $pending = @(Initialize-GB300Driver -Awaiting $journal.awaitingMcdm)
+    $journal | Add-Member -NotePropertyName awaitingMcdm -NotePropertyValue $pending -Force
+    Save-Journal
+    $reboot = $pending.Count -gt 0
     foreach ($name in @('Microsoft-Hyper-V-All','Microsoft-Windows-Subsystem-Linux','VirtualMachinePlatform')) {
         $feature=Get-WindowsOptionalFeature -Online -FeatureName $name
         if ($feature.State -eq 'EnablePending') {$reboot=$true;continue}
         if ($feature.State -ne 'Enabled') {$r=Enable-WindowsOptionalFeature -Online -FeatureName $name -All -NoRestart; if ($r.RestartNeeded) {$reboot=$true}}
     }
+    if ($pending.Count) {throw 'MCDM is scheduled for the GB300. Reboot Windows and reopen this installer with the same profile to verify activation and resume.'}
     if ($reboot) {throw 'Windows requires a reboot. After reboot, reopen this launcher with the same profile.'}
     Step 'import-wsl' {
         $distros=@(& wsl.exe --list --quiet | ForEach-Object { ($_ -replace "\x00","").Trim() })

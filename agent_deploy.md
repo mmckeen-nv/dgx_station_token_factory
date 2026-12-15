@@ -45,6 +45,23 @@ On first launch, choose rehearsal or fleet and enter the site settings. Setup wr
 
 **Troubleshooting.** A missing model ID means to inspect the actual local server’s model list. If the CLI is missing, supply its executable path inside the selected OS. A failed tool, missing report, wrong batch/total or digest mismatch is a failed qualification. Inspect the isolated run directory, correct the cause and retry. Rehearsal never excuses an old result by refreshing its timestamp. To stop the preview, match the PID in `installation/listener.json` to the `rehearsal.py --serve` process and exact rehearsal root before terminating that process. Preserve the receipt for the deployment record.
 
+## Check the Windows GB300 before benchmarking
+
+From the extracted Windows kit on the host, run this check before measuring inference performance, including after a driver update or reboot.
+
+```powershell
+.\Deploy-Swarm-Windows.exe -CheckBenchmarkReady
+if ($LASTEXITCODE -ne 0) { throw 'Defer benchmarking until MCDM is active on the GB300.' }
+```
+
+The check needs no site profile. It reads NVIDIA driver state, ignores the display GPU and succeeds only when it finds at least one GB300 and all GB300s report MCDM active. **Active now** is the mode in use. **Next boot** is the configured mode for the next boot. When both say MCDM, no restart is needed.
+
+During elevated fleet installation, the launcher verifies the media and installation ownership, then queries the host again. For each GB300 running TCC with TCC selected for next boot, it runs `nvidia-smi -i <GB300-UUID> -dm 2 --no-driver-restart`. The UUID targets the compute card even if GPU numbering changes. The command defers activation so the display driver keeps running. Setup leaves other GPU models and WDDM devices alone.
+
+If MCDM is already scheduled, setup skips the write. It checks the result by UUID and records pending cards in the local deployment journal. When a reboot is needed, coordinate it with the operator and reopen the installer with the same profile. Setup verifies activation before starting WSL and inference. It never forces a mode change or reboots automatically. If the driver rejects the command or verification fails, check Windows driver support and the current and next boot modes before retrying.
+
+Configuration, rehearsal, `-Plan` and `-CheckBenchmarkReady` only read driver state. The fleet plan includes `driver.ready`, `driver.gpus` and `driver.warnings`.
+
 ## Prepare a clean Windows fleet
 
 Use `profiles/fleet.windows.json` as the site template. Supply absolute paths and trusted SHA-256 values. Zero digests in the template mark missing media. Stage the following before starting.

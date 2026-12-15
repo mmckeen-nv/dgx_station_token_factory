@@ -9,7 +9,7 @@ BASE = Path(__file__).resolve().parent
 DOC = BASE.parent/'agent_deploy.md'
 COMMON = ['enroll_fleet.py','fleet_options.py','launch.py','commission.py','rehearsal.py','artifact_service.py','fleet_verify.py',
           'viewer/result-preview.html','viewer/result-preview.css','checks/workloads.py','checks/fleet_setup.py']
-WINDOWS = ['Hosted-Switchyard.ps1','Start-Hosted.ps1','Fleet-Options.ps1','Deploy-Windows.ps1','Windows-Fleet.ps1','Build-Windows.ps1','Bootstrap.cs']
+WINDOWS = ['Hosted-Switchyard.ps1','Start-Hosted.ps1','Fleet-Options.ps1','Deploy-Windows.ps1','Windows-Fleet.ps1','Windows-Driver.ps1','checks/windows_driver.ps1','Build-Windows.ps1','Bootstrap.cs']
 LINUX = ['linux_install.py','deploy-swarm-linux','configure.py']
 
 

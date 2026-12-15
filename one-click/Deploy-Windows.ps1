@@ -1,6 +1,14 @@
 [CmdletBinding()]
-param([string]$Site, [switch]$Plan, [switch]$Configure, [string]$StageRuntime, [string]$Distro, [switch]$Isolated)
+param([string]$Site, [switch]$Plan, [switch]$Configure, [string]$StageRuntime, [string]$Distro, [switch]$Isolated, [switch]$CheckBenchmarkReady)
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'Windows-Driver.ps1')
+if ($CheckBenchmarkReady) {
+    if ($Site -or $Plan -or $Configure -or $StageRuntime -or $Distro -or $Isolated) { throw 'Use -CheckBenchmarkReady by itself.' }
+    $report = Get-GB300DriverReport
+    Show-GB300DriverReport $report
+    if (-not $report.ready) { throw 'Benchmark check failed. Active MCDM is required on the GB300.' }
+    return
+}
 if ($StageRuntime) {
     if ($Distro -notmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]*$') {throw 'Supply the WSL distribution name with -Distro'}
     if ($Isolated.IsPresent -eq [bool]$Site) {throw 'Choose -Isolated or supply a private runtime profile with -Site'}
@@ -19,6 +27,7 @@ $adjacent = Join-Path $PSScriptRoot 'site.windows.json'
 if ($Configure -or (-not $Site -and -not (Test-Path $personal) -and -not (Test-Path $adjacent))) {
     if ($Site) {throw 'Configure writes the per-user profile. Use -Site to deploy an existing profile.'}
     if (Test-Path $personal) {throw "Edit your existing site profile at $personal"}
+    Show-GB300DriverReport (Get-GB300DriverReport)
     $mode = Read-Host 'Deployment mode [fleet] (Enter to clone the demo, or type rehearsal)'
     if (-not $mode) { $mode = 'fleet' }
     if ($mode -notin @('rehearsal','fleet')) {throw 'Expected rehearsal or fleet'}
@@ -77,6 +86,7 @@ if ($config.mode -eq 'fleet') {
     return
 }
 if ($config.mode -ne 'rehearsal') { throw 'Unknown deployment mode' }
+if (-not $Plan) { Show-GB300DriverReport (Get-GB300DriverReport) }
 $distro = [string]$config.distro
 if ($distro -notmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]*$') { throw 'Invalid WSL distribution name' }
 function Get-WslPath([string]$path) {

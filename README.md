@@ -25,6 +25,8 @@ Copy this request into your deployment agent’s chat for a first run.
 
 Isolated rehearsals have passed on both platforms. End-to-end installation on clean hardware still awaits qualification. A full installation requires separately supplied model weights, guest media and site integration files. The runbook lists the inputs for each platform. [Rehearsal receipts](dist/one-click/qualification/) · [Fleet prerequisites](agent_deploy.md)
 
+**Windows GB300 driver setup.** When the GB300 is running TCC, the elevated fleet installer selects MCDM for the next boot. If prompted, reboot Windows and reopen the installer with the same profile. Run `.\Deploy-Swarm-Windows.exe -CheckBenchmarkReady` before measuring inference. See the [driver setup and verification guide](agent_deploy.md#check-the-windows-gb300-before-benchmarking).
+
 ## How to change things
 
 | What you want to change | Where to make the edit |
