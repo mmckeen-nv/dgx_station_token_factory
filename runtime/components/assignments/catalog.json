@@ -1,19 +1,19 @@
 {
   "hermes-07": {
-    "title": "Concurrent Operations",
-    "starter": "workshop",
+    "title": "Production Debugging",
+    "starter": null,
     "brief": "components/assignments/briefs/hermes-07.md",
     "platforms": {
       "linux": {
         "owner": "sandbox",
         "sources": [
-          "components/assignments/starters/workshop/reference"
+          "components/field-labs"
         ]
       },
       "windows": {
         "owner": "sandbox",
         "sources": [
-          "components/assignments/starters/workshop/reference"
+          "components/field-labs"
         ]
       }
     }
@@ -76,39 +76,39 @@
     }
   },
   "opencode-01": {
-    "title": "Work Order Systems",
-    "starter": "workshop",
+    "title": "Rail Dispatch",
+    "starter": null,
     "brief": "components/assignments/briefs/opencode-01.md",
     "platforms": {
       "linux": {
         "owner": "sandbox",
         "sources": [
-          "components/assignments/starters/workshop/reference"
+          "components/field-labs"
         ]
       },
       "windows": {
         "owner": "sandbox",
         "sources": [
-          "components/assignments/starters/workshop/reference"
+          "components/field-labs"
         ]
       }
     }
   },
   "opencode-02": {
-    "title": "Inventory & Reservations",
-    "starter": "workshop",
+    "title": "Warehouse Robotics",
+    "starter": null,
     "brief": "components/assignments/briefs/opencode-02.md",
     "platforms": {
       "linux": {
         "owner": "sandbox",
         "sources": [
-          "components/assignments/starters/workshop/reference"
+          "components/field-labs"
         ]
       },
       "windows": {
         "owner": "sandbox",
         "sources": [
-          "components/assignments/starters/workshop/reference"
+          "components/field-labs"
         ]
       }
     }
@@ -133,20 +133,20 @@
     }
   },
   "opencode-04": {
-    "title": "Grounded Retrieval",
-    "starter": "atlas",
+    "title": "Engineering Change Review",
+    "starter": null,
     "brief": "components/assignments/briefs/opencode-04.md",
     "platforms": {
       "linux": {
         "owner": "sandbox",
         "sources": [
-          "components/assignments/starters/atlas/reference"
+          "components/field-labs"
         ]
       },
       "windows": {
         "owner": "sandbox",
         "sources": [
-          "components/assignments/starters/atlas/reference"
+          "components/field-labs"
         ]
       }
     }
@@ -445,27 +445,6 @@
       }
     }
   },
-  "ubuntu-06": {
-    "title": "Responsible AI & Governance",
-    "starter": "governance",
-    "brief": "components/assignments/briefs/ubuntu-06.md",
-    "platforms": {
-      "linux": {
-        "owner": "guest",
-        "sources": [
-          "components/assignments/starters/governance/reference",
-          "components/assignments/starters/governance/reference/review.py"
-        ]
-      },
-      "windows": {
-        "owner": "sandbox",
-        "sources": [
-          "components/assignments/starters/governance/reference",
-          "components/assignments/starters/governance/reference/review.py"
-        ]
-      }
-    }
-  },
   "windows-01": {
     "title": "Automotive Works",
     "starter": null,
@@ -581,7 +560,7 @@
     }
   },
   "cfd-01": {
-    "title": "Airfoil CFD",
+    "title": "Airfoil CFD Lab",
     "starter": null,
     "brief": "components/guests/windows-cfd-pilot/brief.txt",
     "platforms": {
@@ -590,6 +569,16 @@
         "sources": [
           "components/guests/windows-cfd-pilot/Start-Solve.ps1",
           "components/guests/windows-cfd-pilot/media-manifest.json"
+        ]
+      },
+      "linux": {
+        "owner": "dedicated",
+        "brief": "work/airfoil-lab/brief.txt",
+        "sources": [
+          "work/airfoil-lab/serve.py",
+          "work/airfoil-lab/tools/compare_pressure.py",
+          "work/airfoil-lab/tools/media-manifest.json",
+          "work/airfoil-lab/install.sh"
         ]
       }
     }

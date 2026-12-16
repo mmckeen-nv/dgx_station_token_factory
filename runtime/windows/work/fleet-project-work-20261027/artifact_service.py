@@ -1,10 +1,27 @@
 """Versioned publication of agent deliverables; never serves state or arbitrary workspace paths."""
 import tempfile,zipfile
 import publication_bundle
+import field_baseline
 import radio_render_bundle
 import flight_visuals
 import output_retention
 import current_publication
+from functools import lru_cache
+
+@lru_cache(maxsize=1)
+def terrain_input():
+ # Accept only the pinned public terrain tile, never arbitrary worker assets.
+ import base64,hashlib,os,stat
+ path=current_publication.WORKERS/'windows-03/workspace/data/N37W123.hgt'
+ try:
+  if path.resolve()!=path or not stat.S_ISREG(path.stat().st_mode):return None
+  with os.fdopen(os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK),'rb') as stream:
+   data=stream.read(25934403)
+  if hashlib.sha256(data).hexdigest()!='69c3d400b769a3e49faca0e1b0265048e7b97d0489ddc1d262606ef0b508a009':return None
+  # 91 x 91 posts, north first. Signed, big-endian metres including voids.
+  return base64.b64encode(b''.join(data[j:j+2] for y in range(0,3601,40)
+     for j in range(7202*y,7202*y+7202,80))).decode('ascii')
+ except OSError:return None
 import manufacturing_mesh_history
 import materialize_mesh_downloads
 import result_readers
@@ -21,12 +38,27 @@ def usable_thumbnail(path):
  try:image_check(path,640,360);return True
  except (ValueError,OSError):return False
 import argparse,datetime,hashlib,http.server,json,mimetypes,os,pathlib,re,sqlite3,threading,time,urllib.parse,shutil
-ALLOWED={'.md','.txt','.json','.csv','.tsv','.py','.js','.ts','.tsx','.jsx','.css','.html','.scad','.stl','.obj','.mtl','.png','.jpg','.jpeg','.webp','.pdf','.toml','.yaml','.yml','.svg','.step','.stp','.fcstd','.jsonl','.glb','.gltf','.ply','.mjs','.bin','.woff2'}
+ALLOWED={'.cpp','.md','.txt','.json','.csv','.tsv','.py','.js','.ts','.tsx','.jsx','.css','.html','.scad','.stl','.obj','.mtl','.png','.jpg','.jpeg','.webp','.pdf','.toml','.yaml','.yml','.svg','.step','.stp','.fcstd','.jsonl','.glb','.gltf','.ply','.mjs','.bin','.woff2'}
 SKIP={'node_modules','.git','.venv','__pycache__','inputs','reference','state','logs'}
 def utc():return datetime.datetime.now(datetime.timezone.utc).isoformat()
 def kind(path):
  ext=pathlib.Path(path).suffix.lower()
  return 'model3d' if ext in ('.stl','.obj','.step','.stp','.fcstd','.glb','.gltf','.ply') else 'image' if ext in ('.png','.jpg','.jpeg','.webp','.svg') else 'html' if ext=='.html' else 'pdf' if ext=='.pdf' else 'report' if ext in ('.md','.txt') else 'data' if ext in ('.json','.jsonl','.csv','.tsv') else 'source'
+def scoped_manifest(manifest,worker,task,workspace):
+ # Canonicalize only the exact path for this job. Keep identity checks and
+ # declared_entrypoint's traversal and file type validation in place.
+ if not isinstance(manifest,dict):return manifest
+ m=dict(manifest)
+ if isinstance(m.get('entrypoint'),str):
+  m['entrypoint']=m['entrypoint'].removeprefix('/workspace/deliverables/'+task+'/')
+ # Legacy Ubuntu export identifies the runtime instead of the VM. Accept
+ # the alias only for this supervisor-owned molecular workspace pointer.
+ if (worker=='ubuntu-03' and workspace==task and m.get('worker')=='hermes-agent'
+     and 'task' not in m and m.get('entrypoint')=='index.html'
+     and str(m.get('mission','')).startswith('Molecular Research')):
+  m['worker']=worker
+ return m
+
 class Catalog:
  def __init__(self,fleet,store):
   self.fleet=pathlib.Path(fleet);self.store=pathlib.Path(store);(self.store/'objects').mkdir(parents=True,exist_ok=True);self.lock=threading.RLock()
@@ -174,7 +206,7 @@ CREATE TABLE IF NOT EXISTS tasks(worker TEXT,task TEXT,title TEXT,summary TEXT,s
     if manifest_row:
      try:
       mp,_,ms,_=self.asset(manifest_row[0])
-      if ms<1024*1024:entrypoint=declared_entrypoint(bind_owned_manifest(json.loads(mp.read_text()),worker,manifest_task,next((w.get("title",w["id"]) for w in roster if w["id"]==worker),worker)),worker,manifest_task)
+      if ms<1024*1024:entrypoint=declared_entrypoint(bind_owned_manifest(scoped_manifest(json.loads(mp.read_text()),worker,manifest_task,workspace),worker,manifest_task,next((w.get("title",w["id"]) for w in roster if w["id"]==worker),worker)),worker,manifest_task)
      except (OSError,ValueError,TypeError) as e:manifest_error=str(e);entrypoint='__publication_not_ready__'
     # Audited legacy CPU-scheduler fixtures are unrelated to the 6G mission.
     if worker=='opencode-05':
@@ -286,6 +318,20 @@ CREATE TABLE IF NOT EXISTS tasks(worker TEXT,task TEXT,title TEXT,summary TEXT,s
    if worker=="ubuntu-03" and (direct:=drug_publication.select(self,rows)):entry["direct_output"]=direct
    result_readers.mark(self,worker,entry)
    entry['run_started_at']=floor/1e9 if floor else None
+   if worker!='ubuntu-06':
+    # Only current, already published objects. No state, logs or workspace reads.
+    scoped=[x for x in rows if x[4]==task and x[1] not in excluded]
+    def public_item(x):
+     return {'path':x[1][:180],'size':x[5],'id':x[0],'at':x[3]}
+    recent=sorted(scoped,key=lambda x:x[3],reverse=True)
+    entry['current_files']=[public_item(x) for x in recent[:6]]
+    entry['measurements']=[public_item(x) for x in recent if x[1].endswith('.json') and x[5]<512000 and not re.search('manifest|package|tsconfig|config|schema|run-complete',x[1],re.I)][:4]
+   if worker=='windows-03' and not entry['preview_is_current_task']:
+    entry['terrain_input']=terrain_input()
+   if worker in field_baseline.SPECS and task and not entry['preview_is_current_task']:
+    try:
+     entry['starter']=field_baseline.starter(worker,json.loads((current_publication.WORKERS/worker/'state/workload-cycle.json').read_bytes())['id'])
+    except (OSError,ValueError,KeyError,TypeError):pass
    result.append(entry)
   response={'updated_at':utc(),'agents':result}
   self._last_output_status=(time.monotonic(),response)
@@ -301,6 +347,8 @@ CREATE TABLE IF NOT EXISTS tasks(worker TEXT,task TEXT,title TEXT,summary TEXT,s
    except (OSError,ValueError,TypeError,KeyError):return False
   paths={r[0] for r in self.db.execute('select path from current_artifacts where worker=? and task=?',(worker,task))}
   refs=list(html_dependencies(str(file)))
+  if worker=='openclaw-03' and 'viewer_data.json' not in paths and "fetchOverride||fetch)('viewer_data.json'" in file.read_text(errors='replace'):
+   return False
   if file.stat().st_size<1600:
    # A small declared interactive page can be legitimate. Check literal offline data loads too.
    refs.extend(re.findall(r'''\bfetch\(\s*["']([^"']+)["']\s*\)''',file.read_text(errors='replace')))
@@ -339,7 +387,7 @@ def has_visual_markup(path):
 def main():
  p=argparse.ArgumentParser();p.add_argument('--fleet-root',required=True);p.add_argument('--store',required=True);p.add_argument('--port',type=int,default=3107);p.add_argument('--bind',default='__DGX_ANY_ADDRESS__');a=p.parse_args();catalog=Catalog(a.fleet_root,a.store)
  from catalog_snapshot import OutputIndex
- output_index=OutputIndex(catalog)
+ output_index=OutputIndex(catalog,interval=4)
  output_index.start()
  def update():
   next_cleanup=0
@@ -350,7 +398,7 @@ def main():
     try:output_retention.maintain(catalog,apply=True)
     except Exception as e:catalog.error=type(e).__name__+': '+str(e)
     next_cleanup=time.monotonic()+300
-   time.sleep(30)
+   time.sleep(6)
  threading.Thread(target=update,daemon=True).start()
  class Handler(http.server.BaseHTTPRequestHandler):
   def log_message(self,*args):pass
@@ -397,14 +445,26 @@ def main():
      self.send_response(302);self.send_header('Location',target);self.send_header('Cache-Control','no-store');self.send_header('Content-Length','0');self.end_headers();return
     if mode=='viewer':
      if not name.lower().endswith(('.stl','.obj')):self.send_error(415);return
-     raw=pathlib.Path(__file__).with_name('model-viewer.html').read_bytes().replace(b'ARTIFACT_ID',m[2].encode());self.send_headers(200,'text/html; charset=utf-8',len(raw),csp="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src http://"+(self.headers.get('X-Forwarded-Host') or self.headers.get('Host','localhost:3107'))+"/api/artifacts/"+m[2]+"; frame-ancestors *");self.end_headers()
+     # A sandboxed iframe has an opaque origin. Serve only the already
+     # authorized mesh in this response, without another authenticated fetch.
+     import base64
+     mesh=base64.b64encode(file.read_bytes()) if 0<size<=32*1024*1024 else b''
+     raw=pathlib.Path(__file__).with_name('model-viewer.html').read_bytes().replace(b'ARTIFACT_ID',m[2].encode()).replace(b'INLINE_MESH_BYTES',mesh)
+     self.send_headers(200,'text/html; charset=utf-8',len(raw),csp="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors *",cache='private, no-store')
+     self.end_headers()
      if not head:self.wfile.write(raw)
      return
     mime=mimetypes.guess_type(name)[0] or 'application/octet-stream';csp="sandbox; default-src 'none'; frame-ancestors *";disposition='attachment; filename="'+pathlib.Path(name).name.replace('"','_')+'"'
     if mode=='api/preview':
      disposition='inline'
      if k in ('source','report','data'):mime='text/plain; charset=utf-8'
-     if name.lower().endswith('.svg'):mime='image/svg+xml'
+     if name.lower().endswith('.svg'):
+      mime='image/svg+xml'
+      if worker=='windows-04' and size<8*1024**2:
+       raw=file.read_bytes().replace(b'&rarr;',b'&#8594;').replace(b'&nbsp;',b'&#160;')
+       self.send_headers(200,mime,len(raw),disposition,csp);self.end_headers()
+       if not head:self.wfile.write(raw)
+       return
      if k=='html':csp="sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; frame-ancestors *"
     # Presentation only: canonical downloads and acceptance evidence remain byte-identical.
     if mode=='api/preview' and k=='html' and worker.startswith(('hermes-','opencode-','openclaw-')) and not self.headers.get('Range') and size<4*1024*1024:
@@ -462,6 +522,32 @@ def main():
    if k=='html' and size<12*1024**2:
     with catalog.lock:worker=catalog.db.execute('select worker from render_bundles where id=?',(match[1],)).fetchone()[0]
     text=file.read_text(errors='replace');shell=pathlib.Path(__file__).with_name('lab-shell.js').read_text()
+    # Repair malformed quoting in worker presentation code only. Keep the
+    # exact published source and all measurements unchanged for downloads.
+    if worker=='openclaw-06' and match[2].endswith('design-review/index.html'):
+     # The plane-strain study reports two mesh changes in percent. A missing
+     # beam check is not zero. Preserve the original asset and solver data.
+     legacy="Refining each spoke from 36 to 72 segments changed stiffness by '+fmt(100*d.checks.mesh_change,3)+'%. The straight-beam reference agreed to '+d.checks.straight_error.toExponential(1)+' relative error."
+     if legacy in text:
+      text=text.replace("'"+legacy+"'", """(Number.isFinite(d.checks?.mesh_change_radial_pct)&&Number.isFinite(d.checks?.mesh_change_tangential_pct))?
+       'Mesh refinement · radial '+fmt(d.checks.mesh_change_radial_pct,3)+'% · tangential '+fmt(d.checks.mesh_change_tangential_pct,3)+'%':
+       (Number.isFinite(d.checks?.mesh_change)&&Number.isFinite(d.checks?.straight_error))?'"""+legacy+"""':'No matched mesh check reported.'""")
+    if worker=='opencode-06':
+     text=text.replace("html+='</table><h2>Raw Data</h2><pre>`+JSON.stringify(", "html+=`</table><h2>Raw Data</h2><pre>`+JSON.stringify(")
+    if worker=='hermes-08':
+     text=text.replace("d2′'s fitter input", "d2′’s fitter input")
+     text=text.replace("x.gate.twin_priority+')'):'')):'';", "x.gate.twin_priority+')':'') ):'');")
+     # Match the E9 abscissa to the actual unfiltered plotted series.
+     text=text.replace('const ms=view.map(r=>r.m);\n const xs=ms.map', 'const ms=rungs.map(r=>r.m);\n const xs=ms.map')
+    if worker=='openclaw-07':
+     text=text.replace("${c.detail}</td></tr>').join('');","${c.detail}</td></tr>`).join('');")
+    if worker=='opencode-03':
+     # Duplicate classic script tags redeclare top-level lexical constants.
+     seen_scripts=set()
+     def first_tag(m):
+      if m[1] in seen_scripts:return ''
+      seen_scripts.add(m[1]);return m[0]
+     text=re.sub(r'<script src="(data_run[0-9]+\.js)"></script>',first_tag,text)
     if worker=='ubuntu-03':text=drug_publication.present(text,name)
     if worker in ('openclaw-02','opencode-01'):text=basic_tables.present(worker,name,text)
     if worker=='ubuntu-02' and name=='space.html':

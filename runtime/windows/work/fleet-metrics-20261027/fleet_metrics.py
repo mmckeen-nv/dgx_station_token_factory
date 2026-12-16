@@ -2,7 +2,7 @@
 import argparse, collections, datetime, hashlib, http.server, json, pathlib, sqlite3, threading, time
 BEAM='reflection/Beam-1.0-501B-A23B-NVFP4'
 FLINT='flint-nvfp4'
-CLOUD_MODELS=('nvidia/zai-org/glm-5.3','nvidia/zai-org/glm-5.3-flash','nvidia/moonshotai/kimi-k2.6','nvidia/deepseek-ai/deepseek-v4-pro','nvidia/nvidia/nemotron-3-ultra')
+CLOUD_MODELS=('nvidia/zai-org/glm-5.3','nvidia/openai/gpt-oss-120b','nvidia/moonshotai/kimi-k2.6','nvidia/deepseek-ai/deepseek-v4-pro','nvidia/nvidia/nemotron-3-ultra')
 ROUTED_MODELS=(FLINT,BEAM,*CLOUD_MODELS)
 OVERFLOW_DEFINITION='Successful cloud deliveries caused by local overload or local unavailability divided by all successful completed routed client deliveries. Quality escalations and context-only spillover remain in the denominator, but not the numerator. Failed transport attempts and internal provider retries are excluded.'
 DEFINITIONS={
@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS ingest_errors(path TEXT PRIMARY KEY, count INTEGER);'
   now=time.time() if now is None else now
   rows=self.db.execute('select source,ts,worker,task,payload from observations where ts<=? order by ts,id',(now-3,)).fetchall()
   agents={w['id']:{'id':w['id'],'runtime':w.get('runtime'),'project':w.get('project'),'title':w.get('title'),'counters':empty(),'by_model':{}} for w in roster}
-  models={k:empty() for k in (FLINT,BEAM,'nvidia/zai-org/glm-5.3','nvidia/moonshotai/kimi-k2.6','nvidia/deepseek-ai/deepseek-v4-pro','nvidia/nvidia/nemotron-3-ultra','nvidia/zai-org/glm-5.3-flash','unknown')};total=empty();requests=collections.defaultdict(list);checkpoints=collections.defaultdict(list)
+  models={k:empty() for k in (FLINT,BEAM,'nvidia/zai-org/glm-5.3','nvidia/moonshotai/kimi-k2.6','nvidia/deepseek-ai/deepseek-v4-pro','nvidia/nvidia/nemotron-3-ultra','nvidia/openai/gpt-oss-120b','unknown')};total=empty();requests=collections.defaultdict(list);checkpoints=collections.defaultdict(list)
   for source,ts,w,t,raw in rows:
    x=json.loads(raw)
    if source=='requests' and ts>0 and x.get('ok'):requests[w,t].append((ts,model(x.get('selected_model') or x.get('model'))))

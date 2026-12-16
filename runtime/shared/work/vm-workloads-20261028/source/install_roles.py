@@ -27,7 +27,7 @@ def install(vm):
   if id=='03':copy(p/'esol.csv','__DGX_GUEST_HOME__/workloads/data/esol.csv')
   provenance={'aec_commit':'ae75585dad7a3cfd2e5c8c36e395f93c775452f5','source':'https://registry.opendata.aws/terrain-tiles/' if id=='02' else 'https://deepchem.io/tutorials/an-introduction-to-moleculenet/','simulation':id in ['04','05']}
   if id in ('02','03'):provenance['sha256']=hashlib.sha256((p/('N37W123.hgt.gz' if id=='02' else 'esol.csv')).read_bytes()).hexdigest()
-  config={'model':{'default':'reflection/Beam-1.0-501B-A23B-NVFP4','provider':'custom','base_url':'http://__DGX_LOOPBACK__:19001/v1','api_key':tokens[id],'context_length':131072,'max_tokens':32768},'terminal':{'backend':'local','cwd':'__DGX_GUEST_HOME__/workloads','timeout':180},'agent':{'max_turns':24,'reasoning_effort':'low','api_max_retries':1,'verify_on_stop':False},'compression':{'enabled':True}}
+  config={'model':{'default':'reflection/Beam-1.0-501B-A23B-NVFP4','provider':'custom','base_url':'http://__DGX_LOOPBACK__:19001/v1','api_key':tokens[id],'context_length':131072,'max_tokens':32768},'terminal':{'backend':'local','cwd':'__DGX_GUEST_HOME__/workloads','timeout':180},'agent':{'max_turns':2**63-1,'reasoning_effort':'low','api_max_retries':1,'verify_on_stop':False},'compression':{'enabled':True}}
   # JSON is valid YAML; secrets are sent only over existing private SSH and remain mode0600.
   script="from pathlib import Path\nimport json,subprocess,os\nr=Path.home()/'workloads';s=Path.home()/'.hermes-vm'\n"
   for dest,data in [('role.json',role),('data/provenance.json',provenance)]:script+=f"(r/{dest!r}).write_text({json.dumps(data,indent=2)!r})\n"

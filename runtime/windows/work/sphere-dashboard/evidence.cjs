@@ -2,7 +2,7 @@
 const http=require('node:http');
 const fs=require('node:fs/promises');
 const path=require('node:path');
-const routes=new Set(['/spaceflight-manual.html','/spaceflight-manual.css','/spaceflight-manual.js','/spaceflight-planner.js','/advanced-flight.js','/work','/work.js','/work.css','/missions.json','/result-preview.html','/result-preview.js','/result-preview.css']);
+const routes=new Set(['/spaceflight-manual.html','/spaceflight-manual.css','/spaceflight-manual.js','/spaceflight-planner.js','/advanced-flight.js','/work','/work.js','/work.css','/missions.json','/result-preview.html','/result-preview.js','/result-preview.css','/live-work.js','/warehouse-floor.html']);
 function allowed(p){return /^\/api\/lab-view\/[a-f0-9]{64}\/[A-Za-z0-9%_./~+@() -]+$/.test(p)||p==='/api/output-status'|| /^\/api\/agents\/(?:(hermes|opencode|openclaw)-(0[1-9]|10)|(?:ubuntu|windows)-0[1-6])\/work$/.test(p)||/^\/api\/work\/(?:(hermes|opencode|openclaw)-(0[1-9]|10)|(?:ubuntu|windows)-0[1-6])\/job-\d{6}(\/download)?$/.test(p)||/^\/(api\/(artifacts|preview)|viewer)\/[a-f0-9]{64}$/.test(p);}
 async function handle(req,res,url,root){
  if(await require('./fusion-route.cjs').handle(req,res,url,root))return true;

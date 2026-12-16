@@ -162,7 +162,7 @@ def choose(root,inventory,limit):
         selected[name]=info;size+=info[1];return True
     # Resolve the declared viewer and its offline resource dependencies before
     # optional reports. Assets reached via a dynamic loader are ranked below.
-    queue=deque([entry,'artifact-manifest.json','run-complete.json','HANDOFF.md','RESEARCH_PLAN.md',
+    queue=deque([entry,'index.html','experiment.json','artifact-manifest.json','run-complete.json','HANDOFF.md','RESEARCH_PLAN.md',
                  'preview.png','operator-presentation/current-viewer-publication.json'])
     # A worker may finish its native review before writing a general manifest.
     # Keep that review together with its matched inputs and linked study.
@@ -209,7 +209,7 @@ def choose(root,inventory,limit):
     for group,cap in [(evidence,256),(set(n for n in inventory if n.startswith('assets/')),384),(declared,192)]:
         for name in heapq.nlargest(cap,group,key=recent):add(name)
     for extensions in [{'.json','.csv','.tsv','.jsonl'},{'.stl','.step','.fcstd','.dxf','.obj','.glb'},
-                       {'.png','.webp','.svg','.jpg','.pdf'},{'.py','.js','.mjs','.scad','.md','.txt'}]:
+                       {'.png','.webp','.svg','.jpg','.pdf'},{'.cpp','.py','.js','.mjs','.scad','.md','.txt'}]:
         subset=(n for n in inventory if Path(n).suffix.lower() in extensions)
         for name in heapq.nlargest(32,subset,key=recent):add(name)
     return selected,unfitted,manifest

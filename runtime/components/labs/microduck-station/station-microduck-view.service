@@ -13,8 +13,8 @@ ExecCondition=/usr/bin/test ! -e __DGX_SERVICE_ROOT__/state/PAUSE
 ExecCondition=/usr/bin/test ! -e __DGX_SERVICE_ROOT__/microduck/STOP
 ExecCondition=/usr/bin/test ! -e __DGX_SERVICE_ROOT__/microduck/visualizer/STOP
 ExecStart=__DGX_SERVICE_ROOT__/microduck/IsaacLab/.venv/bin/python __DGX_SERVICE_ROOT__/microduck/play_visualizer.py
-Restart=on-failure
-RestartSec=15
+Restart=always
+RestartSec=30
 NoNewPrivileges=true
 [Install]
 WantedBy=multi-user.target

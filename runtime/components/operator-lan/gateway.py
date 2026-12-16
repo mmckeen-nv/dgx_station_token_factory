@@ -1,4 +1,4 @@
-"""Write a Caddy configuration for mutually authenticated LAN agent viewers."""
+"""Write a Caddy configuration for password-authenticated LAN agent viewers."""
 import argparse
 import ipaddress
 import json
@@ -29,20 +29,27 @@ def build(args):
     if args.platform == "windows" and not roster:
         raise ValueError("Supply the Windows supervisor roster in its original order")
     mapping = list(routes(args.platform, roster))
-    if len({r[0] for r in mapping}) != len(mapping) or not 1024 <= base <= 65000:
+    if (len({r[0] for r in mapping}) != len(mapping) or not 1024 <= base <= 65000
+            or base <= 24399 <= base + len(mapping) + 1):
         raise ValueError("Invalid roster or port range")
     manifest = {worker: {"port": base + offset, "path": path} for worker, offset, _, path in mapping}
     escaped_host = host.replace(".", "[.]")
-    # IP-literal clients omit SNI. Each listener binds one address, requires the
-    # same client CA on every handshake and checks the HTTP Host independently.
+    # IP-literal clients omit SNI. Restrict the Host and authorize each listener.
     blocks = ["{\n admin off\n auto_https disable_redirects\n servers {\n  protocols h1 h2\n  strict_sni_host insecure_off\n }\n}"]
     for offset, upstream in [(0, 3110)] + [(r[1], r[2]) for r in mapping]:
         origin = f"https://{host}:{base + offset}"
         # The backend is selected by this listener, never by a client-supplied URL.
         internal = f"127.0.0.1:{upstream}"
         lines = [f"https://:{base + offset} {{", f" bind {host}",
-                 " tls server.crt server.key {", "  client_auth {", "   mode require_and_verify",
-                 "   trust_pool file client-ca.crt", "  }", " }", " route {", f"  @badHost not host {host}", "  respond @badHost 421"]
+                 " tls server.crt server.key", " route {", f"  @badHost not host {host}", "  respond @badHost 421"]
+        if not offset:
+            lines += ["  @account path /__operator/login /__operator/logout /__operator/session",
+                      "  reverse_proxy @account 127.0.0.1:24399 {",
+                      "   header_up X-Operator-IP {remote_host}", "  }"]
+        lines += ["  forward_auth 127.0.0.1:24399 {", "   uri /verify" if offset else "   uri /verify-publication", "  }",
+                  *([] if offset else ['  uri path_regexp ^/api/lab-view/([a-f0-9]{64})/_scope/[a-f0-9]{64}/ /api/lab-view/$1/']),
+                  # Strip the credential before proxying any dashboard, terminal or socket.
+                  '  request_header Cookie "(^|;[ ]*)__Host-TFOperator=[^;]*" ""']
         if offset == 0:
             lines += ["  @manifest path /operator-lan.json", "  header @manifest Content-Type application/json",
                       "  header @manifest Cache-Control no-store", "  respond @manifest `" +
@@ -61,6 +68,19 @@ def build(args):
                   f"  @own header Origin {origin}", f"  request_header @own Origin http://{internal}",
                   f"  reverse_proxy {internal} {{", f"   header_up Host {internal}",
                   "   header_down Location ^http://(?:127[.]0[.]0[.]1|localhost)(?::[0-9]+)?(/.*)$ $1"]
+        if offset and args.platform == "linux":
+            # Only replace the guest entry page during normal session rollover.
+            # All other responses (including API failures) retain their status.
+            lines += ["   @handoff status 503", "   handle_response @handoff {",
+                      "    @enterOnly path /__enter",
+                      "    header @enterOnly Content-Type text/html",
+                      "    header @enterOnly Cache-Control no-store",
+                      f'    header @enterOnly Content-Security-Policy "default-src \'none\'; style-src \'unsafe-inline\'; frame-ancestors {front}"',
+                      """    respond @enterOnly `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="color-scheme" content="dark"><meta http-equiv="refresh" content="3"><title>Between runs</title><body style="margin:0;background:#0c151f;color:#dbe9f7;display:grid;place-items:center;height:100dvh;text-align:center;font:15px system-ui"><main>Connecting to Hermes<p style="color:#9ab3cb">The agent pane retries automatically.</p></main></body></html>` 503""",
+                      "    @otherRequest not path /__enter",
+                      "    copy_response @otherRequest", "   }"]
+        if not offset and args.platform == "windows":
+            lines += ["   import operator-proof.caddy"]
         if not offset:
             lines += [f'   header_down Content-Security-Policy "http://(?:localhost|127[.]0[.]0[.]1|{escaped_host}):(?:3110|{base})/" "{front}/"']
         if offset:
@@ -69,6 +89,13 @@ def build(args):
                       f'   header_down +Content-Security-Policy "frame-ancestors {front}"']
         lines += ["  }", " }", "}"]
         blocks.append("\n".join(lines))
+    if args.platform == "windows":
+        import secrets
+        proof = args.output.parent / "operator-proof.caddy"
+        if not proof.exists():
+            with proof.open("x") as f:
+                f.write("header_up X-Station-Operator " + secrets.token_hex(32) + "\n")
+            proof.chmod(0o600)
     args.output.write_text("\n\n".join(blocks) + "\n")
 
 

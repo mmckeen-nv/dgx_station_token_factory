@@ -1,0 +1,117 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiment replay</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1520;color:#edf6fd;font:16px/1.45 system-ui,sans-serif;padding:clamp(14px,3vw,60px);max-width:1720px;margin:auto}
+header,footer,summary,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{letter-spacing:-.04em;font-size:clamp(26px,3vw,52px);margin:3px 0}h2{font-size:1.13em;margin:0 0 12px}
+small,footer,.muted,p{color:#a5bdcd}small{letter-spacing:.09em;font-weight:600;text-transform:uppercase}p{margin:6px 0 16px;max-width:90ch}
+#stage,button{color:#66edc7;border:1px solid #30665f;background:#122f34;border-radius:6px;font:inherit;padding:7px 12px}
+#pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0}section,article{background:#112433;border:1px solid #244256;border-radius:14px;padding:clamp(12px,1.6vw,28px);overflow:hidden}
+section{border-top:3px solid var(--color)}strong{font-size:clamp(30px,3.6vw,60px);color:var(--color);letter-spacing:-.035em}b{color:var(--color)}
+canvas{width:100%;aspect-ratio:560/320;background:#0b1924;border-radius:8px;display:block;margin:15px 0}
+button,summary{cursor:pointer}input{width:65%;accent-color:#68e4c8}footer{font:14px/1.6 monospace;margin:18px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+meter{width:100%;height:20px} .bad{color:#ffc779}.good{color:#72e7c3}
+#runs{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.cell{border-left:2px solid #38596a;padding-left:10px}
+@media(max-width:800px){#pair{grid-template-columns:1fr}#runs{grid-template-columns:repeat(3,1fr)}}
+</style>
+<header><div><small id="label"></small><h1></h1></div><span id="stage"></span></header>
+<p id="desc"></p><div class="line" id="controls"><button id="toggle">Pause</button><input type="range" min="0" max="1000" value="0" aria-label="Replay position"><output></output></div>
+<div id="pair"></div><article id="audit"></article><footer></footer>
+<script>
+const report=/*RECEIPT*/null
+const $=s=>document.querySelector(s), node=(parent,tag,t,cls)=>{let e=document.createElement(tag);e.textContent=t;e.className=cls||'';parent.append(e);return e}
+const text=(s,t)=>$(s).textContent=t
+const info={
+rail:['Operations   /   San Francisco','Reduce passenger delay when a platform closes. Bars show occupancy, amber marks the closure and red marks late departures. Caltrain weekday slots, January 2025. Terminal, disruptions and riders are simulated.','Timetable order'],
+warehouse:['Automation   /   24 orders','Four robots share a crossing and a packer. Follow each pick and return, including charging waits. The final packed order sets the finish time. Simulated at 1 m/s.','Round robin'],
+review:['Knowledge   /   Service bulletins','Which change applies to this serial number? Compare the cited revision against a simulated 48-page service manual. Out-of-range requests should be refused.','First keyword match'],
+debug:['Development   /   SQLite','Replaying an order should never change its quantity. Check three batches against persisted rows, then compare SQL reads and elapsed time.','Original handler']}
+let draw=[],playing=true,progress=0,last=0,max=0,mode=''
+const clock=t=>Math.floor(15+t/60)+':'+String(Math.floor(t)%60).padStart(2,'0')
+function panel(root,s,color,title){
+ root.style.setProperty('--color',color);node(root,'h2',title)
+ if(!s){node(root,'p','Awaiting the first executable replay of '+report.source+'.');return}
+ node(root,'strong',s.score.toLocaleString());node(root,'span',' '+report.unit);node(root,'div',s.extra,'muted')
+ if(mode==='debug'){
+  for(let row of s.spans){let p=node(root,'h3',row.name+'  ·  '+(row.ok?'Pass':'Mismatch'),row.ok?'good':'bad')
+   let m=node(root,'meter','');m.max=500;m.value=row.reads
+   node(root,'div',row.reads+' reads  /  '+row.ms+' ms  /  '+row.rows+' rows')}
+  return
+ }
+ if(mode==='review'){
+  let card=node(root,'article',''),prev=-1
+  draw.push(t=>{let i=Math.min(11,Math.floor(t));if(i===prev)return;prev=i;let a=s.answers[i],d=s.docs.find(x=>x.page===a.page)
+   card.replaceChildren();node(card,'h3',a.question);node(card,'h2',a.answer);node(card,'b',a.ok?'✓ Correct':'✕ Unsupported',a.ok?'good':'bad')
+   if(d){node(card,'p',a.notice+' · p. '+d.page+' · rev '+d.rev+' · '+d.state);node(card,'div',d.model+' / '+d.part+' · serials '+d.low+'–'+d.high)}
+   else node(card,'p','No page cited')
+  });return
+ }
+ let c=node(root,'canvas',''),ctx=c.getContext('2d');c.width=1120;c.height=640;ctx.scale(2,2)
+ const rect=(x,y,w,h,f)=>{ctx.fillStyle=f;ctx.fillRect(x,y,w,h)}, ink=(v,x,y,f='#bed5df')=>{ctx.font='15px monospace';ctx.fillStyle=f;ctx.fillText(v,x,y)}
+ const status=node(root,'div','')
+ draw.push(t=>{
+  ctx.clearRect(0,0,560,320)
+  if(mode==='rail'){
+   const X=v=>55+v*480/max,[p,start,end]=s.closure
+   for(let h=0;h<max;h+=60){ink(clock(h),X(h)-18,24);rect(X(h),32,1,270,'#244050')}
+   for(let k=0;k<2;k++){
+    let y=60+k*120;ink('P'+(k+1),15,y+55)
+    rect(52,y,490,85,'#162e40');if(p===k){rect(X(start),y,X(end)-X(start),85,'#5c4025');ink('Closed',X(start)+4,y+46,'#ffcc83')}
+   }
+   for(let a of s.trains){let y=60+a.platform*120,x=X(a.enter),w=X(a.leave)-x
+    rect(x,y+8,w,66,t>=a.enter&&t<a.leave?color:'#456379')
+    if(a.leave>a.due)rect(Math.max(x,X(a.due)),y+68,Math.min(w,X(a.leave)-X(a.due)),6,'#ff826e')
+    ink(a.id,x+1,y+47,t>=a.enter&&t<a.leave?'#071721':'white')
+   }
+   rect(X(t),35,2,245,'white');status.textContent=s.trains.filter(a=>a.leave<=t).length+' of 13 departed'
+  }else{
+   for(let b=0;b<4;b++){
+    let y=45+b*66;ink('R'+(b+1),10,y+5)
+    for(let j=1;j<=10;j++){rect(72+j*32,y-29,27,14,'#314d60');rect(72+j*32,y+16,27,10,'#234152')}
+    rect(70,y,364,2,'#5e7481')
+    let a=s.orders.find(o=>o.bot===b&&o.start<=t&&o.cross+2>t)
+    let charging=s.orders.some(o=>o.bot===b&&o.charging&&t>=o.start-26&&t<o.start)
+    let dt=a?t-a.start:0,pos=a?Math.max(0,Math.min(a.aisle,dt,2*a.aisle+a.qty*2-dt)):0
+    let x=85+pos*32
+    rect(x-13,y-12,26,25,charging?'#ffbc69':a?color:'#426577');ink(charging?'+':a?a.id:'·',x-9,y+6,'#051525')
+    rect(434,y,3,244-y,'#56798a')
+    if(a&&t>=a.cross)rect(429,y-6,13,13,color)
+   }
+   ink('PACK',471,51);let done=s.orders.filter(o=>o.finish<=t).length
+   for(let i=0;i<24;i++)rect(466+20*(i%3),67+23*Math.floor(i/3),16,18,i<done?color:'#263e51')
+   ink('Dock',55,300);ink('Pick lanes',209,300);ink('Gate',412,300);status.textContent=done+' packed · '+s.orders.filter(o=>o.cross+2<=t&&o.pack>t).length+' queued'
+  }
+ })
+}
+function mount(r){
+ mode=r.lab;let [tag,desc,ref]=info[mode]
+ text('#label',tag);text('h1',r.title);text('#stage',r.stage);text('#desc',desc)
+ max=mode==='review'?12:mode==='warehouse'?Math.max(r.baseline.score,r.candidate?.score||0)+6:Math.max(...[r.baseline,r.candidate].flatMap(s=>s?.trains?.map(t=>t.leave)||[0]))+10
+ $('#controls').hidden=mode==='debug';if(mode==='debug')$('#controls').style.display='none'
+ panel(node($('#pair'),'section',''),r.baseline,'#85baff',ref)
+ panel(node($('#pair'),'section',''),r.candidate,'#65e2bd','Agent  /  '+r.source)
+ let a=$('#audit')
+ if(r.error)node(a,'pre',r.error,'bad')
+ if(r.runs){
+  const mean=i=>r.runs.reduce((v,x)=>v+x[i],0)/r.runs.length
+  node(a,'h2','Six matched scenarios  ·  '+r.metric+'  '+mean(0).toFixed(1)+' → '+mean(1).toFixed(1)+' '+r.unit+' on average')
+  let grid=node(a,'div','');grid.id='runs'
+  r.runs.forEach(([x,y],i)=>{let cell=node(grid,'div','','cell');node(cell,'small','Case '+(i+1));node(cell,'div',x+' → '+y,(mode==='review'?y>=x:y<=x)?'good':'bad')})
+ }else node(a,'div',r.metric+'  /  '+(mode==='review'?'Higher':'Lower')+' is better. Six matched cases run on each test.')
+ if(r.diff){let d=node(a,'details','');d.open=true;node(d,'summary','Source changes');node(d,'pre',r.diff.join('\n'))}
+ text('footer',r.task+'  /  '+r.run+'  ·  '+(r.source_hash?.slice(0,12)||r.source)+'  ·  '+new Date(r.updated*1000).toLocaleTimeString())
+}
+const slider=$('input')
+function tick(now){
+ if(!last||now-last>65){
+  if(playing)progress=(progress+Math.min(200,now-last)/(mode==='review'?60000:28000))%1
+  last=now;slider.value=progress*1000;let t=progress*max
+  text('output',mode==='rail'?clock(t):mode==='review'?'Question '+(1+Math.floor(t))+'/12':Math.floor(t)+' s')
+  draw.forEach(fn=>fn(t))
+ }
+ requestAnimationFrame(tick)
+}
+$('#toggle').onclick=()=>{playing=!playing;text('#toggle',playing?'Pause':'Play')}
+slider.oninput=()=>{if(playing)$('#toggle').click();progress=Math.min(.99999,slider.value/1000)}
+if(report){mount(report);if(draw.length)requestAnimationFrame(tick)}
+</script></html>

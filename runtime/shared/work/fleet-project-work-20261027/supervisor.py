@@ -22,6 +22,8 @@ ACTIVE_TOKEN_BUDGET=30*CONTEXT_WINDOW
 def request_fits(input_tokens,output_tokens):
     return input_tokens>=0 and 0<output_tokens<=MAX_OUTPUT_TOKENS and input_tokens+output_tokens<=CONTEXT_WINDOW
 TURN_CALL_BUDGET=24
+# Legacy Hermes requires a positive integer. Only its turns skip the proxy budget.
+HERMES_TURNS=2**63-1
 BUDGET_CHECKPOINT_GRACE=10
 
 def human_delay(kind):
@@ -86,7 +88,7 @@ def setup(w):
         subprocess.run(args,check=True,capture_output=True)
     if w['runtime']=='hermes':
         home=state/'hermes';home.mkdir(exist_ok=True)
-        atomic(home/'config.yaml',{'model':{'default':MODEL,'provider':'custom','base_url':f'http://__DGX_LOOPBACK__:{PORT}/v1','api_key':w['key'],'context_length':CONTEXT_WINDOW,'max_tokens':MAX_OUTPUT_TOKENS},'terminal':{'backend':'local','cwd':'/workspace'},'agent':{'max_turns':TURN_CALL_BUDGET,'reasoning_effort':'low','api_max_retries':1,'verify_on_stop':False,'coding_instructions':'Follow only the private current task. This worker is an analyst/reviewer, not an application implementation worker.'},'compression':{'enabled':True}})
+        atomic(home/'config.yaml',{'model':{'default':MODEL,'provider':'custom','base_url':f'http://__DGX_LOOPBACK__:{PORT}/v1','api_key':w['key'],'context_length':CONTEXT_WINDOW,'max_tokens':MAX_OUTPUT_TOKENS},'terminal':{'backend':'local','cwd':'/workspace'},'agent':{'max_turns':HERMES_TURNS,'reasoning_effort':'low','api_max_retries':1,'verify_on_stop':False,'coding_instructions':'Follow only the private current task. This worker is an analyst/reviewer, not an application implementation worker.'},'compression':{'enabled':True}})
     elif w['runtime']=='opencode':
         atomic(state/'opencode.json',{'model':'fleet/'+MODEL,'small_model':'fleet/'+MODEL,'enabled_providers':['fleet'],'autoupdate':False,'share':'disabled','permission':'allow','lsp':False,'formatter':False,'compaction':{'auto':True},'agent':{'build':{'steps':TURN_CALL_BUDGET}},'provider':{'fleet':{'npm':'@ai-sdk/openai-compatible','options':{'baseURL':f'http://__DGX_LOOPBACK__:{PORT}/v1','apiKey':w['key']},'models':{MODEL:{'name':'Fleet Beam','limit':{'context':CONTEXT_WINDOW,'output':MAX_OUTPUT_TOKENS}}}}},'tools':{'task':False,'question':False,'webfetch':False,'websearch':False}})
         w['oc_env']=env(w)+['OPENCODE_CONFIG=/state/opencode.json','OPENCODE_DISABLE_PROJECT_CONFIG=1','XDG_CONFIG_HOME=/state/oc-config','XDG_DATA_HOME=/state/oc-data','XDG_CACHE_HOME=/state/oc-cache','OPENCODE_SERVER_PASSWORD='+w['key']]
@@ -139,7 +141,7 @@ class Proxy(http.server.BaseHTTPRequestHandler):
         with guard:
             w=next((w for w in workers.values() if secrets.compare_digest(key,w['key'])),None)
             if not w or not w.get('task') or stop.is_set() or (ROOT/'DRAIN').exists():self.error(403,'No admitted private worker turn');return
-            if w['turn_calls']>=TURN_CALL_BUDGET:
+            if (w['runtime']!='hermes' and w['turn_calls']>=TURN_CALL_BUDGET):
                 if not w.get('budget_exhausted_at'):
                     w['budget_exhausted_at']=time.time();w['budget_checkpoints']=w.get('budget_checkpoints',0)+1
                     event(w['id'],'turn-budget-checkpoint',task=w['task'],turn=w['turns'],calls=w['turn_calls'],budget=TURN_CALL_BUDGET)
@@ -195,7 +197,7 @@ class Proxy(http.server.BaseHTTPRequestHandler):
 def invocation(w,prompt,task):
     state=w['root']/'state';(state/'prompts').mkdir(exist_ok=True);(state/'prompts'/f'{task}.txt').write_text(prompt)
     if w['runtime']=='hermes':
-        args=['env',*env(w),'HERMES_HOME=/state/hermes','HERMES_ENVIRONMENT_HINT='+w['brief'],'hermes','chat','--provider','custom','--model',MODEL,'--ignore-rules','--yolo','--toolsets','terminal,file','--max-turns',str(TURN_CALL_BUDGET),'--source','tool','-Q']
+        args=['env',*env(w),'HERMES_HOME=/state/hermes','HERMES_ENVIRONMENT_HINT='+w['brief'],'hermes','chat','--provider','custom','--model',MODEL,'--ignore-rules','--yolo','--toolsets','terminal,file','--max-turns',str(HERMES_TURNS),'--source','tool','-Q']
         if w.get('session'):args+=['--resume',w['session'],'--no-restore-cwd']
         return args+['-q',prompt]
     if w['runtime']=='opencode':
@@ -252,7 +254,7 @@ def one_turn(w,task,prompt):
                 w['status']='checkpointing';stop_budget_turn(w,p,logpath,env(w),CLAW);w['turn_checkpointed']=True
                 event(w['id'],'native-budget-checkpoint',task=task,turn=w['turns'],files_preserved=True,container_restarted=False)
                 break
-            if stop.wait(1) or time.monotonic()-begin>1800 or time.time()-last_activity>300:
+            if stop.wait(1) or (w['runtime']!='hermes' and time.monotonic()-begin>1800) or time.time()-last_activity>300:
                 halt(w);p.wait(timeout=20)
                 if not stop.is_set():setup(w);w['session']=str(uuid.uuid4()) if w['runtime']=='openclaw' else None
                 event(w['id'],'turn-watchdog',idle_seconds=round(time.time()-last_activity),task=task)
@@ -265,7 +267,7 @@ def one_turn(w,task,prompt):
     if w['requests']:raise RuntimeError('Prior requests did not drain; refusing overlapping continuation')
     text=logpath.read_text(errors='replace')
     capture_session(w,text)
-    if w.get('budget_exhausted_at') or w['turn_calls']>=TURN_CALL_BUDGET:
+    if w.get('budget_exhausted_at') or (w['runtime']!='hermes' and w['turn_calls']>=TURN_CALL_BUDGET):
         if not w.get('budget_exhausted_at'):
             w['budget_checkpoints']=w.get('budget_checkpoints',0)+1
             event(w['id'],'native-budget-finished',task=task,turn=w['turns'],calls=w['turn_calls'])
@@ -296,7 +298,7 @@ def supervise(w):
 Read /workspace/inputs/STANDING-BRIEF.md. The project contract is reference context, not permission to do unrelated work. The current case is /workspace/inputs/{task}.json. Your assignment is ONLY:
 {case['instruction'].replace('deliverables/TASK/', 'deliverables/'+task+'/')}
 Required absolute files: {folder}/evidence.json and {folder}/result.json. Also write {folder}/findings.md for Hermes or {folder}/workflow.json for OpenClaw. result.json must be ONE valid JSON object with the current task ID, findings and artifact paths. Write a truthful in-progress result.json early, then update it after testing; acceptance still requires all evidence checks. Do not substitute a root result.json, a literal TASK folder or a chat reply. Save useful source/scripts/findings in this workspace and reference them in result.json. Use actual commands and read the files back before finishing. Work autonomously; no questions or inter-agent communication are needed.
-You have a bounded {TURN_CALL_BUDGET}-call turn. Budget exhaustion is a checkpoint: end the turn and the supervisor will give you a fresh continuation on this same task. Before stopping, write deliverables/{task}/progress.json with completed work, remaining checks and the next concrete action; preserve source and evidence. Do not wait for another human message or ask for more budget. Keep file reads small: filter the corpus with a script instead of printing the whole corpus. Save scripts and reuse them on follow-ups; do not repeat directory scans or dump whole files. Missing outputs must be written with tools, not described in chat. Save progress early. If more work remains, the private user simulator will continue this same task from your files and check results.
+{"Finish and verify the task in this turn. Checkpoint as you go." if w['runtime']=='hermes' else f"You have a bounded {TURN_CALL_BUDGET}-call turn. Budget exhaustion is a checkpoint: end the turn and the supervisor will give you a fresh continuation on this same task."} Before stopping, write deliverables/{task}/progress.json with completed work, remaining checks and the next concrete action; preserve source and evidence. Do not wait for another human message or ask for more budget. Keep file reads small: filter the corpus with a script instead of printing the whole corpus. Save scripts and reuse them on follow-ups; do not repeat directory scans or dump whole files. Missing outputs must be written with tools, not described in chat. Save progress early. If more work remains, the private user simulator will continue this same task from your files and check results.
 '''
             if feedback:prompt+='\nPRIVATE USER FOLLOW-UP: Continue this saved task. Repair exactly these missing artifacts or failing checks; preserve working results.\n'+feedback
             if w.get('checkpoint_task')!=task:w['stagnant_checkpoints']=0;w['checkpoint_task']=task

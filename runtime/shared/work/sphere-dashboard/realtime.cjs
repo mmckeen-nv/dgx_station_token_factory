@@ -2,7 +2,7 @@
 const dgram=require('node:dgram');
 const kinds=new Set(['request','result','output','reasoning','tool','tool_call','complete']);
 function validEvent(e,now=Date.now()){
- return e&&/^(?:(?:hermes|opencode|openclaw)-(?:0[1-9]|10)|(?:ubuntu|windows)-0[1-6])$/.test(e.worker)&&kinds.has(e.kind)&&(e.model===undefined||['beam','flint','glm','kimi','deepseek','nemotron','glm_flash'].includes(e.model))&&typeof e.id==='string'&&e.id.length<100&&Number.isFinite(e.at)&&Math.abs(now-e.at)<3000;
+ return e&&/^(?:(?:hermes|opencode|openclaw)-(?:0[1-9]|10)|(?:ubuntu|windows)-0[1-6])$/.test(e.worker)&&kinds.has(e.kind)&&(e.model===undefined||['beam','flint','glm','kimi','deepseek','nemotron','glm_flash','gpt_oss'].includes(e.model))&&typeof e.id==='string'&&e.id.length<100&&Number.isFinite(e.at)&&Math.abs(now-e.at)<3000;
 }
 function createRealtime(){
  const clients=new Set();let socket,heartbeat;const seen=new Set();

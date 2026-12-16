@@ -45,8 +45,7 @@ model:
   api_key: '$($c.token)'
   context_length: 131072
 agent:
-  max_turns: 24
-  run_budget_seconds: 900
+  max_turns: 2147483647
 terminal:
   backend: local
   cwd: '$work'
@@ -66,7 +65,7 @@ You are one autonomous Windows ARM64 worker. Your identity is $id. Stay inside t
 The operator approved unattended mouse/keyboard control inside this VM. Use actual computer_use tools when interacting with applications. Prefer AX window capture, foreground Chromium input and explicitly targeted set_value for Edit controls. Read back results; do not claim success from delivery alone. Yield when human_has_control is returned and preserve work.
 Save real source, numeric outputs, tests and reports. Every project needs a beautiful readable index.html driven by actual calculated data, plus downloadable source and data. CAD work requires a real mesh and a 3D preview. Label simulations and assumptions, cite supplied real data and never fabricate validation or production readiness.
 Do not repeatedly diagnose ARM64 compatibility labels, reinstall Hermes, or install heavyweight dependencies unnecessarily. Standard-library Python and SVG/canvas/WebGL are sufficient for these projects. This is native Windows ARM64; Git Bash uname may show a compatibility label.
-Work in $work. Read inputs and preserve working code. Publish all deliverables under $out. Work for substantial milestones, not tiny canned tasks. At each 24-call or time checkpoint save HANDOFF.md and progress.json with actual checks, changed files and the next concrete action. The supervisor gives fresh same-task continuations and preserves files/session history.
+Work in $work. Read inputs and preserve working code. Publish all deliverables under $out. Work for substantial milestones, not tiny canned tasks. At each milestone save HANDOFF.md and progress.json with actual checks, changed files and the next concrete action. The supervisor gives fresh same-task continuations and preserves files/session history.
 Direct internet access is blocked by host policy. Use cached local inputs and installed tools. Do not attempt external downloads, searches, alternate proxies, VPNs, tunnels or network/firewall changes. Use only the configured Switchyard inference endpoint; host-controlled NVIDIA Cloud routing remains allowed. Report missing inputs and continue useful local work.
 Keep at most FIVE ordinary application windows open in this VM. Reuse browser tabs and existing editor windows. Save and close old duplicate windows before opening another. Never close unsaved human work or the Live Work dashboard.
 After each meaningful calculation, edit or test, save the actual result and update progress.json with the current step, measured outcome and next action. The Live Work dashboard automatically refreshes saved artifacts and shows native agent steps; never stop, replace or rebind its server, and never modify C:\Swarm support scripts; do not launch a new browser per step or per turn.
@@ -127,8 +126,8 @@ while(!(Test-Path (Join-Path $swarm 'STOP'))){
  if(!$ctl -or !$ctl.enabled -or $ctl.human_control -or ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds()-$ctl.updated_at -gt 45)){Start-Sleep -Seconds 3;continue}
  $turn++
  $s=@{id=$id;phase='working';running=$true;turn=$turn;pid=$PID;at=[DateTimeOffset]::UtcNow.ToUnixTimeSeconds()};[IO.File]::WriteAllText((Join-Path $stateDir 'worker.json'),($s|ConvertTo-Json))
- if($resume){[IO.File]::WriteAllText((Join-Path $work 'continue.txt'),('Continue the SAME '+$c.name+' project from saved source and progress.json. You have a fresh bounded turn. This is a fresh continuation session for the SAME saved project; prior Hermes sessions remain on disk. Read HANDOFF.md, progress.json, project plans and the relevant source before editing. Preserve existing useful work. Make the next concrete improvement, run actual checks, improve the visuals and save evidence. Do not restart the project or claim unrun validation. Current operator feedback: '+$ctl.feedback));$hermesArgs=@('chat','--yolo','--oneshot','--max-turns','24','--query-file',(Join-Path $work 'continue.txt'))}
- else{$hermesArgs=@('chat','--yolo','--oneshot','--max-turns','24','--query-file',(Join-Path $work 'prompt.txt'))}
+ if($resume){[IO.File]::WriteAllText((Join-Path $work 'continue.txt'),('Continue the SAME '+$c.name+' project from saved source and progress.json. You have a fresh turn. This is a fresh continuation session for the SAME saved project; prior Hermes sessions remain on disk. Read HANDOFF.md, progress.json, project plans and the relevant source before editing. Preserve existing useful work. Make the next concrete improvement, run actual checks, improve the visuals and save evidence. Do not restart the project or claim unrun validation. Current operator feedback: '+$ctl.feedback));$hermesArgs=@('chat','--yolo','--oneshot','--max-turns','2147483647','--query-file',(Join-Path $work 'continue.txt'))}
+ else{$hermesArgs=@('chat','--yolo','--oneshot','--max-turns','2147483647','--query-file',(Join-Path $work 'prompt.txt'))}
  $hermesArgs+=@('--format','stream-json','--provider','custom','--model','muse-glimmer-nvfp4','--base-url',($c.endpoint+'/v1'))
  $runnerArgs=@((Join-Path $swarm 'agent_runner.py'),'--exe',(Join-Path $root 'bin\hermes.exe'),'--log',(Join-Path $stateDir ('events-'+('{0:D8}' -f $turn)+'.jsonl')),'--config',(Join-Path $stateDir 'instance.json'),'--')+$hermesArgs
  $quotedArgs=@($runnerArgs|ForEach-Object {'"'+$_+'"'})

@@ -49,4 +49,26 @@ The repository includes application source. A full deployment also needs the loc
 
 Supply real input data and use the native publisher to generate the first output. A copied catalog, policy, solver result or screenshot cannot qualify a new worker. Preserve the existing upstream license and attribution notices when distributing dependencies.
 
-The Windows project check opens the Airfoil split view and exercises the Fusion comparison controls. Run `node one-click/checks/windows-project-views.cjs "$CONSTELLATION_URL"` with Chromium and Playwright installed. For an authenticated LAN run, supply the client certificate and private key with `OPERATOR_CERT` and `OPERATOR_KEY`, and set `NODE_EXTRA_CA_CERTS` to the Station’s public TLS certificate. The Urban 6G Radio Lab uses OpenCode. The AEC and CFD panes use the native guest desktops. See the [LAN operator setup and enrollment guide](components/operator-lan/README.md).
+The Windows project check opens the Airfoil split view and exercises the Fusion comparison controls. Run `node one-click/checks/windows-project-views.cjs "$CONSTELLATION_URL"` with Chromium and Playwright installed. For an authenticated LAN run, use the trusted HTTPS operator URL and point `OPERATOR_PASSWORD_FILE` at a private file outside the repository. The test signs out afterward. The Urban 6G Radio Lab uses OpenCode. The AEC and CFD panes use the native guest desktops. See the [LAN operator setup and enrollment guide](components/operator-lan/README.md).
+
+## Check the two Station releases together
+
+After rendering both isolated releases, run the following command from the repository root.
+
+```sh
+python3 one-click/checks/station_parity.py "$LINUX_RELEASE" "$WINDOWS_RELEASE"
+```
+
+This checks the 30 workload IDs and titles, selected shared viewers, the factory and fusion engines, the airflow comparison tools and the inference schedule. Edit the shared implementations in `runtime/shared/work`. The Windows materializer maps solver code into `opt/lab-tools` and also stages the dashboard snapshot. Keep guest launchers and model adapters specific to each platform.
+
+The local gateways use `swarm_pacing.py` before sending a request. A Station-wide file lock reserves a start time, then releases before the wait. Each worker gets its own phase after startup or a long idle. The default minimum spacing is 350 ms on Windows and 120 ms on Linux. To tune it, set `SWARM_START_GAP_S` consistently for every gateway on that Station and reload the gateways after draining their requests. Set zero to disable pacing. Keep each Station's `dispatch-slots.json` in a shared writable local state directory. It contains monotonic timestamps and worker IDs. It is never a release input.
+
+Verify with the gateway request timestamps, first-token latency, completed request duration and deltas of the model's generation counter over elapsed time. Keep the request mix and prompt lengths visible in any comparison. Start spacing can remove simultaneous submissions while decode still fluctuates with batching, prompt processing and response lengths.
+
+## Current constellation
+
+Both platforms use the sources in `one-click/constellation`. Edit the application or workspace files there and run `python3 one-click/constellation/build.py` from the repository root before packaging. The builder writes the two dashboard entrypoints. Platform differences include the local model layout and the native session and desktop routes. The old sphere scripts and stylesheet are excluded from releases.
+
+Open an agent from the map or fleet list. The initial view fills the browser with the native session and current project. Narrow windows stack the panes. Agent and Project expand each pane separately. The close button or Escape returns to the map. During a supervisor handoff, the project remains open while the agent pane reconnects. A new run can show source or measurements before its first rendered artifact.
+
+For live verification, use a signed-in operator browser. The MicroDuck return check accepts `OPERATOR_STATE_FILE` pointing to private Playwright storage state outside the checkout. Keep session files out of release bundles. Check both dashboard URLs, including the public LAN redirect, and run the isolated checks above for both release targets.

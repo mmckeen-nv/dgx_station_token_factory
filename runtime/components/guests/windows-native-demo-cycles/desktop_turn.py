@@ -25,6 +25,22 @@ RULES = {
 def prepare(body, kind):
     wake, command, task = RULES[kind]
     msgs = body["messages"]
+    # Desktop sends its checkpoint as a single tool-free helper request.
+    # The shared broker otherwise stops the summary at 4096 output tokens,
+    # which Hermes rejects in full. Keep its ordinary turn budgets intact.
+    if len(msgs) == 1 and not body.get("tools") and msgs[0].get("role") == "user":
+        prompt = msgs[0].get("content")
+        if (isinstance(prompt, str)
+                and prompt.startswith("You are a summarization agent creating a context checkpoint.")
+                and "Produce only the structured summary" in prompt[:1024]):
+            if not (body.get("max_tokens") or body.get("max_completion_tokens")):
+                body["max_tokens"] = 8192
+            import re
+            msgs[0] = dict(msgs[0], content=re.sub(
+                r"(?m)^Target ~(\d+) tokens\.", lambda m: f"Target ~{min(3600, int(m[1]))} tokens.",
+                prompt, count=1))
+            print(f"{kind}: native desktop checkpoint requested", flush=True)
+            return False
     # Apply only to this native scheduled commission. Leave interactive messages intact.
     users = [i for i,m in enumerate(msgs) if m.get("role") == "user"]
     if not users:
@@ -101,14 +117,35 @@ def fit_aec_context(body):
     output = body.get("max_completion_tokens") or body.get("max_tokens") or 4096
     budget = 131072 - min(output, 8192) - 2048
 
+    # The local tokenizer can still be warming up while Switchyard is serving
+    # remote replies. Retry only the idempotent token count, never a tool call.
+    import time
+    import urllib.error
+    deadline = time.monotonic() + 90
+
     def count(candidate):
         query = {"model": "glm-5.3-flash-nvfp4", "messages": candidate, "add_generation_prompt": True}
         if "tools" in body:
             query["tools"] = body["tools"]
         req = urllib.request.Request("http://__DGX_LOOPBACK__:18110/tokenize", data=json.dumps(query).encode(),
                                      headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=12) as response:
-            return json.load(response)["count"]
+        delay = 1
+        while True:
+            try:
+                with urllib.request.urlopen(req, timeout=12) as response:
+                    return json.load(response)["count"]
+            except urllib.error.HTTPError as exc:
+                if exc.code not in (502, 503, 504):
+                    raise
+                exc.close()
+            except (ConnectionError, TimeoutError, urllib.error.URLError):
+                pass
+            # The caller maps a generic OSError to 503. A raw ConnectionResetError
+            # would instead be mistaken for a disconnect from the guest.
+            if time.monotonic() + delay >= deadline:
+                raise OSError("Station tokenizer unavailable during startup")
+            time.sleep(delay)
+            delay = min(delay * 2, 5)
 
     original = count(messages)
     if original <= budget:

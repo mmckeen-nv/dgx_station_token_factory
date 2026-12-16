@@ -109,6 +109,7 @@ function createServer() {
   try {
    if(!localRequest(req)){res.writeHead(403);res.end('Trusted dashboard origin required');return;}
    const url=new URL(req.url,'http://localhost');
+   if(url.pathname.startsWith('/claw-terminal/')&&await require('./claw-terminal.cjs').handle(req,res,url))return;
    if(require('./grafana-proxy.cjs').handle(req,res,url))return;
    if(await require('./hermes-mission.cjs').handle(req,res,url,privateRouting.authenticate))return;
    if(await require("./factory-live.cjs").handle(req,res,url,privateRouting.authenticate))return;
@@ -173,16 +174,17 @@ function createServer() {
    if(/^\/worker\/(hermes|opencode|openclaw)-(0[1-9]|10)\/$/.test(url.pathname)){
     res.setHeader('Content-Type','text/html');res.end(await fs.readFile(path.join(ROOT,'worker.html')));return;
    }
+   if(url.pathname.startsWith('/airfoil/'))return await require('./airfoil.cjs').handle(req,res,url);
    if(url.pathname==='/api/fleet'){
     const [live,s]=await Promise.all([activeFleet.snapshot(),dashboardSample()]);
     if(live)await Promise.all(live.agents.map(async a=>{try{a.backgroundText=(await activeFleet.worker(a.id)).log.slice(-1600);}catch{a.backgroundText='';}}));const native=live?[]:await getInventory();const agents=new Map((s.agents||[]).map(a=>[a.internalName,a]));
-    res.setHeader('Content-Type','application/json');res.end(JSON.stringify({sampledAt:Date.now(),model:s.model,fleetSource:live?'active-autonomous':'native-hermes',activeModelRequests:live?.active_model_requests,agents:live?live.agents:native.map(n=>({...agents.get(n.id),...n})),events:s.teamFlow||[],outputRate:s.engineMetrics||{state:'unavailable'},aggregateTokens:s.aggregateTokens,...await costs.view(s),pricing:tokenPricing,telemetryEpoch:s.telemetryEpoch,refreshedAt:s.refreshedAt}));return;
+    res.setHeader('Content-Type','application/json');res.end(JSON.stringify({sampledAt:Date.now(),model:s.model,fleetSource:live?'active-autonomous':'native-hermes',activeModelRequests:live?.active_model_requests,agents:live?[...live.agents,await require('./airfoil.cjs').worker()]:native.map(n=>({...agents.get(n.id),...n})),events:s.teamFlow||[],outputRate:s.engineMetrics||{state:'unavailable'},aggregateTokens:s.aggregateTokens,...await costs.view(s),pricing:tokenPricing,telemetryEpoch:s.telemetryEpoch,refreshedAt:s.refreshedAt}));return;
    }
    if(url.pathname==='/api/feed'){
     const agent=url.searchParams.get('agent');if(!/^hermes-\d{2}$/.test(agent||'')){res.writeHead(400);res.end();return;}
     const r=await fetch(SOURCE+'/api/agent-feed?agent='+encodeURIComponent(agent),{signal:AbortSignal.timeout(10000)});res.writeHead(r.status,{'Content-Type':'application/json'});res.end(await r.text());return;
    }
-   const file={'/cluster-preview':'cluster-preview.html','/cluster-preview.css':'cluster-preview.css','/cluster-preview.js':'cluster-preview.js','/':'index.html','/silent.js':'silent.js','/activity.js':'activity.js','/quality.js':'quality.js','/sphere.js':'sphere.js','/traffic.js':'traffic.js','/slingshot.js':'slingshot.js','/native-activity.js':'native-activity.js','/sphere.css':'sphere.css'}[url.pathname];
+   const file={'/cluster-preview':'cluster-preview.html','/cluster-preview.css':'cluster-preview.css','/cluster-preview.js':'cluster-preview.js','/':'index.html','/silent.js':'silent.js','/activity.js':'activity.js','/quality.js':'quality.js','/traffic.js':'traffic.js','/slingshot.js':'slingshot.js','/native-activity.js':'native-activity.js'}[url.pathname];
    if(!file){res.writeHead(404);res.end();return;}
    res.setHeader('Content-Type',file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html');res.end(await fs.readFile(path.join(ROOT,file)));
   }catch(e){res.writeHead(503,{'Content-Type':'application/json'});res.end(JSON.stringify({error:'Live fleet unavailable',detail:e.message}));}
@@ -190,6 +192,7 @@ function createServer() {
  server.on('upgrade',(req,socket,head)=>{
   if(windowsPilot.upgrade(req,socket,head,localRequest))return;
   if(vmProxy.upgrade(req,socket,head,localRequest))return;
+  if(localRequest(req)&&req.url.startsWith('/claw-terminal/')&&require('./claw-terminal.cjs').upgrade(req,socket,head))return;
   const t=targetFor(req.url);if(!localRequest(req)||!t){socket.destroy();return;}
   if(nativeStream.upgrade(req,socket,head,t))return;
   const upstream=http.request({hostname:'__DGX_LOOPBACK__',port:t.port,path:t.path,headers:{...req.headers,host:'__DGX_LOOPBACK__:'+t.port,origin:'http://__DGX_LOOPBACK__:'+t.port}});

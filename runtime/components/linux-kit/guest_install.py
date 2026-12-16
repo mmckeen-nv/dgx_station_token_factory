@@ -85,7 +85,7 @@ def main():
    script.write_text('#!'+str(home/'workload-env/bin/python')+'\nimport importlib,sys\nf=importlib.import_module('+repr(module)+')\nfor part in '+repr(attribute)+'.split("."): f=getattr(f,part)\nsys.exit(f())\n');script.chmod(0o755)
  role=c['role'];(work/'role.json').write_text(json.dumps(role,indent=2));(work/'TASK.md').write_text('# '+role['name']+'\n\n'+role['task']+'\n');(work/'STOP').write_text('Installation awaiting inference qualification.\n')
  state=home/'.hermes-vm';state.mkdir(mode=0o700)
- cfg={'model':{'default':'reflection/Beam-1.0-501B-A23B-NVFP4','provider':'custom','base_url':'http://__DGX_LOOPBACK__:'+('19006' if c['id']=='04' else '19002')+'/v1','api_key':c['token'],'context_length':524288,'max_tokens':32768},'terminal':{'backend':'local','cwd':str(work),'timeout':180},'agent':{'max_turns':24,'reasoning_effort':'low','api_max_retries':1,'verify_on_stop':False},'compression':{'enabled':True},'toolsets':['terminal','file','computer_use']}
+ cfg={'model':{'default':'reflection/Beam-1.0-501B-A23B-NVFP4','provider':'custom','base_url':'http://__DGX_LOOPBACK__:'+('19006' if c['id']=='04' else '19002')+'/v1','api_key':c['token'],'context_length':524288,'max_tokens':32768},'terminal':{'backend':'local','cwd':str(work),'timeout':180},'agent':{'max_turns':2**63-1,'reasoning_effort':'low','api_max_retries':1,'verify_on_stop':False},'compression':{'enabled':True},'toolsets':['terminal','file','computer_use']}
  config=state/'config.yaml';config.write_text(json.dumps(cfg,indent=2));config.chmod(0o600)
  (work/'status.json').write_text(json.dumps({'name':role['name'],'running':False,'turn':0,'status':'awaiting-qualification'}))
  # Fresh desktop authentication; values stay on stdin/in private files, never argv.

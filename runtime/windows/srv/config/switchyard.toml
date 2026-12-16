@@ -25,8 +25,8 @@ llm_client = "qwen"
 id = "nvidia/zai-org/glm-5.3"
 llm_client = "nvidia_cloud"
 
-[targets.cloud_glm_flash]
-id = "nvidia/zai-org/glm-5.3-flash"
+[targets.cloud_gpt_oss]
+id = "nvidia/openai/gpt-oss-120b"
 llm_client = "nvidia_cloud"
 
 [targets.cloud_kimi]
@@ -56,10 +56,10 @@ id = "nvidia-cloud/glm"
 type = "passthrough"
 target = "cloud_glm"
 
-[routes.cloud_glm_flash]
-id = "nvidia-cloud/glm_flash"
+[routes.cloud_gpt_oss]
+id = "nvidia-cloud/gpt_oss"
 type = "passthrough"
-target = "cloud_glm_flash"
+target = "cloud_gpt_oss"
 
 [routes.cloud_kimi]
 id = "nvidia-cloud/kimi"

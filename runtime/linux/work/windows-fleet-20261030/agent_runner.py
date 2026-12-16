@@ -78,6 +78,11 @@ def desktop_health():
         if not windows and not grace:
             edge=Path(os.environ.get('ProgramFiles(x86)','C:/Program Files (x86)'))/'Microsoft/Edge/Application/msedge.exe'
             subprocess.Popen([str(edge),'--no-first-run','--start-maximized','--hide-crash-restore-bubble','--user-data-dir=C:/Swarm/viewer-profile','--app=http://__DGX_LOOPBACK__:8765/?live-work=hd'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);opening.write_text(json.dumps({'at':now}));receipt['repairs'].append('viewer-window-opened')
+        receipt['turn_policy']='unlimited-v1'
+        try:
+            settings=json.loads((state/'hermes-turn-settings.json').read_text())
+            receipt['hermes_launch']={k:settings.get(k) for k in ('at','max_turns','automatic','pid')}
+        except (OSError,ValueError,AttributeError):pass
         (state/'demo-health.json').write_text(json.dumps(receipt))
         req=urllib.request.Request(c['endpoint']+'/api/base-status',data=json.dumps(receipt).encode(),headers={'Content-Type':'application/json'})
         with urllib.request.urlopen(req,timeout=5):pass
@@ -407,7 +412,22 @@ def main():
         args = prepare_windows_cycle(a, args)
         if args is None:
             return 0
+    # Running VMs may still have the old bootstrap loaded in PowerShell.
+    if os.name=='nt' and '--query-file' in args and '--max-turns' in args:
+        args[args.index('--max-turns')+1]='2147483647'
+        home=Path(os.environ['LOCALAPPDATA'])/'hermes'
+        cfg=home/'config.yaml'
+        if cfg.is_file() and not cfg.is_symlink() and Path(a.exe).resolve()==(home/'bin/hermes.exe').resolve():
+            text=cfg.read_text(encoding='utf-8-sig')
+            updated=re.sub(r'(?m)^  max_turns: (24|64)\n  run_budget_seconds: 900$', '  max_turns: 2147483647', text)
+            if updated!=text:
+                tmp=cfg.with_name('config.yaml.turn-tmp')
+                tmp.write_text(updated,encoding='utf-8')
+                os.replace(tmp,cfg)
     child=subprocess.Popen([a.exe,*args],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding='utf-8',errors='replace',bufsize=1,env=env,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    if os.name=='nt' and '--max-turns' in args:
+        try:atomic(Path(a.config).parent/'hermes-turn-settings.json',dict(at=time.time(),max_turns=args[args.index('--max-turns')+1],automatic='--yolo' in args,pid=child.pid))
+        except OSError:pass
     with log.open('a',encoding='utf-8') as out:
         for line in child.stdout:
             try:event=json.loads(line)

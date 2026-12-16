@@ -1,0 +1,182 @@
+[
+  [
+    "cfd-01",
+    "Airfoil CFD Lab",
+    "Hermes",
+    "staged"
+  ],
+  [
+    "hermes-07",
+    "Production Debugging",
+    "Hermes",
+    "staged"
+  ],
+  [
+    "hermes-08",
+    "Data Quality",
+    "Hermes",
+    "staged"
+  ],
+  [
+    "hermes-09",
+    "Capacity Engineering",
+    "Hermes",
+    "staged"
+  ],
+  [
+    "hermes-10",
+    "Retrieval Evaluation",
+    "Hermes",
+    "staged"
+  ],
+  [
+    "openclaw-01",
+    "Corpus Engineering",
+    "OpenClaw",
+    "staged"
+  ],
+  [
+    "openclaw-02",
+    "Citation Assurance",
+    "OpenClaw",
+    "staged"
+  ],
+  [
+    "openclaw-03",
+    "Experiment Operations",
+    "OpenClaw",
+    "staged"
+  ],
+  [
+    "openclaw-04",
+    "Global Logistics",
+    "OpenClaw",
+    "staged"
+  ],
+  [
+    "openclaw-05",
+    "Automotive Forming",
+    "OpenClaw",
+    "staged"
+  ],
+  [
+    "openclaw-06",
+    "Airless Tire Engineering",
+    "OpenClaw",
+    "staged"
+  ],
+  [
+    "openclaw-07",
+    "Storage Reliability",
+    "OpenClaw",
+    "staged"
+  ],
+  [
+    "opencode-01",
+    "Rail Dispatch",
+    "OpenCode",
+    "staged"
+  ],
+  [
+    "opencode-02",
+    "Warehouse Robotics",
+    "OpenCode",
+    "staged"
+  ],
+  [
+    "opencode-03",
+    "Temporal Knowledge",
+    "OpenCode",
+    "staged"
+  ],
+  [
+    "opencode-04",
+    "Engineering Change Review",
+    "OpenCode",
+    "staged"
+  ],
+  [
+    "opencode-05",
+    "Urban 6G Radio Lab",
+    "OpenCode",
+    "staged"
+  ],
+  [
+    "opencode-06",
+    "Experiment Pipelines",
+    "OpenCode",
+    "staged"
+  ],
+  [
+    "opencode-07",
+    "Injection Tooling",
+    "OpenCode",
+    "staged"
+  ],
+  [
+    "ubuntu-01",
+    "AEC Design Studio",
+    "Hermes",
+    "staged"
+  ],
+  [
+    "ubuntu-02",
+    "Spaceflight Mission Lab",
+    "Hermes",
+    "staged"
+  ],
+  [
+    "ubuntu-03",
+    "Drug Discovery",
+    "Hermes",
+    "staged"
+  ],
+  [
+    "ubuntu-04",
+    "Robotics Control Lab",
+    "Hermes",
+    "staged"
+  ],
+  [
+    "ubuntu-05",
+    "Fusion Reactor Lab",
+    "Hermes",
+    "staged"
+  ],
+  [
+    "windows-01",
+    "Automotive Works",
+    "Hermes",
+    "staged"
+  ],
+  [
+    "windows-02",
+    "Quantum Lab",
+    "Hermes",
+    "staged"
+  ],
+  [
+    "windows-03",
+    "Earth Observation",
+    "Hermes",
+    "staged"
+  ],
+  [
+    "windows-04",
+    "Molecular Properties",
+    "Hermes",
+    "staged"
+  ],
+  [
+    "windows-05",
+    "Manufacturing Design",
+    "Hermes",
+    "staged"
+  ],
+  [
+    "windows-06",
+    "Plasma Transport",
+    "Hermes",
+    "staged"
+  ]
+]

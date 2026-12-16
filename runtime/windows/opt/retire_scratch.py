@@ -57,7 +57,14 @@ def gather(root):
 
 
 def retire(root, apply=False, budget=40000, cursor=None):
-    runs, pins, stamp = gather(root)
+    if any(not (root / name).is_dir() or (root / name).is_symlink() for name in ('.', 'raw')):
+        return {'skipped':'no active raw output'}
+    if (root / 'artifact-manifest.json').is_symlink():
+        return {'skipped':'invalid manifest'}
+    try:
+        runs, pins, stamp = gather(root)
+    except (FileNotFoundError, NotADirectoryError):
+        return {'skipped':'publication changing'}
     cutoff = time.time() - 3600
     candidates = removed = inspected = 0
     primary = root / 'artifact-manifest.json'

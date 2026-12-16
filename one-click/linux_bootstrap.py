@@ -34,6 +34,10 @@ def main():
                     shutil.rmtree(work)
     args = sys.argv[1:]
     sys.path.insert(0,str(release))
+    from release_check import verify_release
+    print('Verified Linux release',verify_release(release,'linux')[:16],flush=True,file=sys.stderr)
+    if args == ['--self-test']:
+        return subprocess.call([sys.executable,str(release/'checks/installation.py')])
     if args[:1] == ['--stage-runtime']:
         return subprocess.call([sys.executable, str(release/'runtime/materialize.py'), 'linux', *args[1:]])
     from configure import configure, settings_path
@@ -43,10 +47,11 @@ def main():
             print('Edit your existing site profile at',site,file=sys.stderr)
             return 2
         configure(release,site)
-        return 0
-    if not args:
+        if args or input('Run this saved deployment now? [Y/n] ').strip().lower() not in ('','y','yes'):
+            return 0
+    if not args or args == ['--plan']:
         adjacent = archive.with_name('site.linux.json')
-        args = [str(adjacent if adjacent.is_file() else site)]
+        args = [str(adjacent if adjacent.is_file() else site), *args]
     return subprocess.call([sys.executable, str(release/'launch.py'), 'linux', *args])
 
 

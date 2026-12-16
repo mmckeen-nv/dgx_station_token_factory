@@ -1,6 +1,6 @@
 # Changing agents and VMs after deployment
 
-Deployment installs the standard fleet. Linux has 18 sandbox workers and 12 guests. Windows has 29 WSL workers plus the native AEC and CFD guests. The [workload catalog](WORKLOADS.md) maps each ID to its commission, source and owner. Begin with the platform column. For example, `ubuntu-01` is the AEC identity on both platforms, but the Windows AEC task belongs to Hermes Desktop in a Hyper-V guest.
+Deployment installs the standard fleet. Linux has 18 fleet sandboxes, 11 guest demos and a dedicated CPU sandbox for Airfoil. Windows has 28 WSL workers plus the native AEC and CFD guests. The [workload catalog](WORKLOADS.md) maps each ID to its commission, source and owner. Begin with the platform column. For example, `ubuntu-01` is the AEC identity on both platforms, but the Windows AEC task belongs to Hermes Desktop in a Hyper-V guest.
 
 ## Change an existing assignment
 

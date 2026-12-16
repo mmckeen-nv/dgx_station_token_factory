@@ -118,7 +118,7 @@ def start(ident, runtime, port, session):
         marker=STATE/(ident+'.namespace')
         # OpenCode's native terminal resumes this exact session. Restart the UI
         # relay when the supervisor moves to another session.
-        desired=namespace+(' scoped2 '+session if runtime=='opencode' else '')+(' native-tui-v1' if runtime=='hermes' else '')
+        desired=namespace+(' scoped3 '+session if runtime=='opencode' else '')+(' native-tui-v1' if runtime=='hermes' else '')
         if not (marker.is_file() and marker.read_text()==desired and connected(sock)):
             stop_locked(ident)
             pids=STATE/(ident+'.pids')
@@ -130,6 +130,7 @@ def start(ident, runtime, port, session):
                 if not Path('__DGX_OPT_ROOT__/hermes/hermes_cli/web_dist/index.html').exists():raise RuntimeError('Building the installed Hermes dashboard frontend.')
                 app=['HERMES_NODE=__DGX_OPT_ROOT__/node-v24.11.1-linux-arm64/bin/node','__DGX_OPT_ROOT__/hermes/.venv/bin/hermes','dashboard','--skip-build','--isolated','--no-open','--host','__DGX_LOOPBACK__','--port',str(port)]
             elif runtime=='opencode':
+                # Permit overlapping dashboard tabs on the same scoped session.
                 # Each namespace has independent loopback listeners. The private
                 # server reads the actual worker database and executes native UI
                 # requests. Its scoped adapter limits the official TUI picker.
@@ -138,7 +139,7 @@ def start(ident, runtime, port, session):
                 shutil.copyfile(Path(__file__).with_name('opencode_scope.cjs'),dest)
                 dest.chmod(0o644)
                 api_port,scope_port=port+150,port+300
-                app=['/usr/bin/ttyd','-i','lo','-p',str(port),'-O','-W','-m','1',NODE+'opencode','attach',
+                app=['/usr/bin/ttyd','-i','lo','-p',str(port),'-O','-W','-m','3',NODE+'opencode','attach',
                      f'http://__DGX_LOOPBACK__:{scope_port}','--session',session,'--dir','/workspace']
 
             else:

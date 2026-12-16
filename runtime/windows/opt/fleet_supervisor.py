@@ -8,7 +8,11 @@ def atomic(p,data):
  p.parent.mkdir(parents=True,exist_ok=True);tmp=p.with_suffix('.tmp');tmp.write_text(json.dumps(data));os.replace(tmp,p)
 def state(w,**fields):
  with guard:states.setdefault(w['id'],{}).update(**fields,heartbeat_at=time.time(),runtime=w['runtime'])
+import field_assignment as field
 def prompt(w,cycle):
+ if w['id'] in field.TITLES:
+  w["title"]=field.TITLES[w["id"]]
+  return field.brief(w['id'],'job-900001',cycle_info(R/'workers'/w['id'])['id'],'__DGX_OPT_ROOT__/lab-tools/field-labs')
  b=R/'workers'/w['id'];brief=(b/'state/commission.txt').read_text();commission=b/'workspace/COMMISSION.md'
  if not commission.exists() or commission.read_text()!=brief:commission.write_text(brief);os.chown(commission,1000,1000)
  w['title']=json.loads((W/'config/task-names.json').read_text())[w['id']]
@@ -28,9 +32,9 @@ def _worker_run(w):
    if not at_boundary(b,dst,lambda: stop.is_set() or (W/'state/PAUSE').exists(),lambda **kw:state(w,**kw)):
     stop.wait(2)
     continue
-  continuation_receipts(b);cycle+=1;atomic(b/'home/workloads/status.json',{'turn':cycle}) if w['id']=='ubuntu-05' else None;p=prompt(w,cycle)+(instruction(cycle_info(b)) if cycling else "");(b/'workspace/TURN.md').write_text(p);os.chown(b/'workspace/TURN.md',1000,1000)
+  continuation_receipts(b);cycle+=1;atomic(b/'home/workloads/status.json',{'turn':cycle}) if w['id']=='ubuntu-05' else None;p=prompt(w,cycle)+(instruction(cycle_info(b)) if cycling and w['id'] not in field.TITLES else "");(b/'workspace/TURN.md').write_text(p);os.chown(b/'workspace/TURN.md',1000,1000)
   env=['env','OPENCODE_CONFIG=/home/worker/opencode.json','OPENCODE_DISABLE_PROJECT_CONFIG=1','OPENCLAW_CONFIG_PATH=/home/worker/openclaw.json','OPENCLAW_STATE_DIR=/home/worker/.openclaw']
-  if w['runtime']=='hermes':args=['__DGX_OPT_ROOT__/hermes/.venv/bin/hermes','chat','--oneshot','--yolo','-t','terminal,file','--ignore-rules','--provider','custom','--base-url','http://__DGX_LOOPBACK__:18111/v1','--model','glm-5.3-flash-nvfp4','--max-turns','64','--format','stream-json','-q',p]
+  if w['runtime']=='hermes':args=['__DGX_OPT_ROOT__/hermes/.venv/bin/hermes','chat','--oneshot','--yolo','-t','terminal,file','--ignore-rules','--provider','custom','--base-url','http://__DGX_LOOPBACK__:18111/v1','--model','glm-5.3-flash-nvfp4','--max-turns','0','--format','stream-json','-q',p]
   elif w['runtime']=='opencode':args=['__DGX_OPT_ROOT__/harnesses/node_modules/.bin/opencode','run','--pure','--format','json','--model','fleet/glm-5.3-flash-nvfp4',p]
   else:args=['__DGX_OPT_ROOT__/harnesses/node_modules/.bin/openclaw','agent','--local','--json','--session-id',str(uuid.uuid4()),'--timeout','3600','--thinking','off','--message',p]
   state(w,status='working',summary='Local '+w['runtime']+' turn '+str(cycle)+' · authoring and checking workload',turn=cycle,started_at=time.time(),task=w['task'])
@@ -39,7 +43,7 @@ def _worker_run(w):
     proc=subprocess.Popen(command(w['id'],env+args),stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
     start=time.monotonic()
     while proc.poll() is None:
-     if stop.wait(2) or (W/'state/PAUSE').exists() or time.monotonic()-start>3600:
+     if stop.wait(2) or (W/'state/PAUSE').exists() or (w['runtime']!='hermes' and time.monotonic()-start>3600):
       os.killpg(proc.pid,signal.SIGTERM)
       try:proc.wait(10)
       except subprocess.TimeoutExpired:os.killpg(proc.pid,signal.SIGKILL);proc.wait()
@@ -104,7 +108,7 @@ if __name__=='__main__':
   try:selected=set(json.loads((R/'enabled-workers.json').read_text()))
   except (OSError,ValueError):selected=set()
   for w in roster:
-   if w['id'] in selected and w['id'] not in started:
+   if w['id'] != 'ubuntu-06' and w['id'] in selected and w['id'] not in started:
     threading.Thread(target=worker,args=(w,),daemon=True).start();started.add(w['id'])
  time.sleep(12)
  close_namespaces()

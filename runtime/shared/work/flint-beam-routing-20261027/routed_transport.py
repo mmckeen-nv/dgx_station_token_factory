@@ -304,6 +304,9 @@ def muse_payload(data,cfg):
 
 def open_request(w,data,beam_tokens,telemetry=None):
  global active,reserved,cooldown_until
+ from swarm_pacing import pace
+ from pathlib import Path
+ pace(w['id'],Path(__file__).resolve().parent,0.12)
  overview_begin(w)
  cfg=config()
  from context_budget import text_only,ContextBudgetError

@@ -1,16 +1,17 @@
 """Versioned external routing policy. Credentials remain in native Switchyard only."""
 import copy,fcntl,json,os,subprocess,time,uuid
 from pathlib import Path
+import station_relay
 ROOT=Path('__DGX_SERVICE_ROOT__/private-routing')
 KEY=Path('__DGX_WINDOWS_USER_MOUNT__/TokenFactoryDev/private/nvidia-cloud.key')
 URL='__DGX_CLOUD_ORIGIN__/v1/chat/completions'
 MODELS={
  'glm':dict(label='GLM 5.3',id='nvidia/zai-org/glm-5.3',context_window=524288,provider_max_input_tokens=1048576,provider_max_output_tokens=131072),
- 'glm_flash':dict(label='GLM 5.3 Flash',id='nvidia/zai-org/glm-5.3-flash',context_window=524288,provider_max_input_tokens=1048576,provider_max_output_tokens=131072),
+ 'gpt_oss':dict(label='GPT-OSS 120B',id='nvidia/openai/gpt-oss-120b',context_window=131072,provider_max_input_tokens=131072,provider_max_output_tokens=131072),
  'kimi':dict(label='Kimi K2.6',id='nvidia/moonshotai/kimi-k2.6',context_window=262144,provider_max_input_tokens=262144,provider_max_output_tokens=131072),
  'deepseek':dict(label='DeepSeek V4 Pro',id='nvidia/deepseek-ai/deepseek-v4-pro',context_window=524288,provider_max_input_tokens=1048576,provider_max_output_tokens=384000),
  'nemotron':dict(label='Nemotron 3 Ultra',id='nvidia/nvidia/nemotron-3-ultra',context_window=524288,provider_max_input_tokens=1048576,provider_max_output_tokens=32768)}
-for k,m in MODELS.items():m.update(key=k,max_concurrency=30,max_output_tokens=8192 if k=='kimi' else 32768,supports_vision=False,input_modalities=['text'],route_id='nvidia-cloud/'+k,context_source='Migrated NVIDIA authenticated catalog; total context includes output reserve')
+for k,m in MODELS.items():m.update(key=k,max_concurrency=30,max_output_tokens=8192 if k in ('kimi','gpt_oss') else 32768,supports_vision=False,input_modalities=['text'],route_id='nvidia-cloud/'+k,context_source='Migrated NVIDIA authenticated catalog; total context includes output reserve')
 # A deployment profile is written once, before worker services start.
 _site_file = Path(__file__).with_name('site-provider.json')
 SITE = json.loads(_site_file.read_text()) if _site_file.is_file() else {}
@@ -22,7 +23,7 @@ if SITE:
       provider_max_input_tokens=SITE['context_tokens'], provider_max_output_tokens=SITE['output_tokens'],
       max_output_tokens=SITE['output_tokens'], max_concurrency=SITE['concurrency'],
       route_id='nvidia-cloud/'+key, supports_vision=False, input_modalities=['text'],
-      context_source='Configured provider limits') for key,ident in zip(('glm','glm_flash','kimi','deepseek','nemotron'),SITE['models'])}
+      context_source='Configured provider limits') for key,ident in zip(('glm','gpt_oss','kimi','deepseek','nemotron'),SITE['models'])}
 DEFAULT={'revision':0,'enabled':False,'mode':'escalations','max_concurrency':30,'timeout_seconds':180,'overflow_enabled':False,'models':{k:{'enabled':True} for k in MODELS}}
 def setup():ROOT.mkdir(mode=0o700,parents=True,exist_ok=True)
 def atomic(path,value):
@@ -35,6 +36,11 @@ def read(path,default):
 def load():
  cfg=read(ROOT/'config.json',copy.deepcopy(DEFAULT))
  if type(cfg.get('enabled')) is not bool or type(cfg.get('overflow_enabled')) is not bool:return copy.deepcopy(DEFAULT)
+ # Migrate the Windows cloud slot without changing the local GLM route.
+ slots=cfg.setdefault('models',{})
+ prior=slots.pop('glm_flash',{})
+ if 'gpt_oss' in MODELS:
+  slots.setdefault('gpt_oss',{'enabled':prior.get('enabled',True)})
  return cfg
 def active_count(key):
  count=0
@@ -110,7 +116,7 @@ def update(action,revision,options=None):
   nxt.update(revision=cfg['revision']+1,updated_at=time.time());atomic(ROOT/'previous.json',cfg);atomic(ROOT/'config.json',nxt);record(event='config',action=action,revision=nxt['revision'])
  return status()
 def transport_url():
- return 'http://__DGX_LOOPBACK__:'+('18113' if SITE.get('has_key') else '18111')+'/v1/chat/completions'
+ return station_relay.url(bool(SITE.get('has_key')))
 
 def canary(key='glm'):
  """Explicit UI test action only. Never called automatically by status or enable."""
@@ -122,7 +128,7 @@ def canary(key='glm'):
   if stream:body['stream_options']={'include_usage':True}
   else:body.pop('stream_options',None)
   try:
-   p=subprocess.run(['/mnt/c/Windows/System32/curl.exe','-sS','--max-time','45','-H','Content-Type: application/json','-H','x-switchyard-origin: explicit-operator-canary','--data-binary','@-',transport_url()],input=json.dumps(body),capture_output=True,text=True,timeout=48,env={**os.environ,'WSL_INTEROP':'/run/WSL/1_interop'})
+   p=subprocess.run(station_relay.curl()+['--max-time','45','-H','Content-Type: application/json','-H','x-switchyard-origin: explicit-operator-canary','--data-binary','@-',transport_url()],input=json.dumps(body),capture_output=True,text=True,timeout=48)
    if p.returncode:raise RuntimeError('Transport error')
    if stream:
     objects=[json.loads(line[6:]) for line in p.stdout.splitlines() if line.startswith('data: ') and line.strip()!='data: [DONE]'];parts={}

@@ -1,4 +1,4 @@
-import re,hashlib
+import re,hashlib,hmac
 import scientific_views
 """Local Windows development adapter. Never contacts the DGX hosts."""
 import json,time,urllib.request,urllib.parse,urllib.error,threading,mimetypes,html
@@ -31,6 +31,18 @@ def guest_thumbnail(raw):
 import robotics_view
 
 class Handler(BaseHTTPRequestHandler):
+ def can_manage(self):
+  # Windows port forwarding can make LAN peers look local to WSL.
+  # After enrollment only the authenticated gateway holds the shared proof.
+  path=R/'private-routing'/'operator-gateway'
+  try:
+   expected=path.read_bytes().strip()
+  except FileNotFoundError:
+   return self.client_address[0] in ('__DGX_LOOPBACK__','::1') and self.headers.get('Host','').split(':')[0] in ('__DGX_LOOPBACK__','localhost')
+  except OSError:
+   return False
+  proof=self.headers.get('X-Station-Operator','').encode()
+  return len(expected)==64 and hmac.compare_digest(expected,proof)
  def log_message(self,*args):pass
  def send(self,data,status=200,mime='application/json'):
   raw=data if isinstance(data,bytes) else json.dumps(data).encode()
@@ -95,7 +107,9 @@ class Handler(BaseHTTPRequestHandler):
   finally:upstream.close()
  def do_HEAD(self):self.do_GET()
  def do_GET(self):
-  if self.path.startswith('/grafana/'):return self.grafana()
+  if self.path.startswith('/grafana/'):
+   if not self.can_manage():return self.send({'error':'Operator sign-in required'},401)
+   return self.grafana()
   if self.headers.get('Host','').split(':')[0] not in ('localhost','__DGX_LOOPBACK__',*read(R/'config/network.json',{}).get('allowed_hosts',[])):return self.send({'error':'Loopback host required'},403)
   if analysis_proxy.handle(self):return
   u=urllib.parse.urlsplit(self.path);p=u.path
@@ -186,7 +200,7 @@ class Handler(BaseHTTPRequestHandler):
     if p=='/fusion-live/latest.json':return self.send({'worker':'ubuntu-05','page_sha256':sha,'entrypoint':'/fusion-live/'+sha+'.html','source':'station','pair_id':pair.get('pair_id')})
     if p=='/fusion-live/'+sha+'.html':return self.send(raw,mime='text/html')
    return self.send({'error':'No current Fusion experiment matches this request'},404)
-  if p=='/api/work/control':return self.send({'phase':'paused' if (R/'state/PAUSE').exists() else 'running','can_manage':True,'busy':False,'message':'Workers paused' if (R/'state/PAUSE').exists() else 'Local worker supervisors active','errors':[]})
+  if p=='/api/work/control':return self.send({'phase':'paused' if (R/'state/PAUSE').exists() else 'running','can_manage':self.can_manage(),'busy':False,'message':'Workers paused' if (R/'state/PAUSE').exists() else 'Local worker supervisors active','errors':[]})
   if p=='/api/factory-live':return self.proxy(13108)
   if p=='/result-preview.html' and not has_local_preview and urllib.parse.parse_qs(u.query).get('agent')==['windows-01']:
    return self.send({'error':'Waiting for the current factory publication'},404)
@@ -204,7 +218,7 @@ class Handler(BaseHTTPRequestHandler):
    try:cfd_live=0<=time.time()-cfd_frame.stat().st_mtime<25
    except OSError:cfd_live=False
    cfd_active='cfd-01' in active_workers
-   roster=roster+[{'id':'cfd-01','title':'Airfoil CFD Lab','task':'NACA 0012 external aerodynamics'}]
+   roster=[w for w in roster if w['id']!='ubuntu-06']+[{'id':'cfd-01','title':'Airfoil CFD Lab','task':'NACA 0012 external aerodynamics'}]
    cfd_observed=read(Path('/mnt/c/tools/cfd-pilot/live/worker.json'),{})
    fresh=0<=time.time()-cfd_observed.get('at',0)<45
    apps=[]
@@ -223,9 +237,10 @@ class Handler(BaseHTTPRequestHandler):
    except (BrokenPipeError,ConnectionResetError):pass
    return
   if p=='/api/switchyard-overview':return self.send(spark_metrics.overview(float(urllib.parse.parse_qs(u.query).get('after',['0'])[0])))
-  if p=='/api/telemetry':return self.send({'telemetryReset':spark_metrics.reset(),'can_manage':True})
-  if p=='/api/quality':return self.send(spark_metrics.quality())
-  if p in ('/api/routing','/api/routing-view'):return self.send(external_routing.status())
+  if p=='/api/telemetry':return self.send({'telemetryReset':spark_metrics.reset(),'can_manage':self.can_manage()})
+  if p=='/api/quality':return self.send({**spark_metrics.quality(),'can_manage':self.can_manage()})
+  if p=='/api/routing' and not self.can_manage():return self.send({'error':'Operator sign-in required'},401)
+  if p in ('/api/routing','/api/routing-view'):return self.send({**external_routing.status(),'can_manage':self.can_manage()})
   if p.startswith(('/api/output-status','/api/work','/api/agents/','/api/artifacts/','/api/preview/','/api/lab-view/','/api/card-image/','/viewer/')):return self.proxy(13107)
   if p=='/api/metrics':
    data=spark_metrics.snapshot()
@@ -242,6 +257,7 @@ class Handler(BaseHTTPRequestHandler):
   if not file.is_relative_to(WEB.resolve()) or not file.is_file():return self.send({'error':'Not found'},404)
   self.send(file.read_bytes(),mime=mimetypes.guess_type(str(file))[0] or 'application/octet-stream')
  def do_POST(self):
+  if not self.can_manage():return self.send({'error':'Operator sign-in required'},401)
   if self.path.startswith('/grafana/'):return self.grafana()
   if self.path.startswith('/analysis/retrieval/'):
    if self.headers.get('Host','').split(':')[0] not in ('localhost','__DGX_LOOPBACK__',*read(R/'config/network.json',{}).get('allowed_hosts',[])):return self.send({'error':'Unrecognized host'},403)

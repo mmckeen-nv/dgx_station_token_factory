@@ -27,3 +27,7 @@ deployment.json
 *.iso
 *.vhd
 *.pth
+operator.sqlite3*
+*-operator-password.txt
+operator-proof.caddy
+operator-gateway

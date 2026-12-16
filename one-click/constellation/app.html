@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-station="@platform@">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Token Factory · Constellation</title>
+<style>/*STYLE*/</style>
+<header>
+<div class="brand"><svg width="35" height="36" viewBox="0 0 36 36" fill="currentColor"><path d="m18 1 17 9-17 9L1 10zM1 15l17 9 17-9v5l-17 9-17-9z"/><path d="m1 24 17 9 17-9v3l-17 9L1 27z" opacity=".62"/></svg>Token Factory</div>
+<nav><button class="active" data-icon="nodes">Constellation</button><button data-icon="route">Switchyard</button><button data-icon="chart">Telemetry</button><a id="grafana" target="_blank" rel="noopener" href="/grafana/d/@platform@-swarm/@platform@-station-swarm-telemetry" title="Open Station telemetry in Grafana" aria-label="Grafana (opens in a new tab)"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 1 8.8-11M20 14c0 4-3.6 7-8 7a7 7 0 1 1 7-7 5 5 0 1 1-5-5m-2 4a1.5 1.5 0 1 0 2 2M5 6 2 5l.5 4M9 3 8 1l5 1m3 2 4-1-1.5 4"/></svg>Grafana<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 10 10 2M3 2h7v7"/></svg></a></nav>
+<div class="machine"><i data-icon="cpu"></i>DGX Station<span>@host@</span></div>
+<button id="external" class="ext" role="switch" aria-checked="false" aria-label="External inference" disabled><i data-icon="cloud"></i><span>External inference</span><em></em></button>
+<button class="tool" id="asideBtn" data-icon="side" aria-label="Toggle agent fleet" title="Toggle agent fleet"></button>
+</header>
+<div role="status" id="feedback" hidden></div><main>
+<section id="map">
+<div class="topbar">
+<div class="anchor"><button id="group" class="glass"></button><div class="pop" id="groups" hidden></div></div>
+<div class="righttools"><button class="glass" id="replay" title="Pause animation"><span id="playIcon"></span><span id="replaytxt">Connecting</span><time></time></button><button class="glass tool" id="full" title="Focus view" aria-label="Focus view" data-icon="full"></button></div></div>
+<div id="universe">
+<canvas id="space"></canvas>
+<div id="stars"></div>
+<button id="hub" title="Inspect local telemetry"><span>@model@</span><small>Local model</small></button>
+<button id="cloudHub" hidden aria-label="NVIDIA Cloud · view Switchyard" title="See hosted routes in Switchyard"><i data-icon="cloud"></i><strong>NVIDIA Cloud</strong><span></span></button>
+</div>
+<div class="lower"><div class="key"><span>Requests</span><span>Responses</span></div><div id="zoom" class="glass"><button data-icon="minus" title="Zoom out" aria-label="Zoom out"></button><button id="scale" title="Reset view">100%</button><button data-icon="plus" title="Zoom in" aria-label="Zoom in"></button></div></div>
+<div id="other" hidden></div>
+</section>
+<div id="meters"></div>
+</main>
+<div id="scrim"></div>
+<aside>
+<div class="asidehead"><h2>Agent fleet <b>30</b></h2><button id="closeRail" class="tool" data-icon="x" aria-label="Close fleet"></button></div>
+<div class="row"><label class="search"><i data-icon="search"></i><input type="search" id="query" placeholder="Find an agent" aria-label="Find an agent"><kbd>⌘ K</kbd></label><div class="anchor"><button class="tool glass" id="filter" title="Filter status" data-icon="filter" aria-label="Filter status"></button><div class="pop" id="filters" hidden></div></div></div>
+<div id="list"></div>
+<div id="counts"></div>
+</aside>
+<dialog id="worker-output-dialog" aria-labelledby="worker-title">
+<header><strong id="worker-title"></strong><div id="views"><button>Agent</button><button>Split view</button><button>Project</button></div><button class="close-output">Back to constellation</button></header>
+<div class="worker-panes">
+<section class="harness-pane"><h2>Agent session</h2><div class="screen"><div class="notice" role="status"></div></div></section>
+<section class="project-pane"><h2>Current project</h2><div class="screen"><div class="notice" role="status"></div></div></section>
+</div></dialog>
+<script src="/live-work.js"></script>
+<script>/*DATA*/</script>
+<script>/*APP*/</script>
+</html>

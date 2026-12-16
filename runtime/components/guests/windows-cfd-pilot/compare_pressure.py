@@ -7,7 +7,7 @@ import textwrap
 from pathlib import Path
 
 from paraview import servermanager, simple as pv
-from vtkmodules.vtkCommonDataModel import vtkCellTypes, vtkCellTypeUtilities
+from vtkmodules.vtkCommonDataModel import vtkCellTypes
 # ParaView can also run this file from its Python Shell, with a project directory on sys.path.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from solve_summary import caption as result_caption, read_result
@@ -63,8 +63,16 @@ def main():
         field.UpdatePipeline()
         grid = servermanager.Fetch(field)
         types = vtkCellTypes()
-        grid.GetDistinctCellTypes(types)
-        if not any(vtkCellTypeUtilities.GetDimension(types.GetCellType(i)) == 2 for i in range(types.GetNumberOfTypes())):
+        if hasattr(grid, 'GetDistinctCellTypes'):
+            from vtkmodules.vtkCommonDataModel import vtkCellTypeUtilities
+            grid.GetDistinctCellTypes(types)
+            planar = any(vtkCellTypeUtilities.GetDimension(types.GetCellType(i)) == 2 for i in range(types.GetNumberOfTypes()))
+        else:
+            # ParaView 5.13 on Linux uses the earlier VTK API. Accept the
+            # linear triangle, polygon, pixel and quadrilateral cells from SU2.
+            grid.GetCellTypes(types)
+            planar = any(types.GetCellType(i) in (5, 7, 8, 9) for i in range(types.GetNumberOfTypes()))
+        if not planar:
             raise ValueError('Expected a 2D fluid volume. A surface trace cannot show the surrounding pressure field.')
     quantity = None
     for name, label in [('Pressure_Coefficient', 'Pressure coefficient (Cp)'), ('Pressure', 'Static pressure (Pa)')]:
@@ -140,6 +148,10 @@ def main():
         view.CameraParallelScale=1.2
         outline_info={"source":str(outline),"points":count,"sha256":sha(outline)}
     pv.SaveState(str(state))
+    if sys.platform == 'linux':
+        layout.SetSize(1600, 900)
+        pv.SaveScreenshot(str(state.with_suffix('.pending.png')), layout, ImageResolution=[1600, 900])
+        state.with_suffix('.pending.png').replace(state.with_suffix('.png'))
     state.with_suffix('.json').write_text(json.dumps({'fields': evidence, 'quantity':name, 'sharedRange':[low, high], 'outline':outline_info, 'presentationVersion':2}, indent=2))
 if __name__ == '__main__':
     main()

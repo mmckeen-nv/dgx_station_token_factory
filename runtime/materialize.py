@@ -79,9 +79,29 @@ def entries(platform):
         path=HERE/platform/rel
         if not path.exists():
             path=HERE/'shared'/rel
+        # Linux and WSL mount the same solver sources under different roots.
+        if platform=='windows' and rel.parts[:2] == ('opt','lab-tools') and not path.exists():
+            path=HERE/'shared/work'/Path(*rel.parts[2:])
         if platform=='windows' and rel.parts[0]=='work':
             rel=Path('srv/source/snapshot')/rel
         yield path,rel
+        if 'fusion-pulse-lab/presentation/' in name and rel.name in ('equilibrium_orbits.py','render_live.py'):
+            yield path,rel.parent.parent/'coupling/presentation'/rel.name
+    if platform == 'windows':
+        yield HERE/'shared/work/flint-beam-routing-20261027/swarm_pacing.py', Path('opt/swarm_pacing.py')
+    if platform == 'linux':
+        for name in ('compare_pressure.py','check_mesh.py','solve_summary.py','media-manifest.json'):
+            yield HERE/'components/guests/windows-cfd-pilot'/name, Path('work/airfoil-lab/tools')/name
+    labs = HERE/'components/field-labs'
+    supervisor = 'opt' if platform == 'windows' else 'work/autonomous-fleet-20261027'
+    yield labs/'field.py', Path('work/fleet-project-work-20261027/field_baseline.py')
+    yield labs/'field_assignment.py', Path(supervisor)/'field_assignment.py'
+    if platform == 'windows':
+        for name in ('field.py','field.html'):
+            yield labs/name, Path('opt/lab-tools/field-labs')/name
+    # When staged as a standalone city-radio toolkit the sealers are siblings.
+    yield (HERE/'components/labs/6g-network-planning-20261208/seal_placement.py',
+           Path('components/labs/6g-city-propagation-20261119/source/seal_placement.py'))
     for path in components(platform):
         yield path,path.relative_to(HERE)
 

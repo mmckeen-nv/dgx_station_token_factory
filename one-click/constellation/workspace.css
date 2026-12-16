@@ -1,0 +1,60 @@
+#beamHub{position:absolute;transform:translate(-50%,-50%);display:grid;align-content:center;justify-items:center;font-weight:610;z-index:4;text-shadow:0 1px 9px #04160d;border-radius:50%}
+#beamHub small{font-size:.58em;color:#b5daff;text-transform:uppercase;letter-spacing:.1em}
+#hub,#cloudHub{z-index:4}
+#worker-output-dialog{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:0;background:#09111a;color:var(--t);overflow:hidden}
+#worker-output-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+#worker-output-dialog header{height:56px;gap:14px;padding:0 18px}
+#worker-title{margin-right:auto;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#views{display:flex;border-radius:9px;background:#1a2531;padding:3px}
+#views button,.close-output{padding:7px 12px;font-size:13px;border-radius:6px;color:#aec0d0}
+#views .chosen{background:#364557;color:white}
+.close-output{border:1px solid #537043;color:#d8fab8;background:#1a2a22}
+.worker-panes{display:grid;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px;background:#314155}
+.worker-panes section{display:flex;flex-direction:column;min-width:0;min-height:0;background:#0b131e}
+.worker-panes h2{padding:8px 15px;margin:0;font-size:12px;font-weight:550;color:#bdd0e2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:none}
+.project-pane h2{color:#99ead1}
+.screen{position:relative;flex:1;min-height:0;overflow:hidden}
+.screen iframe,.notice{position:absolute;inset:0;width:100%;height:100%;border:none;background:#0c151f;color-scheme:normal}
+.notice{display:grid;place-items:center;color:#adc3d6;font-size:14px;text-align:center;padding:24px}
+.notice:empty,[data-view="0"] .project-pane,[data-view="2"] .harness-pane{display:none}
+#worker-output-dialog:not([data-view="1"]) .worker-panes{grid-template-columns:minmax(0,1fr)}
+.work-source{padding:5px 14px;color:#a4b4c9;font-size:12px}
+.work-source summary{cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.work-source pre{max-height:18dvh;overflow:auto;white-space:pre-wrap;word-break:break-word;background:#070d13;padding:10px;font-size:12px;color:#d1e1ee}
+@media(max-width:800px){
+#worker-output-dialog header{padding:0 5px;gap:5px;height:48px}
+#views button,.close-output{padding:6px;font-size:11px}
+#worker-title{font-size:13px}
+#worker-output-dialog[data-view="1"] .worker-panes{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr 1fr}
+}
+
+#operator-access{color:#adbfce;font-size:12px;padding:6px 9px;border:1px solid #344759;border-radius:6px}
+#counts{flex-wrap:wrap;gap:2px 10px;height:auto;min-height:44px;padding:6px}
+
+.screen iframe[data-loading]{visibility:hidden;pointer-events:none}
+.notice{white-space:pre-line;line-height:1.9}
+body.focus #worker-output-dialog header{display:flex}
+#views,.close-output{flex-shrink:0;white-space:nowrap}
+@media(max-width:535px){
+ #worker-output-dialog header{flex-wrap:wrap;height:auto;min-height:64px;padding:6px}
+ #worker-title{width:100%;text-align:center}
+ .close-output{margin-left:auto}
+}
+/* Keep the map on the flexible row even while the header is hidden. */
+body>main{grid-column:1;grid-row:2;min-width:0}
+html[data-station=windows] .metric{flex:1 1 0;width:auto;min-width:0;padding-inline:clamp(8px,1.1vw,22px);gap:7px}
+html[data-station=windows] .metric .spark{min-width:0;flex:1;max-width:110px}
+html[data-station=windows] .metric b{font-size:clamp(18px,1.55vw,31px)}
+@media(min-width:761px) and (max-width:1220px){html[data-station=windows] .metric .spark{display:none}}
+@media(max-width:760px){
+ html[data-station=windows] #meters{grid-template-columns:repeat(6,minmax(0,1fr))}
+ html[data-station=windows] .metric{grid-column:span 2;justify-content:center}
+ html[data-station=windows] .metric:nth-child(n+4){grid-column:span 3}
+ html[data-station=windows] .metric small{font-size:11px}
+ html[data-station=windows] .metric b{font-size:16px}
+ html[data-station=windows] .metric .spark{display:none}
+}
+@media(min-width:850px){#other:not(.routing){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:min-content;column-gap:4%}#other:not(.routing)>:is(h1,p){grid-column:1/-1}}
+
+.work-source pre{margin:6px 0;max-height:min(15dvh,132px);line-height:1.45}
+.work-source .changed{background:#175046;color:#dcfff4}

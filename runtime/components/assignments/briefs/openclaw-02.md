@@ -1,3 +1,7 @@
+## Reproduction check for this workload
+
+The supervisor runs Python unittest discovery on tests/test_research.py from the active deliverable directory, with src on the import path. Standalone pytest functions are invisible to this runner. On a continuation with that failure, fix discovery first. Keep your actual assertions and tested behavior. Use unittest.TestCase methods named test_* and rerun the same discovery locally. At least three meaningful, non-skipped checks must pass. Refresh any changed source hashes in the experiment, publish the current project and let the supervisor verify it. Never edit a host receipt or relax checks.
+
 ## How to do substantial work
 Choose a sustained project from the brief, state the decision it supports and formulate falsifiable questions. Author RESEARCH_PLAN.md before running new experiments: assumptions, data/units/provenance, proposed approach and alternatives, expected failure modes, resource budget, and numerical/empirical acceptance tolerances with rationale. Choose and implement methods yourself. Do not treat a supplied screenshot or animation as target physics. Work across fresh-turn budgets on the SAME unresolved milestone. A script is a tool you author to execute an experiment, not a prewritten answer you rerun to manufacture activity.
 

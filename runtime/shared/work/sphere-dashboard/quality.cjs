@@ -9,7 +9,7 @@ function counts(c){
 function qualityView(s){
  if(s.schema_version!==1||!s.by_model||!s.by_agent||!s.updated_at)throw Error('Invalid quality metrics');
  const beamKey='reflection/Beam-1.0-501B-A23B-NVFP4';
- const hosted={glm:'nvidia/zai-org/glm-5.3',kimi:'nvidia/moonshotai/kimi-k2.6',deepseek:'nvidia/deepseek-ai/deepseek-v4-pro',nemotron:'nvidia/nvidia/nemotron-3-ultra',glm_flash:'nvidia/zai-org/glm-5.3-flash'};
+ const hosted={glm:'nvidia/zai-org/glm-5.3',kimi:'nvidia/moonshotai/kimi-k2.6',deepseek:'nvidia/deepseek-ai/deepseek-v4-pro',nemotron:'nvidia/nvidia/nemotron-3-ultra',glm_flash:'nvidia/zai-org/glm-5.3-flash',gpt_oss:'nvidia/openai/gpt-oss-120b'};
  const labels={atlas:'Knowledge & retrieval',fieldbox:'Mechanical & CAD',scheduler:'Scheduling & experiments',workshop:'Applications & data'};
  const taskTypes=Object.keys(labels).map(project=>{
   const agents=Object.values(s.by_agent).filter(a=>a.project===project);

@@ -1,0 +1,10 @@
+[Unit]
+Description=Hermes Airfoil CFD Lab
+After=network-online.target
+[Service]
+ExecStart=/usr/bin/python3 -u %h/work/airfoil-lab/serve.py
+ExecStopPost=-/usr/bin/docker stop -t 8 station-airfoil
+Restart=always
+RestartSec=15
+[Install]
+WantedBy=default.target

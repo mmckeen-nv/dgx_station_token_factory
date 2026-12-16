@@ -8,14 +8,15 @@ URL='__DGX_CLOUD_ORIGIN__/v1/chat/completions'
 MODEL='nvidia/zai-org/glm-5.3'
 MODELS={
  'glm':{'key':'glm','label':'GLM 5.3','id':MODEL,'context_window':524288,'provider_max_input_tokens':1048576,'provider_max_output_tokens':131072},
- 'glm_flash':{'key':'glm_flash','label':'GLM 5.3 Flash','id':'nvidia/zai-org/glm-5.3-flash','context_window':524288,'provider_max_input_tokens':1048576,'provider_max_output_tokens':131072},
+ 'gpt_oss':{'key':'gpt_oss','label':'GPT-OSS 120B','id':'nvidia/openai/gpt-oss-120b','context_window':131072,'provider_max_input_tokens':131072,'provider_max_output_tokens':131072},
  'kimi':{'key':'kimi','label':'Kimi K2.6','id':'nvidia/moonshotai/kimi-k2.6','context_window':262144,'provider_max_input_tokens':262144,'provider_max_output_tokens':131072},
  'deepseek':{'key':'deepseek','label':'DeepSeek V4 Pro','id':'nvidia/deepseek-ai/deepseek-v4-pro','context_window':524288,'provider_max_input_tokens':1048576,'provider_max_output_tokens':384000},
  'nemotron':{'key':'nemotron','label':'Nemotron 3 Ultra','id':'nvidia/nvidia/nemotron-3-ultra','context_window':524288,'provider_max_input_tokens':1048576,'provider_max_output_tokens':32768}}
 for model in MODELS.values():model.update(max_concurrency=30,max_output_tokens=32768,context_source='Authenticated NVIDIA /v1/models; configured total includes output reserve')
+MODELS['gpt_oss'].update(max_output_tokens=8192)
 MODELS['kimi'].update(max_output_tokens=8192,output_limit_evidence='8192 accepted; 16384 and 32768 returned provider404 despite catalog metadata')
 for key,model in MODELS.items():
- model.update(supports_vision=key in ('glm','glm_flash','kimi'),input_modalities=['text','image'] if key in ('glm','glm_flash','kimi') else ['text'])
+ model.update(supports_vision=key in ('glm','kimi'),input_modalities=['text','image'] if key in ('glm','kimi') else ['text'])
 DEFAULT={'revision':0,'enabled':False,'mode':'escalations','max_concurrency':30,'timeout_seconds':180,'overflow_enabled':False}
 class NoRedirect(urllib.request.HTTPRedirectHandler):
  def redirect_request(self,*args,**kwargs):return None

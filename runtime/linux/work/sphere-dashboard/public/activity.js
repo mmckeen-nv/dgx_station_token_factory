@@ -39,7 +39,7 @@ window.swarmActivity=(()=>{
   const fresh=Date.now()-fleetAt<12000,vmWorkers=workers.filter(w=>w.viewKind==='vm-desktop');
   const summary=document.createElement('div');summary.className='activity-fleet-total';summary.textContent=fresh?workers.length+' workers · '+vmWorkers.length+' VMs':'Fleet status unavailable';summary.title='System Status includes sandbox agents, Ubuntu VM agents and Windows VM agents. Running agents are not necessarily making inference requests.';el('activity-status').append(summary);
   for(const [prefix,label,vm] of [['hermes','Hermes',false],['openclaw','OpenClaw',false],['opencode','OpenCode',false],['ubuntu','Ubuntu VMs',true],['windows','Windows VMs',true]]){
-   const group=workers.filter(w=>w.id.startsWith(prefix+'-')),reported=group.filter(w=>!w.telemetryStale&&w.status!=='delayed'),active=reported.filter(w=>w.active_requests>0).length,running=reported.filter(w=>w.status==='working').length;
+   const group=workers.filter(w=>w.id.startsWith(prefix+'-')||(prefix==='hermes'&&w.id==='cfd-01')),reported=group.filter(w=>!w.telemetryStale&&w.status!=='delayed'),active=reported.filter(w=>w.active_requests>0).length,running=reported.filter(w=>w.status==='working').length;
    const pending=reported.filter(w=>w.requests>0&&!w.active_requests).length,checking=reported.filter(w=>w.status==='checking').length,between=reported.some(w=>w.status==='thinking');
    const row=document.createElement('div');row.className='activity-runtime';row.dataset.group=prefix;
    const name=document.createElement('span');name.textContent=label;

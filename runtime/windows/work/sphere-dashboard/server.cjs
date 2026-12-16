@@ -143,7 +143,7 @@ function createServer() {
     const agent=url.searchParams.get('agent');if(!/^hermes-\d{2}$/.test(agent||'')){res.writeHead(400);res.end();return;}
     const r=await fetch(SOURCE+'/api/agent-feed?agent='+encodeURIComponent(agent),{signal:AbortSignal.timeout(10000)});res.writeHead(r.status,{'Content-Type':'application/json'});res.end(await r.text());return;
    }
-   const file={'/cluster-preview':'cluster-preview.html','/cluster-preview.css':'cluster-preview.css','/cluster-preview.js':'cluster-preview.js','/':'index.html','/silent.js':'silent.js','/activity.js':'activity.js','/quality.js':'quality.js','/sphere.js':'sphere.js','/traffic.js':'traffic.js','/slingshot.js':'slingshot.js','/native-activity.js':'native-activity.js','/sphere.css':'sphere.css'}[url.pathname];
+   const file={'/cluster-preview':'cluster-preview.html','/cluster-preview.css':'cluster-preview.css','/cluster-preview.js':'cluster-preview.js','/':'index.html','/silent.js':'silent.js','/activity.js':'activity.js','/quality.js':'quality.js','/traffic.js':'traffic.js','/slingshot.js':'slingshot.js','/native-activity.js':'native-activity.js'}[url.pathname];
    if(!file){res.writeHead(404);res.end();return;}
    res.setHeader('Content-Type',file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html');res.end(await fs.readFile(path.join(ROOT,file)));
   }catch(e){res.writeHead(503,{'Content-Type':'application/json'});res.end(JSON.stringify({error:'Live fleet unavailable',detail:e.message}));}

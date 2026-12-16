@@ -52,6 +52,21 @@ def geometry_fingerprint(document):
     return signature.digest()
 
 
+def changed_design(doc, folder, master):
+    # A worker can save in place. Compare the geometry to the immutable
+    # original, never to the very file that the worker just saved.
+    if not master.is_file() or doc.samefile(master) or not doc.resolve().is_relative_to(folder.resolve()):
+        return False
+    fingerprint = geometry_fingerprint(doc)
+    if fingerprint == geometry_fingerprint(master):
+        return False
+    for name in ("Cliff-House-working.FCStd", "Cliff-House-work.FCStd"):
+        seed = folder / name
+        if seed.is_file() and not doc.samefile(seed) and fingerprint == geometry_fingerprint(seed):
+            return False
+    return True
+
+
 def solver_finished(field, allow_legacy=False):
     info = record(field.parent / "solver-receipt.json")
     if info.get("exitCode") == 0:
@@ -98,8 +113,8 @@ def native_evidence(kind, folder, project, appdata):
             since_save = [p for p in entries if doc.stat().st_mtime <= p.stat().st_mtime <= path.stat().st_mtime]
             if not any(re.search(r"(?:App|FreeCAD)\.closeDocument\s*\(", p.with_suffix(".py").read_text(encoding="utf-8-sig")) and (record(p).get("ok") or (p == path and opened)) for p in since_save):
                 continue
-            inputs = [Path("C:/AEC/cliff_house_FREECAD_MASTER.FCStd"), folder/"Cliff-House-working.FCStd", folder/"Cliff-House-work.FCStd"]
-            if doc in inputs or any(geometry_fingerprint(doc) == geometry_fingerprint(seed) for seed in inputs if seed.is_file()):
+            master = Path("C:/AEC/cliff_house_FREECAD_MASTER.FCStd")
+            if not changed_design(doc, folder, master):
                 continue
             # Verify a worker-authored measurement was returned in the native UI for this document.
             newer = [p for p in entries if p.stat().st_mtime >= path.stat().st_mtime]

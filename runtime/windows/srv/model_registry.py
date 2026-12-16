@@ -1,7 +1,7 @@
 """Live local model identity and health, separately checked for each backend."""
 import json,time,tomllib,urllib.request,subprocess
 from pathlib import Path
-import external_routing
+import external_routing,station_relay
 R=Path(__file__).resolve().parent
 # This is the same deployment flag that gates the Qwen systemd service.
 GLM_DEDICATED = Path('__DGX_OPT_ROOT__/staging/glm53-mtp/glm-dedicated')
@@ -9,7 +9,7 @@ LOCAL_SLOTS = {'glm': 'flint', 'qwen': 'beam'}
 _cached=(0,{})
 def get(url):
  try:
-  if ':18111/' in url:return json.loads(subprocess.check_output(['/mnt/c/Windows/System32/curl.exe','-sf','--max-time','2',url])) or {'status':'ok'}
+  if ':18111/' in url:return json.loads(subprocess.check_output(station_relay.curl()+['-f','--max-time','2',station_relay.url(path='/health')])) or {'status':'ok'}
   with urllib.request.urlopen(url,timeout=2) as r:return json.loads(r.read() or b'{}') or {'status':'ok'}
  except Exception:return {}
 def snapshot():

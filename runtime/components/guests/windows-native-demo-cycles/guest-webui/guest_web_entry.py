@@ -48,7 +48,7 @@ def enter():
     except (OSError, TypeError, ValueError, KeyError, sqlite3.Error):
         pass
     return HTMLResponse('<!doctype html><meta charset=utf-8><meta http-equiv=refresh content=3>'
-                        '<title>Hermes worker</title><p>Waiting for the next native worker session…</p>',
+                        '<meta name="color-scheme" content="dark"><title>Between runs</title><style>body{margin:0;background:#0c151f;color:#dbe9f7;display:grid;place-items:center;height:100dvh;font:15px system-ui}</style><p>Connecting to the next Hermes session…</p>',
                         status_code=503, headers={"Cache-Control":"no-store","Retry-After":"3"})
 
 

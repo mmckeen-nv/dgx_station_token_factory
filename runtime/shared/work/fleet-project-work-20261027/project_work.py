@@ -26,7 +26,7 @@ Publish ALL user-viewable work beneath deliverables/TASK/. Required common files
 - evidence.json: {{"scenarios":[{{"case_id":"v01","evidence":{{...}}}},...]}} covering EVERY supplied scenario. Each nested evidence follows the project schema above; CAD nested evidence includes units, outer_x/outer_y, base_height=35, assembled_height=38, interior_x/interior_y and clearance_review. Compute using actual inputs.
 - result.json: current task ID, findings and artifact paths; progress.json with completed work and next action.
 Also retain findings.md for Hermes or workflow.json for OpenClaw. Those role receipts do not replace the common deliverables.
-All outputs are visible to the user as drafts as you save them. Publish no secrets, credentials or private environment files. HTML previews are isolated and may not access the network. Include source and static assets locally. Use actual OpenSCAD exports for CAD; do not substitute text named .stl or a fake render. Completion requires independent host checks of the full project release. Continue the SAME project across fresh 24-call budgets until it passes.'''}
+All outputs are visible to the user as drafts as you save them. Publish no secrets, credentials or private environment files. HTML previews are isolated and may not access the network. Include source and static assets locally. Use actual OpenSCAD exports for CAD; do not substitute text named .stl or a fake render. Completion requires independent host checks of the full project release. Continue the same project until validation passes. Save checkpoints as you go.'''}
 
 def mesh_bounds(path):
  raw=path.read_bytes()

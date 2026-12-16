@@ -53,6 +53,9 @@ def seed_files(ident, workspace, rows):
     brief = BASE / 'briefs' / (ident + '.md')
     if brief.is_file():
         files.append((brief, Path('inputs/STANDING-BRIEF.md')))
+    if any('components/field-labs' in side['sources'] for side in rows[ident]['platforms'].values()):
+        for name in ('field.py', 'field.html'):
+            files.append((BASE.parent/'field-labs'/name, Path('inputs/field-labs')/name))
     if group:
         files.append((brief, Path('inputs/PROJECT.md')))
     for src, rel in files:

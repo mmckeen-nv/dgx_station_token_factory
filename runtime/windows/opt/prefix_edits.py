@@ -10,7 +10,8 @@ EDIT_GUIDANCE = (
     "When modifying existing source, read the relevant lines and use your available edit or patch "
     "tool for the smallest complete change. If a new revision file is required, copy the preceding "
     "version locally and patch the copy. For shell-only edits, check the expected text before replacing it. "
-    "Reuse prior reads while valid; inspect changed ranges, diffs, and relevant test output. "
+    "Reuse prior reads while valid. For large logs and files, search first and read bounded sections. "
+    "Inspect changed ranges, diffs, and relevant test output. "
     "Create new files or regenerate native CAD, simulation and build outputs when required. "
     "Run the assignment's checks and inspect the resulting change before reporting success."
 )
@@ -28,7 +29,10 @@ EDITORS = {'apply_patch', 'edit', 'patch', 'edit_file', 'write', 'write_file', '
 def stable_commission(content, worker):
     if not isinstance(content, str) or not content.startswith(f'You are {worker}, the '):
         return content
-    ident, sep, rest = content.partition(IDENTITY_END)
+    # The cycle supervisor appends live completion instructions. Authenticate
+    # only the fixed commission and preserve the whole variable suffix verbatim.
+    base, marker_run, run = content.partition("\nCurrent workload run ")
+    ident, sep, rest = base.partition(IDENTITY_END)
     if not sep:
         return content
     turns = list(TURN.finditer(rest))
@@ -44,10 +48,64 @@ def stable_commission(content, worker):
     signature_text = fixed.replace(marker, "with worker='sample', task='job-900001'")
     if hashlib.sha256(signature_text.encode()).hexdigest() != COMMISSION_HASH:
         return content
-    return fixed + '\n' + ident + ' worker. This is turn ' + turn[1] + '.'
+    return fixed + '\n' + ident + ' worker. This is turn ' + turn[1] + '.' + marker_run + run
+
+
+def compact_repeated_reads(body):
+    """Reuse exact read results within one prompt, retaining every tool exchange."""
+    messages = body.get("messages")
+    if not isinstance(messages, list):
+        return 0, 0
+    reads, first = {}, {}
+    count = saved = 0
+    current = len(messages)
+    while current and isinstance(messages[current-1], dict) and messages[current-1].get("role") == "tool":
+        current -= 1
+    for i, msg in enumerate(messages[:current]):
+        if not isinstance(msg, dict):
+            continue
+        if msg.get("role") == "assistant":
+            for call in msg.get("tool_calls") or []:
+                if not isinstance(call, dict) or not isinstance(call.get("function"), dict):
+                    continue
+                fn = call["function"]
+                cid = call.get("id")
+                if not isinstance(cid, str) or not cid:
+                    continue
+                reads.pop(cid, None)
+                if str(fn.get("name")).lower() in ("read", "read_file", "readfile", "view_file", "get_file_contents"):
+                    reads[cid] = (fn["name"], str(fn.get("arguments", "")))
+        if msg.get("role") != "tool" or msg.get("is_error") or msg.get("isError") or msg.get("error"):
+            continue
+        cid, text = msg.get("tool_call_id"), msg.get("content")
+        # Some clients use OpenAI text parts, even for a single file.
+        block = None
+        if isinstance(text, list) and len(text)==1 and isinstance(text[0], dict) and text[0].get("type")=="text":
+            block, text = text[0], text[0].get("text")
+        if not isinstance(cid, str) or cid not in reads or not isinstance(text, str) or len(text) < 2048:
+            continue
+        key = (reads[cid], text)
+        if key not in first:
+            first[key] = cid
+            continue
+        # The first copy is still in this exact model input. Keep the current
+        # result verbatim, and never abbreviate images, errors or command output.
+        if first[key] == cid:
+            continue
+        marker = f"[Identical read result. Full content in earlier tool response {first[key]}.]"
+        messages[i] = {**msg, "content": [{**block, "text": marker}] if block else marker}
+        count += 1
+        saved += len(text) - len(marker)
+    return count, saved
 
 
 def prepare(worker, body):
+    count, saved = compact_repeated_reads(body)
+    return {**_prepare_tools(worker, body), "prepared": True,
+            "repeated_reads": count, "saved_chars": saved}
+
+
+def _prepare_tools(worker, body):
     tools = body.get('tools')
     if not isinstance(tools, list) or not tools:
         return {}

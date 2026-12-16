@@ -213,7 +213,12 @@ async function refresh(){
    else applyPublication(incoming);
   }else{pendingPublication=null;$('updateNotice').hidden=true;}
   $('error').classList.remove('visible');
- }catch(e){$('error').textContent=e.message;$('error').classList.add('visible');if(!artifactId){$('loading').hidden=true;$('publication').textContent='Awaiting a usable worker publication';}}
+ }catch(e){
+  if(!artifactId&&dashboardRoute){
+   location.replace('/result-preview.html?solver=current&interactive=1');
+   return;
+  }
+  $('error').textContent=e.message;$('error').classList.add('visible');if(!artifactId){$('loading').hidden=true;$('publication').textContent='Awaiting a usable worker publication';}}
  finally{setTimeout(refresh,20000);}
 }
 playState();refresh();requestAnimationFrame(animate);

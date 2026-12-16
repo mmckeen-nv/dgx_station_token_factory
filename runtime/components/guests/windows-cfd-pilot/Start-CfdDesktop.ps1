@@ -13,6 +13,10 @@ model:
   base_url: http://__DGX_CFD_GATEWAY__:39118/v1
   api_key: "${OPENAI_API_KEY}"
   context_length: 131072
+agent:
+  max_turns: 0
+approvals:
+  mode: "off"
 loops:
   max_ticks: 0
 terminal:

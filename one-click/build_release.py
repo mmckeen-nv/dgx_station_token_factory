@@ -2,14 +2,15 @@
 import argparse
 import hashlib
 import io
+import json
 from pathlib import Path
 import zipfile
 
 BASE = Path(__file__).resolve().parent
 DOC = BASE.parent/'agent_deploy.md'
-COMMON = ['enroll_fleet.py','fleet_options.py','launch.py','commission.py','rehearsal.py','artifact_service.py','fleet_verify.py',
+COMMON = ['install_runtime.py','release_check.py','verify_access.py','checks/installation.py','enroll_fleet.py','fleet_options.py','launch.py','commission.py','rehearsal.py','artifact_service.py','fleet_verify.py',
           'viewer/result-preview.html','viewer/result-preview.css','checks/workloads.py','checks/fleet_setup.py']
-WINDOWS = ['Hosted-Switchyard.ps1','Start-Hosted.ps1','Fleet-Options.ps1','Deploy-Windows.ps1','Windows-Fleet.ps1','Windows-Driver.ps1','checks/windows_driver.ps1','Build-Windows.ps1','Bootstrap.cs']
+WINDOWS = ['Station-Relay.ps1','Windows-Enrollment.ps1','checks/windows_enrollment.ps1','Hosted-Switchyard.ps1','Start-Hosted.ps1','Fleet-Options.ps1','Deploy-Windows.ps1','Windows-Fleet.ps1','Windows-Driver.ps1','checks/windows_driver.ps1','Build-Windows.ps1','Bootstrap.cs']
 LINUX = ['linux_install.py','deploy-swarm-linux','configure.py']
 
 
@@ -35,6 +36,10 @@ def archive(platform, program):
         files['__main__.py'] = (BASE/'linux_bootstrap.py').read_bytes()
     else:
         files['Deploy-Swarm-Windows.exe'] = program.read_bytes()
+    hashes = {name:hashlib.sha256(data).hexdigest() for name,data in sorted(files.items())}
+    lock = dict(schema=1,platform=platform,files=hashes,
+                release=hashlib.sha256(json.dumps(hashes,sort_keys=True).encode()).hexdigest())
+    files['release-lock.json']=json.dumps(lock,indent=2).encode()
     with zipfile.ZipFile(stream,'w',compression=zipfile.ZIP_DEFLATED) as out:
         for name,data in sorted(files.items()):
             info = zipfile.ZipInfo(name,(2026,1,1,0,0,0))
@@ -50,11 +55,14 @@ def main():
     args = parser.parse_args()
     args.out.mkdir(parents=True,exist_ok=True)
     checks = []
+    archives = {}
     for platform,name in [('windows','Deploy-Swarm-Windows.zip'),('linux','deploy-swarm-linux.run')]:
         data=archive(platform,args.windows_exe)
+        archives[name]=data
+    for name,data in archives.items():
         path=args.out/name
         path.write_bytes(data)
-        if platform=='linux':
+        if name.endswith('.run'):
             path.chmod(0o755)
         checks.append(hashlib.sha256(data).hexdigest()+'  '+name)
     (args.out/'SHA256SUMS').write_text('\n'.join(checks)+'\n')

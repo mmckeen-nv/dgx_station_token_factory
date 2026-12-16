@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airfoil CFD Lab · ParaView</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#09141f;color:#ecf4f6;font:16px system-ui;display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh}header{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 20px;background:#102534}span{margin-left:auto;color:#a8d5c9}main{display:grid;place-items:center}img{width:100%;height:100%;min-height:0;object-fit:contain}p{padding:15px}</style>
+<header><strong>ParaView · NACA 0012</strong><span role="status">Connecting…</span></header>
+<main><p>Waiting for the first solved pressure field.</p></main>
+<script>
+let current;
+async function refresh(){
+ const label=document.querySelector('span');
+ try{
+  const res=await fetch('/airfoil/status',{cache:'no-store',signal:AbortSignal.timeout(4500)});
+  if(!res.ok)throw Error();
+  const {status,fieldVersion}=await res.json();
+  label.textContent='Hermes · '+status+(fieldVersion?' · Rendered '+new Date(fieldVersion).toLocaleTimeString():'');
+  if(fieldVersion && current!==fieldVersion){
+   const image=new Image();
+   image.alt='ParaView pressure field from SU2';
+   image.src='/airfoil/pressure.png?v='+fieldVersion;
+   await image.decode();
+   document.querySelector('main').replaceChildren(image);
+   current=fieldVersion;
+  }
+ }catch{label.textContent='Reconnecting to the airfoil worker…';}
+ finally{setTimeout(refresh,document.hidden?15000:4000);}
+}
+refresh();
+</script></html>

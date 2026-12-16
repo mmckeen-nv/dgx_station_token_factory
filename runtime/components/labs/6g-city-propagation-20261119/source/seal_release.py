@@ -30,6 +30,10 @@ def seal(root):
  if root.parent!=JOBS_ROOT.resolve() or not root.name.startswith('job-'):raise ValueError('Seal only this worker owned job folder')
  p=safe(root,'experiment.json');e=json.loads(p.read_text())
  if e.get('worker')!='opencode-05' or e.get('task')!=root.name:raise ValueError('Correct your experiment identity first')
+ plan_file=root/'network-plan/plan.json'
+ if plan_file.is_file() and isinstance(json.loads(safe(root,'network-plan/plan.json').read_bytes()).get('placement_study'),dict):
+  from seal_placement import seal as seal_current_placement
+  return seal_current_placement(root,e,safe,normalize_checks)
  for k in ['question','substantive_change','assumptions','limitations','city','baseline','candidate']:
   if not e.get(k):raise ValueError('Worker must supply experiment.'+k)
  city=safe(root,e['city']);city_hash=digest(city);configs={}

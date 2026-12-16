@@ -1,0 +1,23 @@
+#!/bin/bash
+set -eu
+usage() { echo 'Usage: /lab/show /absolute/baseline.vtu [/absolute/candidate.vtu]. For a new comparison supply both solved fields.'; }
+case "${1:-}" in -h|--help) usage; exit 0;; esac
+(( $# == 1 || $# == 2 )) && [[ -r "$1" ]] && { (( $# == 1 )) || [[ -r "$2" ]]; } || { usage >&2; exit 2; }
+# Re-showing the identical baseline during a new turn should keep its comparison.
+if [ "$#" = 1 ] && [ -f /workspace/pressure.json ] && python3 - "$1" <<'PY'
+import hashlib, json, sys
+from pathlib import Path
+try:
+    fields = json.loads(Path('/workspace/pressure.json').read_text())['fields']
+    if len(fields) != 2 or not all(Path('/workspace/pressure.'+ext).is_file() for ext in ('png','pvsm')):
+        sys.exit(1)
+    with open(sys.argv[1], 'rb') as source:
+        sys.exit(0 if hashlib.sha256(source.read()).hexdigest() == fields[0]['sha256'] else 1)
+except (OSError, KeyError, ValueError, TypeError):
+    sys.exit(1)
+PY
+then
+    echo 'This baseline is already displayed with the last candidate. Supply both fields to update the comparison.'
+    exit 0
+fi
+timeout --kill-after=10s 90s xvfb-run -a pvpython /lab/compare_pressure.py /workspace/pressure.pvsm "$@"

@@ -173,7 +173,7 @@ async function localPublication(){
 }
 async function publication(){
  if(!dashboardRoute)return localPublication();
- const response=await fetch('/api/work/windows-06/job-000000',{cache:'no-store'});if(!response.ok)throw Error('The worker publication is temporarily unavailable.');
+ const response=await fetch('/api/work/windows-06/job-900001',{cache:'no-store'});if(!response.ok)throw Error('The worker publication is temporarily unavailable.');
  const task=await response.json(),files=task.artifacts||[],manifestFile=publishedFile(files,'plasma-current.json',false);
  if(!manifestFile){
   const file=publishedFile(files,'diffusion_2d_anisotropic.json'),solver=publishedFile(files,'diffusion_2d_anisotropic.py',false);
@@ -213,7 +213,12 @@ async function refresh(){
    else applyPublication(incoming);
   }else{pendingPublication=null;$('updateNotice').hidden=true;}
   $('error').classList.remove('visible');
- }catch(e){$('error').textContent=e.message;$('error').classList.add('visible');if(!artifactId){$('loading').hidden=true;$('publication').textContent='Awaiting a usable worker publication';}}
+ }catch(e){
+  if(!artifactId&&dashboardRoute){
+   location.replace('/result-preview.html?solver=current&interactive=1');
+   return;
+  }
+  $('error').textContent=e.message;$('error').classList.add('visible');if(!artifactId){$('loading').hidden=true;$('publication').textContent='Awaiting a usable worker publication';}}
  finally{setTimeout(refresh,20000);}
 }
 playState();refresh();requestAnimationFrame(animate);

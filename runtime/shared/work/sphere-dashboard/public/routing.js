@@ -1,5 +1,5 @@
 (()=>{
- const el=id=>document.getElementById(id),stage=el('universe'),keys=['glm','glm_flash','kimi','deepseek','nemotron'],names={glm:'GLM 5.3',glm_flash:'GLM 5.3 Flash',kimi:'Kimi K2.6',deepseek:'DeepSeek v4 Pro',nemotron:'Nemotron 3 Ultra'},short={glm:'GLM',glm_flash:'GLM',kimi:'Kimi',deepseek:'DeepSeek',nemotron:'Nemotron'},colors={request:'#6edbff',result:'#ff8caa',reasoning:'#c190ff',tool:'#ffcb72',output:'#58e7b0'};
+ const el=id=>document.getElementById(id),stage=el('universe'),keys=['glm',window.ModelCatalog?.gpt_oss?'gpt_oss':'glm_flash','kimi','deepseek','nemotron'],names={glm:'GLM 5.3',gpt_oss:'GPT-OSS 120B',glm_flash:'GLM 5.3 Flash',kimi:'Kimi K2.6',deepseek:'DeepSeek v4 Pro',nemotron:'Nemotron 3 Ultra'},short={glm:'GLM',gpt_oss:'GPT-OSS',glm_flash:'GLM',kimi:'Kimi',deepseek:'DeepSeek',nemotron:'Nemotron'},colors={request:'#6edbff',result:'#ff8caa',reasoning:'#c190ff',tool:'#ffcb72',output:'#58e7b0'};
  let publicPolicy=null;addEventListener('switchyard-policy-state',e=>publicPolicy=e.detail);
  let externalEnabled=false;
  let current=null,busy=false,opened=false,closing=false,selected='glm',yaw=.2,pitch=-.13,turn=0,lastAt=0,drag=null,lastInteraction=performance.now(),transition=null;
@@ -97,6 +97,11 @@ function stopWaiting(message) {
  renderControls();
 }
 function waitForLogin(openLogin) {
+ if (!legacyLocal) {
+  stopWaiting('Open the operator dashboard to change routing.');
+  if (openLogin) location.assign(login.href);
+  return;
+ }
  loginUntil ||= Date.now() + 180000;
  if (current) current = {...current, can_manage:false};
  feedback('Sign in to finish turning external inference ' + (desired ? 'on.' : 'off.'));
@@ -177,8 +182,17 @@ async function action(type, options) {
   void refresh(true);
  }
 }
-const loginAddress = new URL('/login', location.href);
-loginAddress.port = ['__DGX_LOOPBACK__','localhost','[::1]'].includes(loginAddress.hostname) ? '13000' : '3000';
+const loginAddress = new URL('/', location.href);
+const legacyLocal = ['__DGX_LOOPBACK__','localhost','[::1]'].includes(loginAddress.hostname);
+if (legacyLocal) {
+ loginAddress.port = '13000';
+ loginAddress.pathname = '/login';
+} else {
+ loginAddress.protocol = 'https:';
+ loginAddress.port = document.querySelector('meta[name="operator-port"]')?.content || '24400';
+ login.target = '_self';
+ login.textContent = 'Operator sign in';
+}
 login.href = loginAddress.href;
 master.onchange = () => {
  if (loginUntil) { stopWaiting('Routing change canceled.'); return; }
@@ -219,7 +233,7 @@ renderControls();
  function sphere(node,model,now){const enabled=current?current.config.enabled&&model.enabled:publicPolicy?.externalEnabled&&publicPolicy.models?.find(m=>m.key===model.key)?.enabled,alpha=enabled?1:.5,pulse=pulses.get(model.key),strength=pulse?Math.max(0,1-(now-pulse.at)/600):0,r=node.r;ctx.save();ctx.translate(node.x,node.y);const gradient=ctx.createRadialGradient(-r*.3,-r*.35,0,0,0,r);gradient.addColorStop(0,enabled?'#264766':'#243540');gradient.addColorStop(.65,enabled?'#10283e':'#14202b');gradient.addColorStop(1,enabled?'#081725':'#283b4b');ctx.globalAlpha=alpha;ctx.fillStyle=gradient;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();
   if(strength){ctx.shadowColor=colors[pulse.kind];ctx.shadowBlur=20*strength;ctx.strokeStyle=colors[pulse.kind];ctx.globalAlpha=strength;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,r+2,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;}
   const tris=frameMesh;
-  for(const tri of tris){ctx.beginPath();tri.points.forEach((p,i)=>i?ctx.lineTo(p.x*r,p.y*r):ctx.moveTo(p.x*r,p.y*r));ctx.closePath();ctx.globalAlpha=alpha*(.035+tri.z*.07);ctx.fillStyle=strength?colors[pulse.kind]:'#96baf1';ctx.fill();ctx.strokeStyle='#b4c9ff';ctx.globalAlpha=alpha*(.25+tri.z*.38);ctx.lineWidth=.55;ctx.stroke();}ctx.globalAlpha=alpha;ctx.fillStyle='#e2edff';ctx.textAlign='center';ctx.font='600 '+(model.key==='nemotron'?15:model.key==='deepseek'?17:23)+'px "NVIDIA Sans",sans-serif';ctx.fillText(short[model.key],0,2);ctx.font='8px "NVIDIA Sans",sans-serif';ctx.fillStyle='#b3c8e6';ctx.fillText(current?.provider_preset==='custom'?'':model.key==='glm'?'5.3':model.key==='glm_flash'?'5.3 FLASH':model.key==='kimi'?'K2.6':model.key==='deepseek'?'V4 PRO':'3 ULTRA',0,19);ctx.restore();
+  for(const tri of tris){ctx.beginPath();tri.points.forEach((p,i)=>i?ctx.lineTo(p.x*r,p.y*r):ctx.moveTo(p.x*r,p.y*r));ctx.closePath();ctx.globalAlpha=alpha*(.035+tri.z*.07);ctx.fillStyle=strength?colors[pulse.kind]:'#96baf1';ctx.fill();ctx.strokeStyle='#b4c9ff';ctx.globalAlpha=alpha*(.25+tri.z*.38);ctx.lineWidth=.55;ctx.stroke();}ctx.globalAlpha=alpha;ctx.fillStyle='#e2edff';ctx.textAlign='center';ctx.font='600 '+(model.key==='nemotron'?15:model.key==='deepseek'?17:23)+'px "NVIDIA Sans",sans-serif';ctx.fillText(short[model.key],0,2);ctx.font='8px "NVIDIA Sans",sans-serif';ctx.fillStyle='#b3c8e6';ctx.fillText(current?.provider_preset==='custom'?'':model.key==='glm'?'5.3':model.key==='gpt_oss'?'120B':model.key==='glm_flash'?'5.3 FLASH':model.key==='kimi'?'K2.6':model.key==='deepseek'?'V4 PRO':'3 ULTRA',0,19);ctx.restore();
  }
  function cube(now,c){const angle=yaw*.35+turn*.4,p=.26+pitch*.3,verts=[];for(const z of[-1,1])for(const y of[-1,1])for(const x of[-1,1]){const v=CloudMotion.rotate({x:x*61,y:y*61,z:z*61},angle,p);verts.push({x:c.x+v.x,y:c.y+v.y,z:v.z});}const faces=[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]].map(ids=>({ids,z:ids.reduce((n,i)=>n+verts[i].z,0)/4})).sort((a,b)=>a.z-b.z),pulse=dgxPulse,strength=pulse?Math.max(0,1-(now-pulse.at)/650):0;
   for(const face of faces){ctx.beginPath();face.ids.forEach((i,j)=>j?ctx.lineTo(verts[i].x,verts[i].y):ctx.moveTo(verts[i].x,verts[i].y));ctx.closePath();ctx.fillStyle='rgba(110,180,195,.025)';ctx.fill();ctx.strokeStyle=strength?colors[pulse.kind]:'rgba(169,219,220,'+(face.z>0?.42:.16)+')';ctx.globalAlpha=strength?Math.max(.35,strength):1;ctx.lineWidth=.8;ctx.stroke();}ctx.globalAlpha=1;
@@ -238,7 +252,7 @@ renderControls();
  function draw(now){requestAnimationFrame(draw);if(document.hidden){lastAt=now;return;}const delta=lastAt?Math.min(.05,(now-lastAt)/1000):0;lastAt=now;for(let i=packets.length-1;i>=0;i--){const p=packets[i];if(p.direction==='out'&&now-p.at>p.duration+150||p.direction==='in'&&(p.session.releaseAt!==undefined&&now>p.session.releaseAt||p.session.complete&&now-p.at>3500))packets.splice(i,1);}if(!opened)return;const paused=stage.classList.contains('motion-paused')||reduced();const idle=window.OrbitalMotion?.idleFor()??now-lastInteraction;if(!paused&&!drag&&idle>=10000){const ramp=Math.min(1,(idle-10000)/1200);turn+=delta*.024*ramp*ramp*(3-2*ramp);}ctx.clearRect(0,0,W,H);const frame=cloudFrame();layout=CloudMotion.constellation(W,frame.height,yaw,pitch,turn,keys.length).map(n=>({...n,r:n.r*1.32,y:n.y+frame.top}));const key=yaw+':'+pitch+':'+turn;if(key!==meshKey){meshKey=key;frameMesh=mesh.map(tri=>tri.map(p=>CloudMotion.rotate(p,yaw+turn*.4,pitch))).map(points=>({points,z:points.reduce((s,p)=>s+p.z,0)/3})).filter(t=>t.z>0).sort((a,b)=>a.z-b.z);}const c=frame.center,all=models(),nodes=layout.map((n,i)=>({...n,key:keys[i]}));
   for(const n of nodes){ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.quadraticCurveTo((c.x+n.x)/2+15,(c.y+n.y)/2-15,n.x,n.y);ctx.strokeStyle='#7096d326';ctx.lineWidth=.7;ctx.stroke();}
   for(const n of nodes.filter(n=>n.z<0).sort((a,b)=>a.z-b.z))sphere(n,all.find(m=>m.key===n.key),now);cube(now,c);for(const n of nodes.filter(n=>n.z>=0).sort((a,b)=>a.z-b.z))sphere(n,all.find(m=>m.key===n.key),now);
-  for(const n of nodes){const label=labels.get(n.key);label.style.transform=`translate(${n.x}px,${n.y+n.r+16}px)`;label.style.opacity=String(.5+(n.depth+1)*.25);const spec=window.ModelCatalog[n.key];label.firstChild.textContent=names[n.key]+(spec.total?' · '+spec.total:'');label.lastChild.textContent=spec.active?spec.active+' active parameters':(spec.total?'Total parameters':(all.find(m=>m.key===n.key)?.id||''));label.title=spec.source;}
+  for(const n of nodes){const label=labels.get(n.key);label.style.transform=`translate(${n.x}px,${n.y+n.r+16}px)`;label.style.opacity=String(.5+(n.depth+1)*.25);const spec=window.ModelCatalog[n.key];label.firstChild.textContent=(n.key==='gpt_oss'&&spec.total?'GPT-OSS':names[n.key])+(spec.total?' · '+spec.total:'');label.lastChild.textContent=spec.active?spec.active+' active parameters':(spec.total?'Total parameters':(all.find(m=>m.key===n.key)?.id||''));label.title=spec.source;}
   centerLabel.style.transform=`translate(${c.x}px,${c.y+97}px)`;
   if(!paused)for(const p of packets){const n=nodes.find(n=>n.key===p.session.model);if(n)packet(p,now,n,c,nodes);}for(let i=packets.length-1;i>=0;i--){const p=packets[i];if(p.direction==='out'&&now-p.at>p.duration+150||p.direction==='in'&&(p.session.releaseAt!==undefined&&now>p.session.releaseAt||p.session.complete&&now-p.at>3500))packets.splice(i,1);}ctx.globalAlpha=1;
  }

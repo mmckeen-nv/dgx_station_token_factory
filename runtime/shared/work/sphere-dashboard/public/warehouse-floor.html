@@ -1,0 +1,307 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warehouse Robotics · Dispatch floor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08141e;color:#edf5fb;font:14px/1.4 system-ui,sans-serif;--line:#243c4d;--mint:#75efd1}
+main{max-width:1480px;margin:auto;padding:clamp(12px,2vw,25px)}
+.flex,header,.toolbar,.modes,.transport,.progress{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.toolbar,.progress{justify-content:space-between}
+small,#run{font:600 11px/1.45 ui-monospace,monospace;letter-spacing:.08em;color:#8faec2}
+h1{font-weight:650;font-size:clamp(22px,4vw,36px);letter-spacing:-.045em;margin:1px 0}
+#state{color:var(--mint);font-size:13px}#state:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px}
+button,select{font:inherit;font-size:13px;background:#132535;color:#cfe4f0;cursor:pointer;border:1px solid #325066;border-radius:6px;padding:7px 12px}
+button:hover,button:focus-visible{border-color:var(--mint)}button[aria-pressed=true]{background:#173c41;color:var(--mint);border-color:#30877f}button:disabled{opacity:.48;cursor:default}
+.modes{gap:4px}#hint{font-size:12px;color:#a0bacd}
+.toolbar{margin:14px 0 10px}.stage{border:1px solid var(--line);background:radial-gradient(ellipse at 50% 45%,#22394b,#091722 78%);border-radius:12px;overflow:hidden}
+#view{position:relative;height:clamp(300px,min(64vw,51vh),720px);overflow:hidden}canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+#tags{pointer-events:none;position:absolute;inset:0;overflow:hidden}.tag{position:absolute;font:600 11px/1.1 ui-monospace,monospace;padding:4px 6px;background:#06131edf;border:1px solid #57758c;color:#d5e5ef;border-radius:5px;transform:translate(-50%,-100%);white-space:nowrap}
+#cam{position:absolute;right:9px;top:9px;display:flex;gap:5px}#cam button{padding:5px 9px;background:#0c1b29e8}
+#legend{position:absolute;left:14px;top:12px;color:#b0c8d8;font-size:12px;max-width:55%}
+.transport{background:#0f2230;padding:10px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+input{flex:1;accent-color:var(--mint);min-width:80px;cursor:pointer}output{font:12px ui-monospace,monospace}
+#fleet{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0 16px}#fleet button{text-align:left;padding:10px;min-width:0;line-height:1.55;background:#0e202d;border:1px solid var(--line);border-top:3px solid var(--c)}
+#fleet button[aria-pressed=true]{border-color:var(--c)}b{font-weight:630}#fleet b{color:var(--c)}#fleet span{display:block;color:#f6f9ff;font-weight:550}#fleet em{font:12px system-ui;color:#99b6c8}
+#compare{display:grid;gap:9px;padding:0 2px}#compare div{display:grid;grid-template-columns:108px auto 104px;gap:10px;align-items:center;font-size:13px}#compare i{background:#213744;height:7px;border-radius:4px}#compare u{display:block;height:100%;border-radius:4px}#compare b{text-align:right;font-variant-numeric:tabular-nums}
+p{color:#a2bdcc;margin:10px 0}#error{color:#ffc983}#run{overflow-wrap:anywhere;display:block;letter-spacing:0;font-weight:400}#notice{position:absolute;inset:40% 10% auto;text-align:center;color:#abcfdd}
+@media(max-width:540px){#fleet{grid-template-columns:repeat(2,1fr)}button,select{padding:6px}#view{height:290px}.tag{font-size:10px}#hint{display:none}}
+</style>
+<main>
+<header><div><small>FULFILLMENT &nbsp; / &nbsp; PICK TO PACK</small><h1>Warehouse Robotics</h1></div><div id="state">Connecting to the worker…</div></header>
+<div class="toolbar"><div class="modes"><button id="plan" disabled>Agent plan</button><button id="base">Round robin</button></div><span id="hint">Drag to orbit · Scroll to zoom · Select a robot</span></div>
+<div class="stage"><div id="view"><canvas id="floor" aria-label="3D warehouse with four robot lanes and shared packing station"></canvas><div id="tags"></div><div id="legend"></div><div id="cam"><button id="top">Top</button><button id="reset">Fit</button></div><div id="notice">Reading the current dispatch…</div></div>
+<div class="transport"><button id="toggle">Pause</button><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Simulation time"><output id="time">0 s</output><select id="speed" aria-label="Replay speed"><option value="1">1×</option><option value="2">2×</option><option value="4" selected>4×</option><option value="8">8×</option></select></div></div>
+<div id="fleet"></div><div id="compare"></div>
+<p id="summary"></p><p id="error" role="status"></p><small id="run"></small>
+<p>Replay of 24 orders. Four private pick lanes feed one crossing and one packer. Travel runs at 1 m/s. Each unit takes 2 s to pick. Charging adds 26 s. The layout illustrates the recorded event times.</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),canvas=$('floor'),gl=canvas.getContext('webgl',{antialias:true,alpha:true});
+const hues=['#54d7ff','#ffc462','#70f2b1','#c4a3ff'],limit=(a,l,h)=>Math.max(l,Math.min(a,h)),lane=b=>(b-1.5)*3.15+.48;
+let report,mode='baseline',clock=0,playing=true,follow=-1,zoom=1,yaw=-.45,pitch=.83,panX=4.18,panZ=0;
+const tags=[],cards=[];
+function label(txt,color){
+ const tag=document.createElement('div');tag.className='tag';tag.textContent=txt;
+ if(color)tag.style.color=tag.style.borderColor=color;
+ $('tags').append(tag);tags.push(tag)
+}
+for(let i=0;i<4;i++){
+ label('R'+(i+1),hues[i]);
+ const card=document.createElement('button');card.style.setProperty('--c',hues[i]);
+ card.innerHTML='<b>R'+(i+1)+'</b><span>Waiting</span><em>Dock</em>';
+ card.onclick=()=>{follow=follow===i?-1:i;zoom=follow===-1?1:1.85};
+ $('fleet').append(card);cards.push(card)
+}
+label('PACK');label('CROSSING');
+const mesh=[],colors=new Map();
+function rgb(c){if(!colors.has(c)){let n=parseInt(c.slice(1),16);colors.set(c,[n>>16,(n>>8)&255,n&255])}return colors.get(c)}
+// Orthographic model in world coordinates. Batch solid geometry into one static
+// mesh plus a small stream of mobile units, cargo, gates and machine states.
+const faces=[[2,6,7,3,1],[0,2,3,1,.68],[4,5,7,6,.82],[0,4,6,2,.78],[1,3,7,5,.57]];
+function box(x,y,z,w,h,d,c){
+ const [r,g,b]=rgb(c);
+ for(const [a,v,k,j,l] of faces){
+  for(const i of [a,v,k,a,k,j])mesh.push(x+(i&1?w:-w)*.5,y+(i&2?h:-h)*.5,z+(i&4?d:-d)*.5,r*l/255,g*l/255,b*l/255)
+ }
+}
+function crate(x,y,z,c,s=.52){
+ box(x,y+.16,z,s,.32,.47,c);box(x,y+.324,z,.075,.012,.47,'#e7cc9d');box(x+.08,y+.22,z+.238,.17,.09,.008,'#faf1db')
+}
+const steel='#7497ab',dark='#1d3544',deck='#547080',ice='#c5dbe5',orange='#ffa452',mint='#72f4ba';
+function build(){
+ box(4.15,-.24,0,16.85,.46,13.7,'#344f61');box(4.15,-.022,0,16.65,.05,13.48,deck);
+ for(let i=-4;i<13;i++)box(i,.009,0,.017,.01,13.4,'#405c6e');
+ for(let i=-6;i<7;i++)box(4.15,.009,i,16.58,.01,.018,'#405c6e');
+ for(let b=0;b<4;b++){
+  const z=lane(b),rack=z-1.33,c=hues[b];
+  box(5.95,.024,z,11.85,.02,1.58,'#344d5e');
+  for(let side of [-1,1]){
+   box(5.95,.04,z+.77*side,11.8,.018,.039,c);
+   for(let i=0;i<12;i++)box(i+.47,.04,z+.36*side,.31,.013,.027,'#94acb8')
+  }
+  box(.27,.045,z,1.23,.08,1.42,dark);
+  for(let i=-2;i<=2;i++)box(.32+i*.2,.09,z,.065,.009,1,c);
+  box(.42,.42,rack,.61,.82,.5,dark);box(.42,.85,rack,.65,.055,.53,c);
+  box(6.45,.044,rack+.07,10.38,.08,1.34,'#2d4150');
+  for(let j=0;j<11;j++)for(let side of [-1,1])box(1.45+j,.84,rack+.42*side,.063,1.61,.067,steel);
+  for(let j=0;j<3;j++){
+   let y=.15+j*.52;
+   box(6.45,y,rack,10.13,.071,.96,'#e49a57');
+   for(let i=0;i<10;i++){
+    let x=1.95+i,n=i*73+b*11+j*23;
+    if(n%11===5)continue;
+    if(n%3===1)crate(x,y+.04,rack,'#bc8254',.76);
+    else{
+     let col=['#77919f','#91b5c5','#536d86','#c39a73','#517e8d'][n%5];
+     box(x,y+.22,rack,.81,.36,.7,col);box(x,y+.41,rack,.85,.04,.73,'#b5c4c9');
+     box(x,y+.27,rack+.36,.21,.075,.02,dark)
+    }
+    box(x,y,rack+.49,.16,.063,.02,ice)
+   }
+  }
+  for(const n of [-1,1])box(12.08,.28,z+n*.55,.14,.55,.14,orange)
+ }
+ // Shared merge and roller line.
+ for(const z of [-3.43,3.43])box(-.89,.17,z,.99,.28,6.38,dark);
+ for(let i=-26;i<=26;i++)box(-.89,.345,i*.246,.84,.085,.109,steel);
+ for(const x of [-1.36,-.42])box(x,.38,0,.046,.12,13.1,ice);
+ box(-2.17,.29,0,3.74,.56,1.32,dark);
+ for(let i=0;i<15;i++)box(-.42-i*.247,.58,0,.14,.072,1.21,steel);
+ for(let side of [-1,1]){
+  box(-2.72,.96,side*.64,.19,1.87,.13,orange);
+  box(-1.52,.77,side*.58,.1,.89,.1,ice);
+  for(let j=1;j<=3;j++){
+   const z=side*(j*1.46+1.45);
+   box(-2.99,.09,z,1.36,.18,1.31,'#a87a56');
+   for(let k=0;k<2;k++)for(let i=0;i<2;i++)for(let h=0;h<(j===2?2:3);h++)crate(-3.3+i*.62,.2+h*.34,z-.28+k*.56,'#d9a06a')
+  }
+ }
+ box(-2.72,1.89,0,.44,.18,1.49,ice);box(-2.72,1.74,0,.21,.19,.32,dark);
+ box(-1.52,1.26,0,.14,.1,1.28,steel);
+ for(let side of [-1,1])for(let i=0;i<17;i++)box(i-3.93,.05,side*6.62,.54,.06,.1,'#c1d5d9');
+}
+
+let program,permanent,stream;
+function prepare(){
+ if(!gl)return;
+ program=gl.createProgram();
+ function shader(kind,src){const s=gl.createShader(kind);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(program,s)}
+ shader(gl.VERTEX_SHADER,'attribute vec3 p,c;varying vec3 color;uniform vec3 right,up,nearby,center;void main(){vec3 v=p-center;gl_Position=vec4(dot(v,right),dot(v,up),dot(v,nearby),1.);color=c;}');
+ shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 color;void main(){gl_FragColor=vec4(color,1.);}');
+ gl.linkProgram(program);gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+ build();permanent=buffer();stream=gl.createBuffer();
+}
+function buffer(target){
+ const id=target||gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,id);
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mesh),target?gl.STREAM_DRAW:gl.STATIC_DRAW);
+ const n=mesh.length/6;mesh.length=0;return {id,n}
+}
+function paint(batch){
+ gl.bindBuffer(gl.ARRAY_BUFFER,batch.id);
+ for(let i=0;i<2;i++){
+  const a=gl.getAttribLocation(program,i?'c':'p');gl.vertexAttribPointer(a,3,gl.FLOAT,false,24,i*12);gl.enableVertexAttribArray(a)
+ }
+ gl.drawArrays(gl.TRIANGLES,0,batch.n)
+}
+function motion(orders,b,t){
+ const z=lane(b),route=orders.filter(o=>o.bot===b),o=route.find(v=>v.cross+2>t);
+ let x=.28,dz=0,status='Docked',carrying=false;
+ if(o&&t<o.start)status=o.charging&&t>=o.start-26?'Charging':'Docked';
+ if(o&&t>=o.start){
+  const elapsed=t-o.start,d=o.aisle+1,back=elapsed-d-2*o.qty;
+  if(elapsed<d){x+=elapsed;dz=-.26;status='Outbound'}
+  else if(back<0){x+=d;status='Picking';dz=-.29}
+  else if(t<o.cross){
+   x+=Math.max(-.04,d-back);dz=.25;carrying=true;status=back<d+2?'Returning':'Gate wait'
+  }else status='Handoff'
+ }
+ return {x,z:z+dz,o,b,status,carrying}
+}
+function robot(bot,t){
+ const {x,z,b,status,o,carrying}=bot,c=hues[b],light=status==='Charging'?mint:c;
+ box(x+.08,.103,z+.06,1.08,.02,.74,'#263b4a');
+ for(let i of [-1,1])for(let j of [-1,1])box(x+i*.31,.225,z+j*.315,.25,.25,.105,'#101e26');
+ box(x,.34,z,.94,.26,.63,c);box(x,.49,z,.87,.09,.59,'#e6f2f1');box(x,.56,z,.62,.06,.48,dark);
+ for(let s of [-1,1])box(x+s*.37,.55,z,.07,.05,.38,light);
+ box(x+.31,.64,z,.11,.18,.14,steel);box(x+.31,.75,z,.13,.07,.16,c);
+ if(status==='Picking'){
+  const f=(t-o.start-o.aisle-1)/(2*o.qty),arm=.68*Math.sin(Math.PI*f);
+  box(x,.61,z-arm*.5,.26,.08,arm+.02,orange);
+  box(o.aisle+.95,1.76,lane(b)-1.33,.88,.045,.92,c);
+  crate(x,.64,z-arm,c,.46)
+ }else if(carrying)crate(x,.6,z,'#f3b868',.5);
+ if(status==='Charging')for(let j=0;j<4;j++)box(x-.32+.2*j,.6,z,.14,.04,.35,(t%2)*2>j?mint:steel);
+}
+function render(){
+ const plan=report?.[mode]||{orders:[],score:0},orders=plan.orders,t=clock,bots=cards.map((_,i)=>motion(orders,i,t));
+ const done=orders.filter(o=>o.finish<=t).length,waiting=orders.filter(o=>o.cross+2<=t&&o.pack>t),gate=orders.find(o=>o.cross<=t&&o.cross+2>t),packer=orders.find(o=>o.pack<=t&&o.finish>t);
+ const w=canvas.clientWidth,h=canvas.clientHeight;if(w<1||h<1)return;
+ const ca=Math.cos(yaw),sa=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const extX=8.5*Math.abs(ca)+6.9*Math.abs(sa),extY=sp*(8.5*Math.abs(sa)+6.9*Math.abs(ca))+1.12*cp;
+ const size=.936*zoom*Math.min(w/(2*extX),h/(2*extY)),cx=bots[follow]?.x??panX,cz=bots[follow]?.z??panZ;
+ const right=[ca,0,-sa],up=[-sa*sp,cp,-ca*sp],near=[sa*cp,sp,ca*cp];
+ function pin(i,x,y,z){
+  const tag=tags[i],a=w*.5+size*((x-cx)*ca-(z-cz)*sa),b=h*.51-size*((y-.77)*cp-sp*((x-cx)*sa+(z-cz)*ca));
+  tag.hidden=a<18||b<22||a>w-18||b>h||(i>=4&&w<490)||(follow>=0&&i!==follow);
+  if(!tag.hidden){tag.style.left=a+'px';tag.style.top=b+'px'}
+ }
+ bots.forEach((bot,i)=>{
+  const {x,z,status,o}=bot,button=cards[i];
+  pin(i,x,1.12,z);
+  button.setAttribute('aria-pressed',follow===i);
+  const info=o?'#'+String(o.id+1).padStart(2,'0')+' · Bay '+o.aisle:report?'All picked':'Awaiting order';
+  if(button.children[1].textContent!==status)button.children[1].textContent=status;
+  if(button.children[2].textContent!==info)button.children[2].textContent=info;
+ });
+ pin(4,-3.3,2.9,-.4);pin(5,-.45,1,.6);
+ if(!tags[4].hidden&&!tags[5].hidden && Math.abs(parseFloat(tags[4].style.left)-parseFloat(tags[5].style.left))<72 && Math.abs(parseFloat(tags[4].style.top)-parseFloat(tags[5].style.top))<24){
+  tags[4].style.top=(parseFloat(tags[5].style.top)-27)+'px'
+ }
+ if(gl){
+  const d=Math.min(devicePixelRatio,2),W=Math.round(w*d),H=Math.round(h*d);
+  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+  gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const put=(name,v,k)=>gl.uniform3fv(gl.getUniformLocation(program,name),v.map(a=>a*k));
+  put('right',right,2*size/w);put('up',up,2*size/h);put('nearby',near,-1/28);put('center',[cx,.77,cz],1);
+  paint(permanent);bots.forEach(b=>robot(b,t));
+  if(gate){
+   const f=(t-gate.cross)/2;
+   crate(-.89-Math.max(0,f-.65)*2,.65,lane(gate.bot)*(1-Math.min(f/.65,1)),hues[gate.bot]);
+  }
+  box(-1.52,1.35,0,.17,.08,1.3,gate?orange:mint);
+  waiting.slice(0,8).forEach((o,i)=>crate(-1.94,.65+.35*Math.floor(i/2),i%2?.3:-.3,hues[o.bot],.46));
+  if(packer){
+   const f=(t-packer.pack)/(packer.finish-packer.pack);
+   crate(-2.42-.97*f,.64,0,f>.7?'#dca66c':hues[packer.bot]);
+   box(-2.72,1.05+.32*Math.cos(f*6.28),0,.06,.045,1.12,mint)
+  }
+  paint(buffer(stream))
+ }else{
+  // Retain a live projection if a browser blocks graphics acceleration.
+  const ctx=canvas.getContext('2d');if(ctx){
+   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+   ctx.clearRect(0,0,w,h);ctx.fillStyle=deck;ctx.fillRect(w*.09,h*.15,w*.84,h*.75);
+   bots.forEach(({b,x})=>{ctx.fillStyle=dark;ctx.fillRect(.2*w,h*(.23+.18*b),w*.68,h*.1);
+    ctx.fillStyle=hues[b];ctx.fillRect(w*(.2+x*.055),h*(.25+.18*b),w*.05,h*.06)})
+  }
+ }
+ if(!report)return;
+ $('legend').textContent=done+'/24 packed · '+waiting.length+' queued'+(packer?' · Packing #'+(packer.id+1):'');
+ $('time').textContent=Math.min(plan.score,Math.floor(clock))+' / '+plan.score+' s';
+ $('scrub').value=1000*clock/(plan.score+2);
+}
+function select(key){
+ if(!report?.[key])return;
+ mode=key;clock=Math.min(clock,report[mode].score);
+ $('base').setAttribute('aria-pressed',mode==='baseline');$('plan').setAttribute('aria-pressed',mode==='candidate');
+ $('plan').disabled=!report.candidate;
+ $('compare').replaceChildren();
+ const max=Math.max(report.baseline.score,report.candidate?.score||0);
+ for(let k of ['baseline','candidate']){
+  const item=report[k];if(!item)continue;
+  const line=document.createElement('div');line.innerHTML='<span></span><i><u></u></i><b></b>';
+  line.firstChild.textContent=k==='baseline'?'Round robin':'Agent plan';
+  line.querySelector('u').style.cssText='width:'+100*item.score/max+'%;background:'+(k==='baseline'?'#769aba':mint);
+  line.lastChild.textContent=item.score+' s';$('compare').append(line)
+ }
+ let note='Round robin is the starting schedule. The agent is building its C++ plan.';
+ if(report.candidate){
+  const delta=report.baseline.score-report.candidate.score;
+  note=delta?'The agent finishes this batch '+Math.abs(delta)+' s '+(delta>0?'earlier.':'later.'):'Both schedules finish together.';
+  if(report.runs?.length===6){
+   const mean=i=>(report.runs.reduce((s,r)=>s+r[i],0)/6).toFixed(1);
+   note+=' Six scenarios averaged '+mean(0)+' → '+mean(1)+' s.'
+  }
+ }
+ $('summary').textContent=note;$('error').textContent=report.error||'';render()
+}
+function fit(){yaw=-.45;pitch=.83;zoom=1;follow=-1}
+$('top').onclick=()=>{fit();yaw=0;pitch=1.56};$('reset').onclick=fit;
+$('base').onclick=()=>select('baseline');$('plan').onclick=()=>select('candidate');
+$('toggle').onclick=()=>{playing=!playing;$('toggle').textContent=playing?'Pause':'Play'};
+$('scrub').oninput=()=>{if(playing)$('toggle').click();clock=Number($('scrub').value)/1000*(report?.[mode].score+2||0);render()};
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){yaw+=e.movementX*.009;pitch=limit(pitch+e.movementY*.007,.31,1.56)}};
+canvas.onwheel=e=>{e.preventDefault();zoom=limit(zoom*Math.exp(-e.deltaY*.001),.65,3.25)};
+canvas.ondblclick=fit;
+let last=0;
+function animate(now){
+ if(!document.hidden&&now-last>=(report&&playing?32:100)){
+  const dt=Math.min(.18,(now-last)/1000);last=now;
+  if(playing&&report)clock=(clock+dt*Number($('speed').value))%(report[mode].score+2);
+  render()
+ }
+ requestAnimationFrame(animate)
+}
+prepare();requestAnimationFrame(animate);
+let loaded='',pending='',cycle='',sequence=0;
+function valid(plan){
+ return Number.isFinite(plan?.score)&&plan.score>0&&plan.orders?.length===24&&plan.orders.every(o=>
+ ['id','bot','aisle','qty','start','cross','pack','finish'].every(k=>Number.isFinite(o[k]))&&Number.isInteger(o.bot)&&o.bot>=0&&o.bot<4&&o.cross>=o.start+2*o.aisle+4+2*o.qty&&o.pack>=o.cross+2&&o.finish<=plan.score)
+}
+async function update(row){
+ if(!row||row.id!=='opencode-02')return;
+ const run=row.current_task+'/'+(row.run_started_at||'');
+ if(run!==cycle){cycle=run;loaded=pending='';report=null;clock=0;sequence++;$('notice').hidden=false;$('notice').textContent='Reading the new dispatch…';$('state').textContent='New order batch';$('legend').textContent='';$('run').textContent='';$('summary').textContent='';$('error').textContent='';$('compare').replaceChildren();tags.forEach(t=>t.hidden=true);cards.forEach(c=>{c.children[1].textContent='Waiting';c.children[2].textContent='Dock'});$('plan').disabled=true;if(gl)gl.clear(gl.COLOR_BUFFER_BIT)}
+ const file=[...(row.measurements||[]),...(row.current_files||[])].find(x=>x.path==='experiment.json'&&x.size<400000&&/^[a-f0-9]{64}$/.test(x.id));
+ if(!file){if(!report)$('notice').textContent='Waiting for the first measured route';return}
+ if(file.id===loaded||pending===file.id)return;
+ pending=file.id;const token=++sequence;
+ try{
+  const res=await fetch('/api/artifacts/'+file.id,{signal:AbortSignal.timeout(6000)});
+  if(!res.ok)throw Error('Dispatch not published');
+  const r=await res.json();if(token!==sequence)return;
+  if(r.worker!==row.id||r.task!==row.current_task||r.lab!=='warehouse'||!valid(r.baseline)||(r.candidate&&!valid(r.candidate)))throw Error('Incomplete schedule');
+  const newBatch=r.run!==report?.run;
+  const keepBase=report?.candidate&&mode==='baseline'&&!newBatch;
+  if(newBatch||(!report?.candidate&&r.candidate))clock=0;
+  report=r;loaded=file.id;$('notice').hidden=true;$('state').textContent=(r.stage==='Replay complete'?'Agent plan measured':r.stage)+' · replay';
+  $('run').textContent='Updated '+new Date(file.at).toLocaleTimeString()+' · '+r.source+(r.source_hash?' · '+r.source_hash.slice(0,9):'');
+  select(r.candidate&&!keepBase?'candidate':'baseline')
+ }catch(e){if(token===sequence)$('state').textContent='Waiting for a complete schedule'}
+ finally{if(token===sequence)pending=''}
+}
+async function poll(){try{const r=await fetch('/api/output-status',{cache:'no-store',signal:AbortSignal.timeout(5000)});if(r.ok)update((await r.json()).agents.find(a=>a.id==='opencode-02'))}catch{}}
+addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='live-lab-preview')update(e.data.output)});
+poll();if(parent===window)setInterval(poll,3000)
+</script></html>

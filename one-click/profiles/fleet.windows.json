@@ -5,7 +5,7 @@
   "root": "D:\\SwarmDeployment",
   "scientific_inputs": "public",
   "worker_state_root": "/var/lib/tokenfactory",
-  "distro": "",
+  "distro": "TokenFactory",
   "url": "",
   "wslImage": {
     "path": "D:\\SwarmMedia\\runtime-clean.tar",
@@ -19,7 +19,7 @@
     {
       "role": "aec",
       "name": "Constellation-AEC",
-      "switch": "Constellation-Internal",
+      "switch": "Constellation-AEC-Internal",
       "memoryGiB": 8,
       "cpus": 4,
       "image": {
@@ -30,7 +30,7 @@
     {
       "role": "cfd",
       "name": "Constellation-CFD",
-      "switch": "Constellation-Internal",
+      "switch": "Constellation-CFD-Internal",
       "memoryGiB": 8,
       "cpus": 4,
       "image": {
@@ -38,5 +38,6 @@
         "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
       }
     }
-  ]
+  ],
+  "verify_minutes": 90
 }

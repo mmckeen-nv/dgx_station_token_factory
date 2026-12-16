@@ -19,17 +19,22 @@ def release_admission(ticket):
 def recent_events(seconds):
  now=time.time()
  return [r for r in events() if now-seconds<r.get('at',0)<=now]
-def qwen_capacity(m,queues):
+def local_capacity(model,m,queues):
  # Called under admission_lock. Assigned tickets include queued requests and
  # requests still traversing the Windows Switchyard/HTTP path, not just GPU work.
- v=m[QWEN]
- assigned=sum(model==QWEN for model in admissions.values())
- running=v.get('running',0);waiting=v.get('waiting',0);queued=queues.get(QWEN,0)
+ v=m[model]
+ assigned=sum(target==model for target in admissions.values())
+ running=v.get('running',0);waiting=v.get('waiting',0);queued=queues.get(model,0)
  occupied=max(assigned,running+waiting+queued)
- slots=v.get('slots',SLOTS[QWEN]);kv=v.get('kv',0)
+ slots=v.get('slots',SLOTS[model]);kv=v.get('kv',0)
+ # One request can briefly wait while vLLM takes its next prefill batch.
+ # Count a backlog immediately, or one wait across two scheduler samples.
+ backlog=waiting>=2 or queued>=2 or (waiting and v.get('sustained_wait'))
+ pressure=('unhealthy' if not v.get('healthy') else 'slots' if occupied>=slots else
+           'kv' if kv>=.90 else 'queue' if backlog else None)
  return {'assigned':assigned,'running':running,'waiting':waiting,'queued':queued,
          'occupied':occupied,'slots':slots,'kv':kv,
-         'available':bool(v.get('healthy') and occupied<slots and kv<.90)}
+         'pressure':pressure,'available':pressure is None}
 def blocks(content):
  if content is None:return []
  if isinstance(content,str):return [{'type':'text','text':content}]
@@ -71,7 +76,8 @@ def metrics():
     avg=lambda key,default:sum(float(r[key]) for r in done if r.get(key) is not None)/max(1,sum(r.get(key) is not None for r in done)) if any(r.get(key) is not None for r in done) else default
     ttft=avg('time_to_first_token_s',1)
     itl=v.get('vllm:inter_token_latency_seconds_sum',.03)/max(1,v.get('vllm:inter_token_latency_seconds_count',1))
-    new[model]={'healthy':True,'ttft_s':ttft,'service_s':avg('duration_s',10),'itl_s':itl,'running':v.get('vllm:num_requests_running',0),'waiting':v.get('vllm:num_requests_waiting',0),'kv':v.get('vllm:kv_cache_usage_perc',0),'slots':SLOTS[model],'output_tokens':avg('completion_tokens',256)}
+    sustained=bool(v.get('vllm:num_requests_waiting',0) and cache.get(model,{}).get('waiting',0))
+    new[model]={'healthy':True,'sustained_wait':sustained,'ttft_s':ttft,'service_s':avg('duration_s',10),'itl_s':itl,'running':v.get('vllm:num_requests_running',0),'waiting':v.get('vllm:num_requests_waiting',0),'kv':v.get('vllm:kv_cache_usage_perc',0),'slots':SLOTS[model],'output_tokens':avg('completion_tokens',256)}
    except Exception:new[model]={'healthy':False,'slots':SLOTS[model]}
   cache=new;stamp=time.monotonic();return dict(cache)
 def context_fits(body,model):
@@ -80,7 +86,7 @@ def context_fits(body,model):
  query={k:body[k] for k in ('messages','tools') if k in body};query.update(model=model,add_generation_prompt=True)
  try:
   req=urllib.request.Request(f'http://__DGX_LOOPBACK__:{PORTS[model]}/tokenize',data=json.dumps(query).encode(),headers={'Content-Type':'application/json'})
-  result=json.loads(urllib.request.urlopen(req,timeout=5).read());return result['count']+min(body.get('max_tokens',body.get('max_completion_tokens',4096)) or 4096,8192)<=131072
+  result=json.loads(urllib.request.urlopen(req,timeout=5).read());return result['count']+min(body.get('max_tokens',body.get('max_completion_tokens',4096)) or 4096,8192)<=int(result.get("max_model_len") or 131072)
  except Exception:return False
 
 def choose(worker,body,queues,reserve=False):
@@ -90,7 +96,8 @@ def choose(worker,body,queues,reserve=False):
  # A quality escalation must not silently fall back to the weaker model to chase TPS.
  if hard:eligible=[k for k in eligible if k==GLM]
  scores={}
- lengths=sorted(r.get('completion_tokens',0) for r in recent_events(180)[-1000:] if r.get('kind')=='complete' and r.get('completion_tokens',0)>0)
+ history=recent_events(300)[-1000:]
+ lengths=sorted(r.get('completion_tokens',0) for r in history if r.get('kind')=='complete' and r.get('completion_tokens',0)>0)
  typical=lengths[len(lengths)//2] if lengths else 256
  expected=min(body.get('max_tokens',body.get('max_completion_tokens',512)) or 512,max(64,min(typical,1024)))
  for k in eligible:
@@ -98,52 +105,65 @@ def choose(worker,body,queues,reserve=False):
   if k==preferred:score*=.9
   if sessions.get(worker)==k:score*=.9
   scores[k]=score
- reason='difficulty' if hard else ('vision' if images else 'latency-load')
- external=False
- try:
-  import external_routing as ext
-  cfg=ext.load();external=cfg.get('enabled') is True
-  # External gate remains independent from local routing. Overflow is opt-in.
-  context_need=any(v['healthy'] for v in m.values()) and not eligible and not hard and not images
-  cloud_allowed=external and (ext.SITE.get("policy")=="provider-first" or hard or context_need or (cfg.get('overflow_enabled') and (not eligible or min(scores.values(),default=999)>20)))
-  if cloud_allowed:
+ import external_routing as ext
+ cfg=ext.load();external=cfg.get('enabled') is True
+ site=getattr(ext,'SITE',{})
+ provider_first=external and site.get('policy')=='provider-first'
+ overflow=external and cfg.get('overflow_enabled') is True
+ def admit(selected,reason,capacity):
+  # Called with admission_lock held. Reserve before the next worker checks.
+  ticket=uuid.uuid4().hex if reserve and selected in PORTS else None
+  if ticket:admissions[ticket]=selected
+  sessions[worker]=selected
+  return selected,{'policy':'switchyard-stage+local-capacity-v4','reason':reason,
+   'stage_preferred':preferred,'stage_evidence':evidence,'external_enabled':external,
+   'scores_seconds':{k:round(v,3) for k,v in scores.items()},'local_metrics':m,
+   'local_capacity':capacity,'qwen_capacity':capacity[QWEN],'admission_id':ticket}
+ def local_choice(capacity):
+  return next((k for k in (QWEN,GLM) if k in eligible and capacity[k]['available']),None)
+ # A long generation estimate is not evidence of local saturation.
+ # Keep ordinary calls local without polling hosted models on the fast path.
+ with admission_lock:
+  capacity={k:local_capacity(k,m,queues) for k in PORTS}
+  local=local_choice(capacity)
+  if local and not provider_first and not (external and hard):
+   return admit(local,'vision' if images else 'difficulty' if hard else 'local-first',capacity)
+ if provider_first or (external and hard) or overflow:
+   request_bytes=len(json.dumps(body).encode())
    for c in ext.model_status(cfg):
     if not c.get('enabled') or not c.get('available') or c['active']>=c['max_concurrency']:continue
     if images and not c.get('supports_vision'):continue
-    ident=c['id'];recent=[r for r in recent_events(300)[-1000:] if r.get('served_model')==ident]
+    ident=c['id'];recent=[r for r in history if r.get('served_model')==ident]
     if any(r['kind']=='end' and r['at']>time.time()-30 for r in recent):continue
     done=[r for r in recent if r['kind']=='complete'][-20:];service=sum(r['duration_s'] for r in done)/len(done) if done else 15
-    score=service*(1+queues.get(ident,0)/2)
+    # Each hosted model has two dispatch threads. Include both in-flight
+    # and queued calls so a fast sample does not create a long hidden queue.
+    pending=c['active']+queues.get(ident,0)
+    if ident=='nvidia/openai/gpt-oss-120b' and pending>=2:continue
+    score=service*(1+pending/2)
     # A cloud candidate must fit provider context; do not truncate a request.
-    if len(json.dumps(body).encode())+min(body.get('max_tokens') or 4096,c['max_output_tokens'])>c.get('context_window',131072):continue
-    if ext.SITE.get('preset')=='custom':
+    if request_bytes+min(body.get('max_tokens') or 4096,c['max_output_tokens'])>c.get('context_window',131072):continue
+    if site.get('preset')=='custom':
      # Negative scores give eligible provider-first routes precedence over local service estimates.
-     provider_score=(list(ext.MODELS).index(c['key']) if ext.SITE['balance']=='priority'
+     provider_score=(list(ext.MODELS).index(c['key']) if site['balance']=='priority'
                      else (c['active']+queues.get(ident,0))/max(1,c['max_concurrency']))
-     if ext.SITE['policy']=='provider-first':score=-10000+provider_score
+     if site['policy']=='provider-first':score=-10000+provider_score
      else:score=provider_score+min((v for k,v in scores.items() if k in PORTS),default=15)*0.8
     scores[ident]=score
- except ImportError:pass
  with admission_lock:
-  capacity=qwen_capacity(m,queues)
-  if not external:
-   if hard or images:
-    selected=GLM;reason='vision' if images else 'difficulty'
-   elif QWEN in eligible and capacity['available']:
-    selected=QWEN;reason='qwen-first'
-   elif GLM in eligible:
-    selected=GLM
-    reason='local-overflow' if QWEN in eligible else ('local-context' if m[QWEN]['healthy'] else 'local-unavailable')
-   elif QWEN in eligible:
-    selected=QWEN;reason='local-queue'
-   else:
-    selected=preferred;reason='local-health-wait'
-  elif not scores:
-   selected=GLM if hard or images else preferred;reason='local-health-wait'
-  else:
-   selected=min(scores,key=scores.get)
-   if selected not in PORTS:reason='difficulty' if hard else ('context' if not eligible else 'overflow')
-  ticket=uuid.uuid4().hex if reserve and selected in PORTS else None
-  if ticket:admissions[ticket]=selected
- sessions[worker]=selected
- return selected,{'policy':'switchyard-stage+qwen-first-admission-v2','reason':reason,'stage_preferred':preferred,'stage_evidence':evidence,'external_enabled':external,'scores_seconds':{k:round(v,3) for k,v in scores.items()},'local_metrics':m,'qwen_capacity':capacity,'admission_id':ticket}
+  # Other calls can finish during provider lookup. Recheck before spilling.
+  capacity={k:local_capacity(k,m,queues) for k in PORTS}
+  local=local_choice(capacity)
+  hosted=[k for k in scores if k not in PORTS]
+  if hosted and (provider_first or hard or (overflow and not local)):
+   selected=min(hosted,key=scores.get)
+   if hard and not provider_first and local and scores[local]<=scores[selected]:
+    return admit(local,'difficulty',capacity)
+   reason=('provider-first' if provider_first else 'difficulty' if hard else
+           'context' if not eligible and m[GLM]['healthy'] else 'overflow')
+   return admit(selected,reason,capacity)
+  if local:return admit(local,'difficulty' if hard else 'vision' if images else 'local-first',capacity)
+  # Cloud off, rate limited or incompatible. Preserve the strongest eligible
+  # local route instead of forcing a request to a disabled secondary model.
+  selected=GLM if GLM in eligible or QWEN not in eligible else QWEN
+  return admit(selected,'local-queue' if eligible else 'local-health-wait',capacity)

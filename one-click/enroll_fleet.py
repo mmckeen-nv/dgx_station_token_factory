@@ -129,9 +129,20 @@ def check_models(platform):
         while True:
             try:
                 with urllib.request.urlopen(f'http://localhost:{port}/v1/models',timeout=5) as r:
-                    if any(m.get('id')==model for m in json.load(r)['data']): break
+                    if not any(m.get('id')==model for m in json.load(r)['data']):
+                        raise ValueError('Waiting for '+model)
+                with urllib.request.urlopen(f'http://localhost:{port}/health',timeout=5) as health_response:
+                    if health_response.status!=200:raise ValueError('Model still starting')
+                if platform=='windows':
+                    probe=urllib.request.Request(f'http://localhost:{port}/tokenize',
+                        data=json.dumps({'model':model,'prompt':'ready'}).encode(),
+                        headers={'Content-Type':'application/json'})
+                    with urllib.request.urlopen(probe,timeout=10) as response:
+                        if not json.load(response).get('count'):raise ValueError('Tokenization unavailable')
+                print('Ready:',model,flush=True)
+                break
             except (OSError,ValueError,KeyError): pass
-            if time.monotonic()>=deadline:raise ValueError('Model service never advertised '+model)
+            if time.monotonic()>=deadline:raise ValueError('Model readiness timed out for '+model+' on port '+str(port))
             time.sleep(3)
 
 

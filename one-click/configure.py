@@ -11,7 +11,7 @@ def settings_path():
 
 
 def configure(directory, target):
-    mode=input('Deployment mode [fleet] (Enter to clone the demo, or type rehearsal): ').strip() or 'fleet'
+    mode=input('Deployment mode [fleet] (Enter for a clean installation, or type rehearsal): ').strip() or 'fleet'
     if mode not in ('rehearsal','fleet'):
         raise ValueError('Expected rehearsal or fleet')
     data=json.loads((directory/'profiles'/f'{mode}.linux.json').read_text())
@@ -29,6 +29,15 @@ def configure(directory, target):
                 obj[key]=val or default
     choices = ask_linux() if mode == "fleet" else {}
     collect(data)
+    if mode=='fleet':
+        opts=choices['inference']
+        if opts.get('api_key') and not opts.get('base_url'):
+            origin=input('Inference Hub HTTPS origin without /v1: ').strip().rstrip('/')
+            if not origin.startswith('https://') or '/' in origin[8:] or '@' in origin:
+                raise ValueError('Expected HTTPS origin')
+            for node in ('core','peer'): data[node]['cloud_origin']=origin
+        ca=input('Operator CA PEM on the core (Enter for system trust): ').strip()
+        if ca:data['operator_ca']=ca
     data.update(choices)
     target.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
     with tempfile.NamedTemporaryFile('w',dir=target.parent,delete=False) as handle:

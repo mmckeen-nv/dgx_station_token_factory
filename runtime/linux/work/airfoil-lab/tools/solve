@@ -1,0 +1,37 @@
+#!/bin/bash
+set -eu
+usage() { echo 'Usage: /lab/solve case.cfg. Run from a fresh case directory containing the new mesh and its matched SU2 configuration. Read solver.log and solver-receipt.json after completion.'; }
+case "${1:-}" in -h|--help) usage; exit 0;; esac
+(( $# == 1 )) && [[ -f "$1" ]] || { usage >&2; exit 2; }
+test -f "$1"
+test ! -e solver-receipt.json
+if ls ./*.vtu >/dev/null 2>&1;then echo "Run in a fresh case directory";exit 1;fi
+# Apply the Windows Airfoil launcher's grid tests before burning CPU time.
+python3 -I - "$1" <<'MESH'
+import hashlib, json, re, sys
+from pathlib import Path
+sys.path.insert(0, '/lab')
+from check_mesh import inspect_mesh
+cfg=Path(sys.argv[1])
+names=re.findall(r'^\s*MESH_FILENAME\s*=([^%\n]+)', cfg.read_text(), re.M)
+if len(names)!=1:
+    raise SystemExit('Expected one MESH_FILENAME in the SU2 config')
+mesh=Path(names[0].strip())
+quality=inspect_mesh(mesh)
+positive,negative,zero=quality['areaSigns']
+missing=sum(not hit['containsFluid'] for hit in quality['probes'])
+filled=sum(hit['containsFluid'] for hit in quality['interiorChecks'])
+Path('mesh-quality.json').write_text(json.dumps(quality, indent=2))
+if zero or (positive and negative) or filled or missing or not (positive or negative):
+    raise SystemExit(f'Grid rejected before SU2. Positive cells {positive}, negative {negative}, zero {zero}, missing fluid probes {missing}, filled solid probes {filled}. Inspect mesh-quality.json and repair your mesh.')
+Path('solver-status.json').write_text(json.dumps(dict(configSha256=hashlib.sha256(cfg.read_bytes()).hexdigest(),
+    meshSha256=hashlib.sha256(mesh.read_bytes()).hexdigest())))
+MESH
+rc=0
+timeout 1200 /lab/SU2_CFD -t 4 "$1" >solver.log 2>&1 || rc=$?
+python3 - "$rc" <<'PY'
+import datetime,glob,json,sys
+json.dump(dict(exitCode=int(sys.argv[1]),finishedUtc=datetime.datetime.now(datetime.timezone.utc).isoformat(),volumes=glob.glob('*.vtu')),open('solver-receipt.json','w'))
+PY
+tail -14 solver.log
+exit "$rc"

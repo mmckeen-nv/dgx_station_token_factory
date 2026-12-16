@@ -4,6 +4,7 @@ import json,os,socketserver,subprocess,threading,time,queue,sys,uuid
 from pathlib import Path
 from broker_transport import transport as subprocess
 sys.path.insert(0,'__DGX_SERVICE_ROOT__')
+import station_relay
 from local_telemetry import record
 from reply_stream import ReplyStream, generated, prune_stale
 R=Path('__DGX_STATE_ROOT__');W=Path('__DGX_SERVICE_ROOT__')
@@ -61,18 +62,29 @@ def queue_reaper():
   except Exception as e:record('queue_reaper_error',error=str(e))
   time.sleep(2)
 
+def retry_on_local(model,decision,error,sent):
+ # Only retry an explicit refusal before any part of the reply reached the
+ # caller. GLM must have passed the original health, modality and context checks.
+ if sent or model in MODELS or MODELS[0] not in decision.get('scores_seconds',{}):return False
+ return (str(error) in ('External inference disabled before dispatch; retry locally',
+                        'External model unavailable or disabled','External concurrency limit reached')
+         or any(tag in str(error).lower() for tag in ('ratelimiterror','rate limit exceeded','"code":"429"',"'code': '429'")))
+
 def dispatch(model):
  while True:
   worker,body,reply,queued=jobs[model].get();decision=body.pop('_routing_decision',{});rid=uuid.uuid4().hex;start=time.monotonic();first=None;usage={};sent=False;proc=None;lease=None;cloud_key=None;tool_calls={};reasoning=False
   fields=dict(request_id=rid,worker=worker,via_switchyard=True,model=('beam' if model.startswith('qwen') else 'flint') if model in MODELS else model,served_model=model)
+  original=dict(body) if model not in MODELS else None
   stream_signal=None
   try:
    if reply.is_cancelled():raise CallerDisconnected('Caller disconnected before dispatch')
    if (W/'state/PAUSE').exists():raise RuntimeError('Workers paused by operator')
    # During a controlled backend restart, retain the owned request rather than return a spurious tool failure.
    port=(18112 if model.startswith('qwen') else 18110) if model in MODELS else None
-   deadline=time.monotonic()+600
+   deadline=time.monotonic()+1800
    while port is not None:
+    if reply.is_cancelled():raise CallerDisconnected('Disconnected during warmup')
+    if (W/'state/PAUSE').exists():raise RuntimeError('Workers paused by operator')
     try:
      with urllib.request.urlopen(f'http://__DGX_LOOPBACK__:{port}/health',timeout=2) as response:
       if response.status==200:break
@@ -88,9 +100,14 @@ def dispatch(model):
     cloud_key=info['key'];lease=ext.reserve(cloud_key,cfg)
     if lease is None:raise RuntimeError('External concurrency limit reached')
     fields['model']=cloud_key
+   if model in MODELS:
+    # Shape only the locally dispatched payload, including a retry after
+    # an explicit hosted refusal. Cloud toggle state is independent.
+    from prefix_edits import prepare
+    decision['prefix_edits']=prepare(worker,body)
    stream=bool(body.get('stream'));body['model']=model
    requested=body.pop('max_completion_tokens',None) or body.get('max_tokens') or 4096
-   body['max_tokens']=min(int(requested),8192);body['reasoning_effort']='low'
+   body['max_tokens']=min(int(requested),8192);body.setdefault('reasoning_effort','low')
    if model.startswith('qwen'):body['chat_template_kwargs']={**body.get('chat_template_kwargs',{}),'enable_thinking':False}
    client_wants_chunk_usage=bool((body.get('stream_options') or {}).get('continuous_usage_stats'))
    meter_local=stream and model in MODELS
@@ -100,11 +117,15 @@ def dispatch(model):
    else:body.pop('stream_options',None)
    if cloud_key:body=ext.payload(body,cloud_key)
    start=time.monotonic();queue_s=start-queued
-   record('request',**fields,queue_s=queue_s,routing=decision)
-   cmd=['/mnt/c/Windows/System32/curl.exe','-sS','-N','--max-time','600','-H','Content-Type: application/json','-H','x-switchyard-session-id: '+worker,'-H','x-switchyard-origin: station-worker','--data-binary','@-',ext.transport_url() if cloud_key else 'http://__DGX_LOOPBACK__:18111/v1/chat/completions']
-   env={**os.environ,'WSL_INTEROP':'/run/WSL/1_interop'}
+   from swarm_pacing import pace
+   phase_wait=pace(worker,W/'state',0.35) if model in MODELS else 0
+   if reply.is_cancelled():raise CallerDisconnected('Caller disconnected during pacing')
+   if (W/'state/PAUSE').exists():raise RuntimeError('Workers paused by operator')
+   start=time.monotonic();queue_s=start-queued
+   record('request',**fields,queue_s=queue_s,phase_wait_s=phase_wait,routing=decision)
+   cmd=station_relay.curl()+['-N','--max-time','600','-H','Content-Type: application/json','-H','x-switchyard-session-id: '+worker,'-H','x-switchyard-origin: station-worker','--data-binary','@-',ext.transport_url() if cloud_key else station_relay.url()]
    if not stream:
-    p=subprocess.run(cmd,input=json.dumps(body),text=True,capture_output=True,timeout=610,env=env)
+    p=subprocess.run(cmd,input=json.dumps(body),text=True,capture_output=True,timeout=610)
     if p.returncode:raise RuntimeError(p.stderr[:300])
     data=json.loads(p.stdout)
     if data.get('error'):raise RuntimeError(str(data['error'])[:400])
@@ -115,7 +136,7 @@ def dispatch(model):
     usage=data.get('usage') or {};reply.put({'status':200,'body':data});sent=True
    else:
     stream_signal=ReplyStream(fields,record)
-    proc=subprocess.Popen(cmd,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,bufsize=1,env=env)
+    proc=subprocess.Popen(cmd,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,bufsize=1)
     proc.stdin.write(json.dumps(body));proc.stdin.close();error=[]
     for raw in proc.stdout:
      line=raw.rstrip('\r\n')
@@ -123,7 +144,6 @@ def dispatch(model):
       if line:error.append(line)
       continue
      payload=line[5:].strip()
-     if not sent:reply.put({'status':200,'stream':True});sent=True
      has_output=False;meter_tokens=None
      if payload!='[DONE]':
       chunk=json.loads(payload)
@@ -141,6 +161,7 @@ def dispatch(model):
        delta=c.get('delta') or {};reasoning=reasoning or bool(delta.get('reasoning_content') or delta.get('reasoning'))
        for ti,t in enumerate(delta.get('tool_calls') or []):
         key=(c.get('index',ci),t.get('index',ti));tool_calls[key]=t.get('id') or tool_calls.get(key,str(key))
+     if not sent:reply.put({'status':200,'stream':True});sent=True
      reply.put({'sse':line+'\n\n'})
      if has_output or (stream_signal.started and meter_tokens is not None):
       stream_signal.forwarded(time.monotonic(),meter_tokens)
@@ -151,8 +172,13 @@ def dispatch(model):
    record('complete',**fields,cached_prompt_tokens=(usage.get('prompt_tokens_details') or {}).get('cached_tokens'),reply_started=bool(stream_signal and stream_signal.started),meter_tokens=stream_signal.tokens if stream_signal else None,tool_call_count=len(tool_calls),reasoning_stream=reasoning,routing=decision,prompt_tokens=usage.get('prompt_tokens',0),completion_tokens=usage.get('completion_tokens',0),duration_s=elapsed,queue_s=queue_s,end_to_end_s=time.monotonic()-queued,time_to_first_token_s=first,status=200)
   except Exception as e:
    if proc and proc.poll() is None:proc.kill();proc.wait()
-   if cloud_key:ext.report_failure(cloud_key,type(e).__name__)
-   record('cancelled' if isinstance(e,CallerDisconnected) else 'end',**fields,meter_tokens=stream_signal.tokens if stream_signal else None,error=str(e));reply.put({'status':502,'body':{'error':{'message':str(e)}}})
+   if lease and not isinstance(e,CallerDisconnected):ext.report_failure(cloud_key,type(e).__name__)
+   record('cancelled' if isinstance(e,CallerDisconnected) else 'end',**fields,meter_tokens=stream_signal.tokens if stream_signal else None,error=str(e))
+   if retry_on_local(model,decision,e,sent) and not reply.is_cancelled() and not (W/'state/PAUSE').exists():
+    original['_routing_decision']={**decision,'reason':'local-fallback','retry_of':rid,'rejected_model':model}
+    jobs[MODELS[0]].put((worker,original,reply,queued))
+    continue
+   reply.put({'status':502,'body':{'error':{'message':str(e)}}})
   finally:
    if stream_signal:stream_signal.close()
    if lease:lease.close()
@@ -171,15 +197,9 @@ class Handler(socketserver.StreamRequestHandler):
    restored_results=openclaw_result_bridge.repair(self.server.worker,body)
    import worker_feedback
    worker_feedback.apply(self.server.worker,body)
-   import external_routing
-   from prefix_edits import prepare
-   reuse = {}
-   if not external_routing.load().get('enabled'):
-    reuse = prepare(self.server.worker,body)
    try:
     import adaptive_policy
     model,decision=adaptive_policy.choose(self.server.worker,body,{m:q.qsize() for m,q in jobs.items()},reserve=True)
-    decision['prefix_edits']=reuse
     decision['native_tool_results_restored']=restored_results
     admission_id=decision.get('admission_id')
     messages=body.get('messages') or []
@@ -194,8 +214,14 @@ class Handler(socketserver.StreamRequestHandler):
       jobs[model]=queue.Queue()
       for _ in range(2):threading.Thread(target=dispatch,args=(model,),daemon=True).start()
    reply=ReplyQueue(self.connection);reply.admission_id=admission_id;jobs[model].put((self.server.worker,body,reply,time.monotonic()))
+   response_deadline=time.monotonic()+1860
    while True:
-    result=reply.get(timeout=660);self.wfile.write(json.dumps(result).encode()+b'\n');self.wfile.flush()
+    try:result=reply.get(timeout=3)
+    except queue.Empty:
+     if reply.is_cancelled():break
+     if time.monotonic()>response_deadline:raise TimeoutError('Broker response deadline exceeded')
+     continue
+    self.wfile.write(json.dumps(result).encode()+b'\n');self.wfile.flush()
     if result.get('done') or 'body' in result:break
   except (BrokenPipeError,ConnectionResetError):pass
   except Exception as e:

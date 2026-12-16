@@ -63,7 +63,7 @@ def confirmation_due(parent, winner):
 def plan(parent,candidate):
     proof=False
     base=REFERENCE
-    if parent.get('experiment')=='burn' and parent.get('equilibrium_model')=='freegs-static-v1':
+    if parent.get('experiment')=='burn' and parent.get('equilibrium_model')=='freegs-pressure-waveform-v1':
         prev=parent['burn']; change=parent['change']
         # Select a feasible incumbent by whole-cycle energy; during search prefer longer safe burns.
         def rank(k):
@@ -84,7 +84,7 @@ def plan(parent,candidate):
     if proof:
         if settings['candidate']!=base:raise ValueError('Confirmation requires exact published winning settings: '+str(base))
         settings['baseline']=CLASSIC_CHAMBER|REFERENCE
-    elif not parent.get('chamber_design') and all(settings['candidate'][k]==base[k] for k in ('major_m','minor_m','elongation','gap_m')):
+    elif not parent.get('chamber_design') and all(settings['candidate'][k]==base[k] for k in ('major_m','minor_m','elongation','gap_m','triangularity')):
         raise ValueError('Change chamber geometry versus incumbent '+str(base))
     if not proof and settings['candidate']==base:raise ValueError('Choose a new experimental setting')
     return settings, end, proof
@@ -96,7 +96,7 @@ def compute(job,api):
     start=time.monotonic(); parent=api.latest()
     if parent['pair_id']!=job['parent_pair_id']:raise ValueError('Parent changed')
     settings,end,proof=plan(parent,job['proposal']['burn'])
-    arms={};scores={};equilibria={}
+    arms={};scores={};equilibria={};evolving_equilibria={}
     from equilibrium_bridge import build,initialize_pressure
     from pathlib import Path
     for name,x in settings.items():
@@ -110,14 +110,14 @@ def compute(job,api):
         cfg['time_step_calculator']=dict(calculator_type='fixed',dt=.25,t_final=end)
         cfg['sources']=dict(ei_exchange={},fusion={},generic_heat=dict(gaussian_location=x['location'],gaussian_width=.25,
             P_total={0.:60e6,8.:60e6,10.:x['flat_MW']*1e6,end-2:x['flat_MW']*1e6,end:0.}))
-        arm=api.solve_config(cfg,end)
-        arm['equilibrium']=equilibria[name]
+        import sys
+        sys.path.insert(0,str(api.TOOLS/'coupling'))
+        from staged_bridge import solve as solve_coupled
+        arm,evolving_equilibria[name]=solve_coupled(cfg,equilibria[name],api.TOOLS/'runtime/equilibria'/job['pair_id']/name/'pressure-coupling',api.ensure_active)
         import numpy as np
-        initial=np.array(arm['te_keV'][0])+np.array(arm['ti_keV'][0])
-        pressure=np.array(arm['te_keV'])+np.array(arm['ti_keV'])
-        arm['pressure_profile_relative_drift']=(np.linalg.norm(pressure-initial,axis=1)/np.linalg.norm(initial)).tolist()
         scores[name]=evaluate(arm,x)
-        # A frozen-pressure equilibrium is exploratory, not a self-consistent power proof.
+        # Quasi-static coupling is checked, but does not alone validate a reactor power proof.
+        scores[name]['pressure_equilibrium_consistent']=True
         scores[name]['equilibrium_validated_for_burn']=False
         score=scores[name]
         if score['qualifies'] and score['net_MWh']>0 and score['equilibrium_validated_for_burn']:
@@ -134,16 +134,23 @@ def compute(job,api):
             arm[field]=[[round(v,5) for v in row] for row in arm[field]]
         arms[name]=arm
     obj={n:s['net_MWh'] for n,s in scores.items()}
-    out=dict(job,schema='fusion-pulse/v1',worker='ubuntu-05',experiment='burn',chamber_design=True,equilibrium_model='freegs-static-v1',arms=arms,burn=scores,plant=dict(PLANT,pulse_s=end),phase='confirmation' if proof else 'screening',
+    out=dict(job,schema='fusion-pulse/v1',worker='ubuntu-05',experiment='burn',chamber_design=True,equilibrium_model='freegs-pressure-waveform-v1',arms=arms,burn=scores,plant=dict(PLANT,pulse_s=end),phase='confirmation' if proof else 'screening',
              change=dict(parameter='burn',**settings),solver=dict(name='TORAX',version=torax.__version__,device='cpu',wall_seconds=time.monotonic()-start),
              hypothesis=job['proposal']['hypothesis'],completed_utc=api.utc(),outcome=dict(metric='net_MWh',at_s=end,delta=obj['candidate']-obj['baseline'],**obj))
+    out['units']=dict(t_s='s',rho_norm='normalized toroidal flux radius',te_keV='keV',ti_keV='keV',
+                      thermal_energy_MJ='MJ',heating_MW='MW',injected_MJ='MJ',fusion_MW='MW',alpha_MW='MW',
+                      sol_power_MW='MW',sol_energy_MJ='MJ',delta_stored_MJ='MJ',budget_residual_MJ='MJ',
+                      heating_alpha_minus_storage_and_sol_MJ='MJ',burn_s='s',net_MWh='MWh',peak_C='degC')
     out['confirmation_passed']=bool(proof and scores['candidate']['qualifies'] and scores['candidate']['net_MWh']>0
                                     and scores['candidate'].get('refined_pass',False) and scores['candidate']['plateau_sustained'] and scores['candidate']['burn_s']>=end-12-1e-6)
     import sys
     sys.path.insert(0,str(api.TOOLS/'presentation'))
-    from equilibrium_orbits import simulate
-    out['orbits']=simulate(out)
-    out['limitations']=['Static FreeGS equilibrium feeds TORAX geometry/current and displayed magnetic fields. Pressure is not recoupled during the burn.', 'No MHD stability, turbulence prediction, engineering-qualified coils, neutral/SOL or tritium cycle. Net electricity is a scenario estimate, not reactor validation.', '600 s success confirmation is gated off until dynamic pressure-equilibrium consistency is established.']
+    # Import the staged time-matched renderer, while retaining shared Boris integrator.
+    import importlib.util
+    spec=importlib.util.spec_from_file_location('coupled_equilibrium_orbits',api.TOOLS/'coupling/presentation/equilibrium_orbits.py')
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    out['orbits']=module.simulate_evolving(out,evolving_equilibria)
+    out['limitations']=['Pressure and geometry are iterated to quasi-static consistency with fixed total current/current-shape closure and fixed density. This is not evolving-current MHD.', 'No MHD stability, turbulence prediction, engineering-qualified coils, neutral/SOL or tritium cycle. Net electricity is a scenario estimate, not reactor validation.', 'Coupled pressure and temporal refinement checks are required for publication. This alone does not establish a validated net-electricity reactor; the 600 s success gate remains off.']
     api.put(api.STAGED,out)
     api.put(api.JOB,dict(job,status='awaiting_worker_interpretation',settings=settings,
         outcome={n:{k:v for k,v in s.items() if not isinstance(v,list)} for n,s in scores.items()}))

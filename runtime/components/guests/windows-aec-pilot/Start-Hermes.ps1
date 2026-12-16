@@ -30,7 +30,7 @@ if($Gateway){
     exit $LASTEXITCODE
 }
 $log=Join-Path $turns ((Get-Date -Format 'yyyyMMdd-HHmmss')+'.jsonl')
-$turnOptions=@('--provider','custom','--model',$env:AEC_MODEL_ID,'--base-url',$env:OPENAI_BASE_URL,'--yolo','-t','terminal,file','--max-turns','64')
+$turnOptions=@('--provider','custom','--model',$env:AEC_MODEL_ID,'--base-url',$env:OPENAI_BASE_URL,'--yolo','-t','terminal,file','--max-turns','2147483647')
 if($ResumeSession){
     $turnOptions=@('--resume',$ResumeSession)
     $brief="Continue your own existing CAD work. Review your latest actual measurements and receipts, finish the outstanding architectural edit, save the native revision, close and reopen it, and remeasure. "+$brief

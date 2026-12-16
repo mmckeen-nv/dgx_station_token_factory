@@ -120,11 +120,11 @@ async def _choose_external(data,session,targets,weights):
  from switchyard.libsy import algorithms,Step
  profile=task_profile(data)
  preferences={
-  'vision':['kimi','glm','glm_flash'],
-  'coding':['glm','deepseek','kimi','glm_flash','nemotron'],
-  'reasoning':['deepseek','nemotron','glm','kimi','glm_flash'],
-  'extraction':['glm_flash','kimi','glm','nemotron','deepseek'],
-  'general':['glm_flash','glm','kimi','nemotron','deepseek']}
+  'vision':['kimi','glm'],
+  'coding':['glm','deepseek','kimi','gpt_oss','nemotron'],
+  'reasoning':['deepseek','nemotron','glm','kimi','gpt_oss'],
+  'extraction':['gpt_oss','kimi','glm','nemotron','deepseek'],
+  'general':['gpt_oss','glm','kimi','nemotron','deepseek']}
  order=preferences[profile];available=dict(zip(targets,weights))
  ranked=sorted(targets,key=lambda key:(order.index(key) if key in order else len(order),-available[key]))
  selected=[]

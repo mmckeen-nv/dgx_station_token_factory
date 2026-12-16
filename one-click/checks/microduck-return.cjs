@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 async function verify(base) {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN });
   try {
-    const page = await browser.newPage();
+    const page = await browser.newPage({storageState:process.env.OPERATOR_STATE_FILE || undefined});
     const streams = new Set();
     let tracking = false;
     let sceneFrames = 0;
@@ -20,11 +20,10 @@ async function verify(base) {
     });
     await page.goto(base, {waitUntil: 'domcontentloaded'});
     for (let cycle = 1; cycle <= 3; cycle++) {
-      const card = page.locator('.window[data-id="ubuntu-04"]');
-      const enter = card.getByRole('button', {name: /View output|Enter/i}).first();
+      const enter = page.locator('.node[data-id="ubuntu-04"]');
       sceneFrames = 0;
       tracking = true;
-      await enter.dispatchEvent('click');
+      await enter.click();
       const dialog = page.locator('#worker-output-dialog[open]');
       await dialog.frameLocator('.project-pane iframe').locator('canvas').first().waitFor();
       await page.waitForFunction(() => !!document.querySelector('#worker-output-dialog .harness-pane iframe'));
@@ -36,8 +35,8 @@ async function verify(base) {
       await dialog.waitFor({state: 'hidden', timeout: 5000});
       const elapsed = Date.now() - start;
       tracking = false;
-      await page.locator('#zoom-in').click({timeout: 3000});
-      await page.locator('#zoom-out').click({timeout: 3000});
+      await page.locator('#zoom [data-icon="plus"]').click({timeout: 3000});
+      await page.locator('#zoom [data-icon="minus"]').click({timeout: 3000});
       await page.waitForFunction(() => !document.querySelector('#worker-output-dialog iframe'));
       const deadline = Date.now() + 5000;
       while (streams.size && Date.now() < deadline) {

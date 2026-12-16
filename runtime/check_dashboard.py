@@ -62,7 +62,8 @@ def main():
             raise RuntimeError('Dashboard failed to become ready')
         assets = Assets()
         assets.feed(page)
-        if not any(url.split('?')[0] == '/sphere.js' for url in assets.urls):
+        if (f'data-station="{args.platform}"' not in page or 'id="worker-output-dialog"' not in page
+                or '/live-work.js' not in assets.urls or any(url.split('?')[0] == '/sphere.js' for url in assets.urls)):
             raise RuntimeError('Dashboard did not return the constellation')
         for url in sorted(assets.urls):
             if not url.startswith('/') or url.startswith('//'):

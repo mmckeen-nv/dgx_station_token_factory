@@ -56,8 +56,52 @@ def build(root,worker):
    d['scenarios'].append({'id':ident,'label':ident.replace('_',' ').title(),'seed':samples.get('seed'),'metrics':run['metrics'],'frames':frames,'events':events,'shipments':ships})
  d['publication_schema']=3;d['worker']=worker;d['source_origin']='guest-authoritative' if os.name=='nt' else 'host-mirror';d['sources']=sources;d['published_at']=time.time();d['revision']=hashlib.sha256(json.dumps(sources,sort_keys=True).encode()).hexdigest();return d
 
+def current_policy(job, worker):
+ # Some turns save a versioned policy and a separate trace in raw/.
+ # Select only the filenames the worker declared for this job.
+ import re
+ if worker!='openclaw-04':return
+ try:
+  sources=[]
+  def read(path):
+   p=job/path
+   if p.resolve()!=p.absolute() or p.stat().st_size>8*1024*1024:raise ValueError()
+   raw=p.read_bytes()
+   sources.append(dict(path=job.name+'/'+path,sha256=hashlib.sha256(raw).hexdigest(),saved_at=p.stat().st_mtime))
+   return json.loads(raw)
+  result=read('result.json')
+  if result.get('task')!=job.name:return
+  paths=result['artifacts']
+  networks=[p for p in paths if re.fullmatch(r'raw/logistics-network-policy-v[0-9]+[.]json',p)]
+  if len(networks)!=1:return
+  path=networks[0]
+  trace='raw/frames_'+path.rsplit('-',1)[1]
+  if trace not in paths:return
+  d=read(path)
+  frames=read(trace)
+  ids={n['id'] for n in d['nodes']}
+  if not ids or len(d['scenarios'])!=1 or not 1<=len(frames)<=730:return
+  sc=d['scenarios'][0]
+  days=[f['day'] for f in frames]
+  if days!=sorted(set(days)) or not all({n['id'] for n in f['nodes']}==ids for f in frames):return
+  # Trace and summary are separate worker claims. Never silently combine
+  # conflicting totals or present them as an accepted measurement.
+  sc['frames']=frames
+  mode='Current policy draft · recorded frames'
+  if any(k in sc['metrics'] and k in frames[-1] and sc['metrics'][k]!=frames[-1][k] for k in ('delivered_units','unmet_units')):
+   mode+=' · summary disagrees with final frame'
+   sc['metrics']={}
+  d.update(worker=worker,kind='logistics',source_task=job.name,sources=sources,
+           publication_schema=3,mode=mode,published_at=time.time(),source_origin='host-mirror',
+           revision=hashlib.sha256(json.dumps(sources,sort_keys=True).encode()).hexdigest())
+  return d
+ except (OSError,ValueError,TypeError,KeyError,AttributeError,IndexError):return
+
 def publish(root,worker,out):
- d=build(root,worker);out.mkdir(parents=True,exist_ok=True)
+ d=build(root,worker)
+ if d.get('source_task')!=out.parent.name:
+  d=current_policy(out.parent,worker) or d
+ out.mkdir(parents=True,exist_ok=True)
  d['publication_task']=out.parent.name
  if d.get('source_task') and d['source_task']!=out.parent.name:
   d['mode']='Inherited completed baseline from '+d['source_task']+' · current task '+out.parent.name+' results pending'

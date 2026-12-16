@@ -79,13 +79,42 @@ def number(obj,key,lo,hi):
 
 
 def latest():
-    return load(LATEST) if LATEST.exists() else {}
+    reference=ROOT/"reference/matched-pair.json"
+    return load(LATEST) if LATEST.exists() else (load(reference) if reference.is_file() else {})
+
+
+def check_pulse_parent(parent, arm):
+    # The short-pulse tools rescale a circular geometry with an explicit heat
+    # shutoff. EQDSK burns carry a time-varying geometry and no cooldown trace.
+    source=parent.get("arms",{}).get(arm,{})
+    if (parent.get("experiment")=="burn" or
+        source.get("config",{}).get("geometry",{}).get("model_name")!="circular" or
+        not parent.get("units") or "pulse_s" not in parent.get("proposal",{})):
+        raise ValueError("This comparison requires a measured circular pulse with cooldown. For the shaped equilibrium use a burn proposal with its chamber, field or gap controls.")
 
 
 def prepare(spec):
     if not isinstance(spec,dict):
         raise ValueError("Proposal must be a JSON object")
     expected={"parent_pair_id","hypothesis","rationale","baseline","candidate","heating_MW","pulse_s","observe_s"}
+    if 'reactor' in spec or 'burn' in spec:
+        from exhaust import validate
+        kind = 'burn' if 'burn' in spec else 'reactor'
+        if kind == 'burn':
+            from burn import validate
+            if latest().get('confirmation_passed'):
+                raise ValueError('Ten-minute design confirmation is complete. Preserve the accepted comparison and await the next commission.')
+        if set(spec)!={'parent_pair_id','hypothesis','rationale',kind}:raise ValueError('Use parent_pair_id, hypothesis, rationale, reactor')
+        if not latest() or spec['parent_pair_id']!=latest()['pair_id']:raise ValueError('Require latest parent')
+        if kind=='reactor':check_pulse_parent(latest(),'baseline')
+        validate(spec[kind])
+        if kind=='burn':
+            from burn import plan
+            plan(latest(),spec[kind])
+        for key in ('hypothesis','rationale'):text_field(spec,key)
+        job=load(ROOT/'status.json')
+        return dict(pair_id=utc()[:10]+"-"+uuid.uuid4().hex[:12],parent_pair_id=spec['parent_pair_id'],
+                    turn=job['turn'],session=job.get('session'),submitted_utc=utc(),proposal=spec)
     if 'field' in spec or 'wall' in spec:
         kind='wall' if 'wall' in spec else 'field'
         expected={'parent_pair_id','hypothesis','rationale',kind}
@@ -93,6 +122,7 @@ def prepare(spec):
         parent=latest()
         if not parent or spec['parent_pair_id']!=parent['pair_id']:raise ValueError("Require latest published parent")
         for key in ('hypothesis','rationale'):text_field(spec,key)
+        check_pulse_parent(parent,'candidate')
         field=spec[kind]
         if set(field)!={'baseline','candidate'}:raise ValueError("Supply baseline and candidate fields")
         for arm in field.values():
@@ -153,6 +183,12 @@ def solve_arm(spec, which, dt, n_rho):
     config["geometry"].update(n_rho=n_rho)
     config["numerics"].update(evolve_current=False,evolve_density=False,evolve_ion_heat=True,evolve_electron_heat=True)
     config["time_step_calculator"]=dict(calculator_type="fixed",dt=dt,t_final=end)
+    return solve_config(config,end)
+
+
+def solve_config(config,end):
+    import numpy as np
+    import torax
     model=torax.ToraxConfig.from_dict(config)
     history=torax.run_simulation(model,progress_bar=False)
     if history.sim_error!=torax.SimError.NO_ERROR:
@@ -176,7 +212,10 @@ def solve_arm(spec, which, dt, n_rho):
     def integral(a):
         return np.r_[0.,np.cumsum(np.diff(t)*.5*(a[:-1]+a[1:]))]
     H=integral(P);loss=integral(Psol);dw=W-W[0]
-    return dict(t_s=t.tolist(),rho_norm=rho.tolist(),te_keV=te.tolist(),ti_keV=ti.tolist(),
+    extra = {}
+    if 'fusion' in config['sources']:
+        extra = dict(fusion_MW=(vector('scalars/P_fusion')/1e6).tolist(),alpha_MW=(vector('scalars/P_alpha_total')/1e6).tolist())
+    return dict(**extra,t_s=t.tolist(),rho_norm=rho.tolist(),te_keV=te.tolist(),ti_keV=ti.tolist(),
                 thermal_energy_MJ=W.tolist(),heating_MW=P.tolist(),injected_MJ=H.tolist(),
                 sol_power_MW=Psol.tolist(),sol_energy_MJ=loss.tolist(),delta_stored_MJ=dw.tolist(),
                 budget_residual_MJ=(H-dw-loss).tolist(),config=config,
@@ -200,6 +239,20 @@ def compute_field(job):
          'hypothesis':job['proposal']['hypothesis'],'change':{'parameter':knob,**{n:v[knob] for n,v in field.items()}},
          'arms':{'baseline':source,'candidate':source},
          'limitations':['Fixed parent heat profiles. Circular test-particle boundary; no collisions or self-consistent field evolution.']}
+    start=time.monotonic()
+    for name in ('baseline','candidate'):
+        ensure_active()
+        if kind=='wall' and name=='candidate':
+            out['arms'][name]=out['arms']['baseline']
+            continue
+        cfg=deepcopy(source['config'])
+        if kind=='field':
+            cfg['geometry']['B_0']=field[name]['B_T']
+            cfg['profile_conditions']['I_p']=field[name]['I_MA']*1e6
+        out['arms'][name]=solve_config(cfg,cfg['time_step_calculator']['t_final'])
+    out['core_solve']='matched_fields' if kind=='field' else 'shared_wall_reference'
+    out['solver']={**parent['solver'],'wall_seconds':round(time.monotonic()-start,3)}
+    out['limitations'][0]='Prescribed core transport. Wall geometry does not feed back into core heat transport. Collisionless test ions in an approximate axisymmetric magnetic field.'
     def statuses(data):
         return {name:[('escaped' if tr['escaped'] else 'retained') for tr in arm['tracks']]
                 for name,arm in data['arms'].items()}
@@ -212,15 +265,53 @@ def compute_field(job):
     out['orbit_outcome']={k:v.count('retained') for k,v in result.items()}
     out['orbit_outcome'].update(total=len(result['baseline']),duration_us=fine['duration_us'],ions=result)
     out['orbit_refinement']={'statuses_agree':statuses(runs)==result,'coarse_steps':STEPS,'fine_steps':STEPS*2}
-    w=source['thermal_energy_MJ'][-1]
-    out['outcome']={'metric':'thermal_energy_MJ','baseline':w,'candidate':w,'delta':0,'at_s':source['t_s'][-1]}
+    wb,wc=(out['arms'][name]['thermal_energy_MJ'][-1] for name in ('baseline','candidate'))
+    out['outcome']={'metric':'thermal_energy_MJ','baseline':wb,'candidate':wc,'delta':wc-wb,'at_s':source['t_s'][-1]}
     if kind=='wall':
         out['wall_impacts']={k:[dict(ion=i+1,**tr['exit']) for i,tr in enumerate(a['tracks']) if tr['escaped']]
                              for k,a in fine['arms'].items()}
         out['orbit_outcome']['wall_hits']={k:len(v) for k,v in out['wall_impacts'].items()}
         out['orbit_outcome']['strike_measurements']={k:[{f:e[f] for f in ('ion','time_us','impact_keV','from_normal_deg','W_atoms_per_incident_D')} for e in hits] for k,hits in out['wall_impacts'].items()}
+    from bisect import bisect_left
+    out['energy_budget']={}
+    for label,arm in out['arms'].items():
+        pulse=out['proposal']['pulse_s']; times=arm['t_s']; values=arm['thermal_energy_MJ']
+        i=min(len(times)-1,max(1,bisect_left(times,pulse)))
+        fraction=(pulse-times[i-1])/(times[i]-times[i-1])
+        at_off=values[i-1]+fraction*(values[i]-values[i-1])
+        out['energy_budget'][label]=dict(input_MJ=arm['injected_MJ'][-1],initial_MJ=values[0],shutoff_MJ=at_off,
+                                        final_MJ=values[-1],cooldown_loss_MJ=at_off-values[-1],
+                                        mean_cooldown_loss_MW=(at_off-values[-1])/(times[-1]-pulse))
     put(STAGED,out)
-    put(JOB,{**job,'status':'awaiting_worker_interpretation','outcome':out['orbit_outcome'],'refinement':out['orbit_refinement']})
+    put(JOB,{**job,'status':'awaiting_worker_interpretation','outcome':out['orbit_outcome'],'refinement':out['orbit_refinement'],'energy_budget':out['energy_budget']})
+
+
+def compute_reactor(job):
+    from exhaust import CLASSIC,solve
+    from copy import deepcopy
+    parent=latest()
+    if parent['pair_id']!=job['parent_pair_id']:raise ValueError('Parent changed')
+    arms={};targets={}; start=time.monotonic()
+    designs={'baseline':CLASSIC,'candidate':job['proposal']['reactor']}
+    for label,design in designs.items():
+        ensure_active()
+        cfg=deepcopy(parent['arms']['baseline']['config'])
+        cfg['geometry'].update(R_major=design['major_m'],a_minor=design['minor_m'],B_0=design['field_T'])
+        cfg['profile_conditions']['I_p']=design['current_MA']*1e6
+        arm=solve_config(cfg,cfg['time_step_calculator']['t_final'])
+        arms[label]=arm
+        coarse=solve(arm,design)
+        targets[label]=solve(arm,design,depth=32,bins=96)
+        targets[label]['peak_grid_difference_C']=targets[label]['summary']['peak_surface_C']-coarse['summary']['peak_surface_C']
+    b,c=(arms[k]['thermal_energy_MJ'][-1] for k in designs)
+    out={**job,'schema':'fusion-pulse/v1','worker':'ubuntu-05','experiment':'reactor','arms':arms,'exhaust':targets,
+        'proposal':{**job['proposal'],'pulse_s':parent['proposal']['pulse_s']},'change':dict(parameter='reactor',**designs),
+        'solver':{**parent['solver'],'wall_seconds':time.monotonic()-start},'units':parent['units'],'completed_utc':utc(),
+        'hypothesis':job['proposal']['hypothesis'],'outcome':dict(metric='thermal_energy_MJ',baseline=b,candidate=c,delta=c-b,at_s=arms['baseline']['t_s'][-1]),
+        'limitations':['Prescribed core transport and attached exponential target footprint. One-way core to wall coupling. Fixed split: outer 70%, inner 20%, uniform first wall 10%. Fixed coefficients, no detachment, radiation transport, melting or engineering feasibility prediction.']}
+    put(STAGED,out)
+    put(JOB,{**job,'status':'awaiting_worker_interpretation','outcome':{k:v['summary'] for k,v in targets.items()},
+             'peak_grid_difference_C':{k:v['peak_grid_difference_C'] for k,v in targets.items()}})
 
 
 def compute(id_):
@@ -228,6 +319,12 @@ def compute(id_):
     os.sched_setaffinity(0,cpu_set)
     job=load(JOB)
     if job["pair_id"]!=id_:raise ValueError("Stale job")
+    if "burn" in job["proposal"]:
+        import burn
+        return burn.compute(job,sys.modules[__name__])
+    if "reactor" in job["proposal"]:
+        compute_reactor(job)
+        return
     if "field" in job["proposal"] or "wall" in job["proposal"]:
         compute_field(job)
         return
@@ -271,8 +368,25 @@ def compute(id_):
          "limitations":["Circular test geometry; prescribed transport and fixed density/current. Only ion/electron heat equations evolve.",
           "P_SOL_total uses TORAX's smoothed stored-energy derivative. Its time integral is not an independent conservation check.",
           "Thermal energy includes the initial hot plasma. This comparison does not predict fusion power, reactor stability or electrical output."]}
+    from bisect import bisect_left
+    out['energy_budget']={}
+    for label,arm in out['arms'].items():
+        pulse=out['proposal']['pulse_s']; times=arm['t_s']; values=arm['thermal_energy_MJ']
+        i=min(len(times)-1,max(1,bisect_left(times,pulse)))
+        fraction=(pulse-times[i-1])/(times[i]-times[i-1])
+        at_off=values[i-1]+fraction*(values[i]-values[i-1])
+        out['energy_budget'][label]=dict(input_MJ=arm['injected_MJ'][-1],initial_MJ=values[0],shutoff_MJ=at_off,
+                                        final_MJ=values[-1],cooldown_loss_MJ=at_off-values[-1],
+                                        mean_cooldown_loss_MW=(at_off-values[-1])/(times[-1]-pulse))
     put(STAGED,out)
-    put(JOB,{**job,"status":"awaiting_worker_interpretation","outcome":out["outcome"],"refinement":out["refinement"]})
+    put(JOB,{**job,"status":"awaiting_worker_interpretation","outcome":out["outcome"],"refinement":out["refinement"],"energy_budget":out["energy_budget"]})
+
+
+def reconcile_empty_completion():
+    """Recover only an empty sentinel with no job, while holding the solver lock."""
+    if STAGED.exists() and not JOB.exists() and load(STAGED)=={}:
+        folder=STATE/'quarantine';folder.mkdir(exist_ok=True)
+        STAGED.rename(folder/('empty-completion-'+uuid.uuid4().hex+'.json'))
 
 
 def summary():
@@ -281,13 +395,31 @@ def summary():
     if STAGED.exists() and active.get("status")=="running":
         staged=load(STAGED)
         if staged.get("pair_id")==active.get("pair_id"):
-            active.update(status="awaiting_worker_interpretation",outcome=staged["outcome"],refinement=staged["refinement"])
-    return {"job":active,"latest":{k:last.get(k) for k in ('pair_id','parent_pair_id','outcome','orbit_outcome','decision')} if last else None}
+            active.update(status="awaiting_worker_interpretation",outcome=staged["outcome"])
+            if "refinement" in staged:active["refinement"]=staged["refinement"]
+    if active.get("status")=="running" and not STAGED.exists():
+        try:
+            with lock():
+                current=load(JOB)
+                if (current.get("status")=="running" and not STAGED.exists()
+                    and current.get("pair_id")==active.get("pair_id")):
+                    active.update(status="interrupted",error="Solver lock released without a completed pair. Retry the saved proposal. No result is available.")
+        except ValueError:
+            pass  # live solver owns the lock
+    directive=ROOT/"NEXT-DIRECTIVE.txt"
+    next_work=directive.read_text()[:2200] if directive.exists() else ""
+    if last.get('experiment') == 'burn':
+        comparison = {k: {field: last['burn'][k][field] for field in ('net_MWh','peak_C','burn_s','qualifies')}
+                      for k in ('baseline','candidate')}
+        active = dict(active, previous_operating_points=last['change'], previous_comparison=comparison,
+                      file_tool_hint='Write JSON as text or use a terminal heredoc. Read it back before submitting.')
+    return {"job":active,"current_operator_commission":next_work,"latest":{k:last.get(k) for k in ('pair_id','parent_pair_id','outcome','orbit_outcome','decision')} if last else None}
 
 
 def native_submission(run):
     """Identify the assistant tool call whose returned start receipt names this pair."""
-    db_path=Path.home()/".hermes-vm/state.db"
+    home=Path.home()
+    db_path=home/".hermes-vm/state.db" if (home/".hermes-vm/state.db").exists() else home/".hermes/state.db"
     start=datetime.fromisoformat(run["submitted_utc"]).timestamp()
     with sqlite3.connect(db_path.as_uri()+"?mode=ro",uri=True,timeout=3) as db:
         rows=db.execute("SELECT id,session_id,tool_call_id,content FROM messages WHERE role='tool' AND timestamp BETWEEN ? AND ? AND instr(content,?)>0 ORDER BY id LIMIT 30",
@@ -304,6 +436,9 @@ def native_submission(run):
                                (session,result_id,call_id)).fetchone()
             if request and any(x.get("id")==call_id for x in json.loads(request[1])):
                 return dict(session=session,request_message=request[0],result_message=result_id,turn=run["turn"])
+        from fusion_receipt import background_receipt
+        receipt=background_receipt(db,db_path.parent,run,start)
+        if receipt:return receipt
     raise ValueError("Native start receipt is pending; retry publication after the submitting tool call completes")
 
 
@@ -327,6 +462,7 @@ def main():
         return
     ensure_active()
     with lock() as handle:
+        reconcile_empty_completion()
         if args.command=="run":
             raw=args.proposal.read_bytes()
             if len(raw)>20000:raise ValueError("Proposal exceeds 20 kB")
@@ -347,7 +483,7 @@ def main():
             if not re.fullmatch(r"[\d-]{10}-[\da-f]{12}",args.pair_id):raise ValueError("Invalid pair ID")
             published=latest()
             if published.get("pair_id")==args.pair_id:
-                if STAGED.exists() and load(STAGED)["pair_id"]==args.pair_id:
+                if STAGED.exists() and load(STAGED).get("pair_id")==args.pair_id:
                     STAGED.unlink()
                 if JOB.exists() and load(JOB)["pair_id"]==args.pair_id:
                     put(JOB,{"status":"published","pair_id":args.pair_id})
@@ -359,7 +495,9 @@ def main():
             run["native_submission"]=native_submission(run)
             run["session"]=run["native_submission"]["session"]
             d=load(args.decision)
-            run["decision"]={k:text_field(d,k) for k in ("interpretation","next_question")}
+            interpretation_limit = 3000 if run.get("experiment") in ("reactor","burn") else 1500
+            run["decision"] = {"interpretation": text_field(d, "interpretation", interpretation_limit),
+                               "next_question": text_field(d, "next_question")}
             run["published_utc"]=utc();run["status"]="published"
             put(OUT/"pairs"/(args.pair_id+".json"),run);put(LATEST,run)
             for old in sorted((OUT/"pairs").glob("*.json"),key=lambda p:p.stat().st_mtime,reverse=True)[4:]:old.unlink()

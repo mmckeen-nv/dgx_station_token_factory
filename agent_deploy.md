@@ -4,7 +4,7 @@ There are two deployment modes. Use **rehearsal** on a Station that is already s
 
 ## Stage the dashboard and demo software
 
-Both launch packages carry the platform runtime source, including the actual fleet overview and worker backend. From a checkout, use `python3 runtime/materialize.py PLATFORM --list-settings` to generate the private runtime profile. For a rehearsal beside a live swarm, use the isolated render and HTTP checks in the [runtime guide](runtime/README.md). These run independently of the full fleet provisioning steps. For a fleet, pass the rendered release to the site integration adapter described below and verify fresh work after activation.
+Both launch packages carry the platform runtime source, including the actual fleet overview and worker backend. From a checkout, use `python3 runtime/materialize.py PLATFORM --list-settings` to generate the private runtime profile. For a rehearsal beside a live swarm, use the isolated render and HTTP checks in the [runtime guide](runtime/README.md). These run independently of the full fleet provisioning steps. Fleet mode renders the Linux payload for each node and stages the Windows broker and dashboard inside the new WSL distribution. The separate renderer is useful for review and diagnostics.
 
 ## Which release to run
 
@@ -13,7 +13,16 @@ Both launch packages carry the platform runtime source, including the actual fle
 | Windows ARM DGX Station | Extract the entire `Deploy-Swarm-Windows.zip` to a local folder. Open `Deploy-Swarm-Windows.exe`. | Use the Windows account that owns the WSL distribution. Use elevation under that account for fleet installation. |
 | Linux dual DGX Station | On the core, run `chmod +x deploy-swarm-linux.run`, then `./deploy-swarm-linux.run`. | Use the intended fleet owner with Python 3.9 or later. Full installation requires the kit’s Ubuntu 24.04 ARM64 environment and noninteractive sudo and SSH. |
 
-On first launch, choose rehearsal or fleet and enter the site settings. Setup writes a per-user profile under `%LOCALAPPDATA%\DGXTokenFactory` on Windows or `$XDG_CONFIG_HOME/dgx-token-factory` (normally `~/.config/dgx-token-factory`) on Linux. Launch again to deploy. To explicitly start setup, use `-Configure` on Windows or `--configure` on Linux. To automate deployment, supply an external site JSON as shown below. Supply the peer identity, endpoint, model and local paths for your own installation. Keep all site profiles, credentials, private keys, deployment journals and native session logs outside version control. Use the host credential store or SSH agent for authentication. Check the archive against the separately supplied `SHA256SUMS` before extraction. These development packages are unsigned.
+On first launch, choose rehearsal or fleet and enter the site settings. Setup writes a per-user profile under `%LOCALAPPDATA%\DGXTokenFactory` on Windows or `$XDG_CONFIG_HOME/dgx-token-factory` (normally `~/.config/dgx-token-factory`) on Linux. The guided launch offers to deploy immediately. Explicit configure mode only saves the profile. To explicitly start setup, use `-Configure` on Windows or `--configure` on Linux. To automate deployment, supply an external site JSON as shown below. Supply the peer identity, endpoint, model and local paths for your own installation. Keep all site profiles, credentials, private keys, deployment journals and native session logs outside version control. Use the host credential store or SSH agent for authentication. Check the archive against the separately supplied `SHA256SUMS` before extraction. These development packages are unsigned.
+
+## One launch on a prepared site
+
+Give the deployment agent this guide, the matching archive and its independently trusted SHA-256. Keep the private site profile outside the release. Launch with the explicit site argument below or save the profile under the per-user path. An adjacent `site.windows.json` or `site.linux.json` takes precedence when no argument is supplied. Use a trusted private directory for this option. A no-argument run with a prepared profile starts deployment. Never put a fleet profile next to a rehearsal launcher on a live host.
+
+1. Check the external digest. Extract Windows into a fresh directory. Each launcher also checks its embedded file list for accidental release mixing. These checks do not authenticate unsigned downloads.
+2. Run `.\Deploy-Swarm-Windows.exe -SelfTest` or `./deploy-swarm-linux.run --self-test` for offline checks. Use `-Plan` or `--plan` with the private profile to review the target. Neither command provisions hosts.
+3. Only on dedicated targets, launch once with the prepared profile. Retain the same profile, owner, package, media and journal for retries. Stop if ownership, media, storage, trust or an existing deployment conflicts. Never clear an operator hold to pass commissioning.
+4. Supply native sign-ins when prompted. Preserve the receipts, check a second LAN browser and qualify reboot recovery before handing over the fleet.
 
 ## Rehearse alongside a live fleet
 
@@ -66,16 +75,28 @@ Configuration, rehearsal, `-Plan` and `-CheckBenchmarkReady` only read driver st
 
 Use `profiles/fleet.windows.json` as the site template. Supply absolute paths and trusted SHA-256 values. Zero digests in the template mark missing media. Stage the following before starting.
 
-- A generalized WSL2 root filesystem with systemd, CUDA support for the GB300, the pinned local GLM service, model weights, broker, current UI, catalog, factory, native harness UI and 29 worker assignments. Supply the December release versions of the workers and project viewers.
+- A generalized WSL2 root filesystem with systemd, CUDA support for the GB300, the pinned local GLM service, model weights, broker, current UI, catalog, factory, native harness UI and 28 worker assignments. Supply the December release versions of the workers and project viewers.
 - Two separately generalized and licensed Windows ARM VHDX files, one for AEC with FreeCAD and the original house, one for CFD with the CPU solver, ParaView and NACA 0012 input. Include the native Hermes Desktop runtime and each guest’s commissioning workflow. Provision fresh identities from site enrollment. Exclude historical outputs, credentials and active sessions from the media.
 - A versioned site enrollment PowerShell script at `hostSetup.path`. The launcher invokes it as `-Site <absolute-profile> -Action Install` after importing WSL and creating the guests, then `-Action VerifyDesktops` after startup. Install must enroll service identities, configure the two guest routes, the WSL startup task, local GLM routing, Switchyard, authenticated desktop access and the site’s LAN listener. VerifyDesktops must wait for fresh native AEC save/reopen and CFD solver and ParaView evidence for the new site and fail with a nonzero exit code if either is missing. Keep site secrets in the designated host secret store.
 - Unique distribution and VM names, sufficient disk for the input media and installed copies, and an unused deployment root. The built-in VM configuration uses Generation 2, Secure Boot, vTPM and internal networking.
 
+### Windows provisioning details
+
+Use a Windows Python 3 installation for the operator TLS check. Set `url` to the host LAN IPv4 overview URL on port 3110. Supply an absolute `operator_ca` PEM path for a private issuer. Issue a matching certificate for this host and enroll its own operator account. The installation check verifies the overview, certificate, login redirect and denial of anonymous access on 24400. It never submits an operator password.
+
+- Use WSL2 NAT and an image with systemd, Linux curl and iproute2. The tested WSL build was 3.0.5.113. Optional `wslInstaller` fields are `path`, `sha256` and minimum `version` for an approved ARM64 MSI. On a new installation the launcher adds a missing experimental medium page setting, preserves other settings and checks page order 9. Resolve conflicting settings manually. Do not shut down another fleet to do this.
+- Optionally set `gateway` and `address` on **both** guest objects to the first and second usable addresses of different private /30 networks. Prepare the guest side in the image or enrollment script. This enables host adapter setup, guest-only broker forwarding on 39108 and 39118, and loopback forwarding from 44311 and 44312 to the respective guest on 9118. Otherwise the site hook manages these networks.
+- Optional `taskTemplates` entries each provide `name`, an absolute XML `path` and trusted `sha256`. Prepare task actions with the target paths. The installer registers the XML with the new interactive owner and logon trigger, preserving built-in service identities. The hook starts those tasks when their dependencies are ready. Omit these entries for tasks already managed by the hook.
+- The host hook must supply the native local Switchyard listener on loopback 18111. Leave 18113 available for hosted Switchyard. The installer owns separate private WSL adapter ports 18114 and 18115, refreshes them under the owner account and resolves the gateway on each request. Do not copy an older relay task. Only local traffic is exercised by the installation stream probe. Configured hosted routes have separate canaries.
+- The launcher checks model identity, health and Windows tokenization during warmup, allowing up to 30 minutes per endpoint. Sign into each guest worker desktop and supply PowerShell Direct credentials when prompted. Private credential XML is bound to this host and user. The launcher waits for a completed foreground Hermes turn, terminal use and matching fresh native cycle evidence before the site hook verifies desktops. The hook should inspect the same runs. AEC requires save, reopen and measurement. Airfoil requires different baseline and candidate fields and a comparison. Keep both guest sessions signed in.
+
 Run `-Plan` first, then run the same EXE with the fleet profile as administrator. A required Windows reboot returns a diagnostic. After an approved reboot, sign into the same account and relaunch with the same profile. The phase journal lives under `root/deployment.json`. The launcher checks media hashes and machine identity on each run. If a crash left an unjournaled VM or WSL distribution, inspect its files and ownership before reconciling it. The launcher refuses names already owned by another deployment.
 
-The WSL acceptance check takes an initial catalog inventory, waits for publications from the 29 expected workers and verifies new content hashes, task identity, download bytes and the project viewer. The two native desktop receipts are separate from this count. A timeout lists the workers still missing fresh output.
+The WSL acceptance check takes an initial catalog inventory, waits for publications from the 28 expected workers and verifies new content hashes, task identity, download bytes and the project viewer. The two native desktop receipts are separate from this count. A timeout lists the workers still missing fresh output.
 
 ## Prepare a clean Linux core and peer
+
+For the native OpenClaw pane on the Linux core, provision a Unix socket capable `ttyd` at `/usr/bin/ttyd` or `work/sphere-dashboard/native-ui-state/ttyd` with its runtime libraries. Leave the standalone service disabled. The dashboard starts a private socket for the current supervised session. Verify that clicking a working OpenClaw agent shows its terminal alongside the project and that closing the pane releases the viewer.
 
 Use the same release of the essentials kit on both nodes. The template is pinned to the SHA-256 of the **inner SHA256SUMS file** in the November 12 kit. Obtain the November 12 essentials kit from your deployment media store and verify its inner SHA256SUMS file against the profile. The kit’s external mirror, current runtime overlay, licensed guest media and model weights are separate inputs.
 
@@ -86,7 +107,7 @@ Use the same release of the essentials kit on both nodes. The template is pinned
    | Action | Required behavior |
    | --- | --- |
    | `preflight` | Read-only validation of current media, credentials, virtualization support, disk capacity, port availability, GPU placement, private fabric and operator holds. |
-   | `install-current-runtime` | Install the December runtime, UI, native interaction and workload changes onto the owned, stopped kit deployment. Verify the release hashes and apply the site configuration. |
+   | `install-current-runtime` | Prepare site dependencies and native services on the owned, stopped installation. The launcher then installs its verified rendered files on both nodes. Keep site secrets separate. |
    | `commission-windows-guests` | Provision and enroll the three Windows guests assigned to this node with their real applications, unique identities and publisher routes. |
    | `release-install-holds` | Release only holds created by this install, after inference qualification. An operator pause takes precedence. |
 
@@ -99,9 +120,12 @@ Use the same release of the essentials kit on both nodes. The template is pinned
    ```
 
 5. The orchestrator checks both machine IDs and release locks, stages and builds each role, verifies weights, starts both Beam ranks and Muse, provisions and pairs the guests, qualifies local inference and starts the assigned workers. A lock prevents simultaneous installs using the same journal. Completed phases are recorded after success. Retry with the identical profile. If a substep reports a partial or foreign installation, inspect its ownership and receipts before repair. Never remove a production root to clear that diagnostic.
-6. The verifier requires new downloadable content for each of the 30 expected worker identities and matches it to the current project route. Successful receipts are written beside the core journal as `*.publications.json`. Synchronize the hosts’ clocks. Task-specific solver correctness and native desktop interaction require the corresponding workload probes.
+6. Airfoil on the core requires the fleet worker image `swarm-portfolio-worker:20261027`, Docker, Git, a C++ compiler and Python build tools. The installer builds SU2 v8.6.0, verifies the NACA reference files and installs a separate user service. Airfoil publishes a ParaView pressure image through `/airfoil/`. The retired network observer remains available to operators outside the demo lineup.
+7. The verifier requires new downloadable content for each of the 30 expected worker identities and matches it to the current project route. Successful receipts are written beside the core journal as `*.publications.json`. Synchronize the hosts’ clocks. Task-specific solver correctness and native desktop interaction require the corresponding workload probes.
 
 ## Acceptance and release status
+
+On December 16 isolated OpenCode rehearsals produced new local reports on the original Windows Station and Linux core. Reopening each installation recovered its session and matching report bytes. The test covered one native worker per platform. The fleet check separately requires a new downloaded artifact hash and a responding viewer for each expected worker. A responsive viewer alone cannot establish visual or scientific correctness.
 
 On December 10, 2026, both rehearsal launchers executed a fresh worker turn on the actual Stations. The first Windows turn used GLM-5.3-Flash and produced 548 units. The first Linux turn used Muse and produced 323 units. A packaged relaunch recovered the same session and SHA-256 on both platforms. A second isolated installation on each host produced an independently authored report, 197 units on Windows and 475 on Linux. Chrome verified the visible batch identifier and total in the real project-viewer iframe on both hosts. Both existing fleet overviews also loaded during the rehearsal. The release qualification directory contains the sanitized native-work receipts from the isolated rehearsals.
 
@@ -126,4 +150,4 @@ Use [CUSTOMIZE_WORKLOADS.md](CUSTOMIZE_WORKLOADS.md) and the [catalog](WORKLOADS
 
 ## LAN operator access
 
-Configure the Station gateway during host enrollment so **Interact with Agent** opens the native session over the LAN. Enroll each operator browser and verify the TLS, WebSocket, and split-view checks in the [LAN operator guide](runtime/components/operator-lan/README.md).
+Configure the Station gateway during host enrollment so **Interact with Agent** opens the native session over the LAN. Start the loopback authentication service, set a unique Station password and verify persistent login, logout, TLS, WebSocket and split-view checks in the [LAN operator guide](runtime/components/operator-lan/README.md).

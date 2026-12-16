@@ -4,14 +4,14 @@ The catalog lists the worker identity, assignment, source and supervisor on each
 
 | ID | Workload and assignment | Starting source | Linux | Windows |
 | --- | --- | --- | --- | --- |
-| `hermes-07` | [Concurrent Operations](runtime/components/assignments/briefs/hermes-07.md) | [workshop starter](runtime/components/assignments/starters/workshop/reference) | sandbox | sandbox |
+| `hermes-07` | [Production Debugging](runtime/components/assignments/briefs/hermes-07.md) | [Executable benchmark](runtime/components/field-labs/field.py) | sandbox | sandbox |
 | `hermes-08` | [Data Quality](runtime/components/assignments/briefs/hermes-08.md) | [workshop starter](runtime/components/assignments/starters/workshop/reference) | sandbox | sandbox |
 | `hermes-09` | [Capacity Engineering](runtime/components/assignments/briefs/hermes-09.md) | [scheduler starter](runtime/components/assignments/starters/scheduler/reference) | sandbox | sandbox |
 | `hermes-10` | [Retrieval Evaluation](runtime/components/assignments/briefs/hermes-10.md) | [atlas starter](runtime/components/assignments/starters/atlas/reference) | sandbox | sandbox |
-| `opencode-01` | [Work Order Systems](runtime/components/assignments/briefs/opencode-01.md) | [workshop starter](runtime/components/assignments/starters/workshop/reference) | sandbox | sandbox |
-| `opencode-02` | [Inventory & Reservations](runtime/components/assignments/briefs/opencode-02.md) | [workshop starter](runtime/components/assignments/starters/workshop/reference) | sandbox | sandbox |
+| `opencode-01` | [Rail Dispatch](runtime/components/assignments/briefs/opencode-01.md) | [Executable benchmark](runtime/components/field-labs/field.py) | sandbox | sandbox |
+| `opencode-02` | [Warehouse Robotics](runtime/components/assignments/briefs/opencode-02.md) | [Executable benchmark](runtime/components/field-labs/field.py) | sandbox | sandbox |
 | `opencode-03` | [Temporal Knowledge](runtime/components/assignments/briefs/opencode-03.md) | [atlas starter](runtime/components/assignments/starters/atlas/reference) | sandbox | sandbox |
-| `opencode-04` | [Grounded Retrieval](runtime/components/assignments/briefs/opencode-04.md) | [atlas starter](runtime/components/assignments/starters/atlas/reference) | sandbox | sandbox |
+| `opencode-04` | [Engineering Change Review](runtime/components/assignments/briefs/opencode-04.md) | [Executable benchmark](runtime/components/field-labs/field.py) | sandbox | sandbox |
 | `opencode-05` | [Urban 6G Radio Lab](runtime/components/assignments/briefs/opencode-05.md) | [placement_study.py](runtime/components/labs/6g-network-planning-20261208/placement_study.py) | sandbox | sandbox |
 | `opencode-06` | [Experiment Pipelines](runtime/components/assignments/briefs/opencode-06.md) | [scheduler starter](runtime/components/assignments/starters/scheduler/reference) | sandbox | sandbox |
 | `opencode-07` | [Injection Tooling](runtime/components/assignments/briefs/opencode-07.md) | [fieldbox starter](runtime/components/assignments/starters/fieldbox/reference), [manufacturing.py](runtime/shared/work/worker-labs-20261104/staged-v3/worker-kit/manufacturing.py) | sandbox | sandbox |
@@ -27,14 +27,15 @@ The catalog lists the worker identity, assignment, source and supervisor on each
 | `ubuntu-03` | [Drug Discovery](runtime/components/assignments/briefs/ubuntu-03.md) | [esol starter](runtime/components/assignments/starters/esol/reference) | guest | sandbox |
 | `ubuntu-04` | [Robotics Control Lab](runtime/components/assignments/briefs/ubuntu-04.md) | [isaac_training.py](runtime/components/labs/microduck-station/isaac_training.py) | guest | sandbox |
 | `ubuntu-05` | [Fusion Reactor Lab](runtime/components/assignments/briefs/ubuntu-05.md) | [equilibrium.py](runtime/shared/work/fusion-pulse-lab/worker/equilibrium.py) | guest | sandbox |
-| `ubuntu-06` | [Responsible AI & Governance](runtime/components/assignments/briefs/ubuntu-06.md) | [governance starter](runtime/components/assignments/starters/governance/reference), [review.py](runtime/components/assignments/starters/governance/reference/review.py) | guest | sandbox |
 | `windows-01` | [Automotive Works](runtime/components/assignments/briefs/windows-01.md) | [vehicle_rules.py](runtime/shared/work/automotive-factory/vehicle_rules.py) | guest | sandbox |
 | `windows-02` | [Quantum Lab](runtime/components/assignments/briefs/windows-02.md) | [quantum starter](runtime/components/assignments/starters/quantum/reference) | guest | sandbox |
 | `windows-03` | [Earth Observation](runtime/components/assignments/briefs/windows-03.md) | [terrain starter](runtime/components/assignments/starters/terrain/reference) | guest | sandbox |
 | `windows-04` | [Molecular Properties](runtime/components/assignments/briefs/windows-04.md) | [esol starter](runtime/components/assignments/starters/esol/reference) | guest | sandbox |
 | `windows-05` | [Manufacturing Design](runtime/components/assignments/briefs/windows-05.md) | [manufacturing.py](runtime/shared/work/worker-labs-20261104/staged-v3/worker-kit/manufacturing.py) | guest | sandbox |
 | `windows-06` | [Plasma Transport](runtime/components/assignments/briefs/windows-06.md) | [plasma starter](runtime/components/assignments/starters/plasma/reference) | guest | sandbox |
-| `cfd-01` | [Airfoil CFD](runtime/components/guests/windows-cfd-pilot/brief.txt) | [Start-Solve.ps1](runtime/components/guests/windows-cfd-pilot/Start-Solve.ps1), [media-manifest.json](runtime/components/guests/windows-cfd-pilot/media-manifest.json) | — | guest |
+| `cfd-01` | [Airfoil CFD Lab](runtime/components/guests/windows-cfd-pilot/brief.txt) | [Start-Solve.ps1](runtime/components/guests/windows-cfd-pilot/Start-Solve.ps1), [media-manifest.json](runtime/components/guests/windows-cfd-pilot/media-manifest.json) | [dedicated CPU sandbox](runtime/linux/work/airfoil-lab/brief.txt) | guest |
+
+See the [demo audit and 24 proposals](DEMO_ROADMAP.md) for the proposed changes to the other workloads.
 
 ## Deploy or edit a workload
 

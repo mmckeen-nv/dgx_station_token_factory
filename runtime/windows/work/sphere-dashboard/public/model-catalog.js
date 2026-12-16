@@ -4,7 +4,7 @@ window.ModelCatalog={
  flint:{name:'Primary model',total:'',source:'Awaiting live configuration'},
  beam:{name:'Escalation model',total:'',source:'Awaiting live configuration'},
  glm:{name:'GLM 5.3',total:'753B',source:'https://huggingface.co/api/models/zai-org/GLM-5.3'},
- glm_flash:{name:'GLM 5.3 Flash',total:'320B',active:'18B',source:'https://huggingface.co/zai-org/GLM-5.3-Flash'},
+ gpt_oss:{name:'GPT-OSS 120B',total:'120B',source:'NVIDIA Inference Hub · nvidia/openai/gpt-oss-120b'},
  kimi:{name:'Kimi K2.6',total:'1T',active:'32B',source:'https://huggingface.co/moonshotai/Kimi-K2.6'},
  deepseek:{name:'DeepSeek V4 Pro',total:'1.6T',active:'49B',source:'https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro'},
  nemotron:{name:'Nemotron 3 Ultra',total:'550B',active:'55B',source:'https://research.nvidia.com/labs/nemotron/Nemotron-3-Ultra/'}

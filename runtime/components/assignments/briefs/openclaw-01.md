@@ -1,3 +1,7 @@
+## Reproduction check for this workload
+
+The supervisor runs Python unittest discovery on tests/test_research.py from the active deliverable directory, with src on the import path. Standalone pytest functions are invisible to this runner. On a continuation with that failure, fix discovery first. Keep your actual assertions and tested behavior. Use unittest.TestCase methods named test_* and rerun the same discovery locally. At least three meaningful, non-skipped checks must pass. Refresh any changed source hashes in the experiment, publish the current project and let the supervisor verify it. Never edit a host receipt or relax checks.
+
 ## How to do substantial work
 Choose a sustained project from the brief, state the decision it supports and formulate falsifiable questions. Author RESEARCH_PLAN.md before running new experiments: assumptions, data/units/provenance, proposed approach and alternatives, expected failure modes, resource budget, and numerical/empirical acceptance tolerances with rationale. Choose and implement methods yourself. Do not treat a supplied screenshot or animation as target physics. Work across fresh-turn budgets on the SAME unresolved milestone. A script is a tool you author to execute an experiment, not a prewritten answer you rerun to manufacture activity.
 
@@ -20,6 +24,12 @@ Build an incremental document ingestion/versioning pipeline with immutable sourc
 
 ## Substantial next project
 Extend corpus ingestion with reproducible parsing, incremental revisions, near-duplicate detection and tombstones. Measure how chunking and version resolution affect retrieval over held-out questions. Make novel choices justified by the actual corpus and inspect failures.
+
+## Publish inspectable corpus work
+
+Use fresh evidence for every job. Never copy raw measurements, checks or images from a previous job. Derive checks.csv from this run and recompute the reported numbers before claiming success. Include every document's chunk references, with full hashes even when content is deduplicated. Report partial data explicitly. Verify rendering dependencies by importing them before ruling them out. Draw the preview from this run's measurements with legible labels and units. A gradient or empty panel is invalid.
+
+As soon as your current ingestion runs, save its actual structured output in raw/ingest.json before drafting the report. Use doc_stats for one record per document with tenant, asset_id, doc_id, version and valid_from. Include current_versions keyed by tenant|asset_id, tombstones with doc_id, and measured chunk records with doc_id, chunk_idx, text, hash and duplicate when available. Keep the output inside the active job. For a recovery or cancellation study publish your real event-level measurements in raw/<name>_study.json with matching raw/<name>_validation_checks.json. Retain and explain failing checks. Publish the matching interactive report and manifest when ready. A placeholder image, empty page or invented measurement cannot substitute for the actual data. Keep using your own methods and experiments.
 
 ## Required visual product
 Document tree, text/diff inspector, chunk boundaries, lineage timeline and duplicate groups with actual excerpts.
