@@ -1,7 +1,8 @@
 # Run as __DGX_AEC_USER__ in its interactive desktop session.
 param([ValidateSet('AEC','CFD')][string]$Guest='AEC')
 $ErrorActionPreference='Stop'
-if ($env:COMPUTERNAME -ne ($Guest+'PILOT') -or (Get-Process -Id $PID).SessionId -eq 0) {throw 'Run in the AEC guest desktop.'}
+$expectedComputer=if($Guest -eq 'AEC'){'__DGX_AEC_COMPUTER__'}else{'__DGX_CFD_COMPUTER__'}
+if ($env:COMPUTERNAME -ne $expectedComputer -or (Get-Process -Id $PID).SessionId -eq 0) {throw 'Run in the AEC guest desktop.'}
 $report=Join-Path $env:LOCALAPPDATA "$Guest\display-mode.json"
 New-Item -ItemType Directory -Path (Split-Path $report) -Force | Out-Null
 Add-Type -TypeDefinition @'

@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "mode": "fleet",
+  "platform": "windows",
+  "root": "D:\\SwarmDeployment",
+  "scientific_inputs": "public",
+  "worker_state_root": "/var/lib/tokenfactory",
+  "distro": "TokenFactory",
+  "url": "",
+  "wslImage": {
+    "path": "",
+    "sha256": ""
+  },
+  "guests": [
+    {
+      "role": "aec",
+      "name": "Constellation-AEC",
+      "switch": "Constellation-AEC-Internal",
+      "memoryGiB": 8,
+      "cpus": 4,
+      "address": "",
+      "gateway": "",
+      "user": "AecWorker",
+      "computer": "Demo-AEC"
+    },
+    {
+      "role": "cfd",
+      "name": "Constellation-CFD",
+      "switch": "Constellation-CFD-Internal",
+      "memoryGiB": 8,
+      "cpus": 4,
+      "address": "",
+      "gateway": "",
+      "user": "CfdWorker",
+      "computer": "Demo-CFD"
+    }
+  ],
+  "verify_minutes": 90,
+  "cleanBuild": true,
+  "windowsIso": {
+    "path": "",
+    "sha256": ""
+  },
+  "desktopMedia": "",
+  "operatorTls": "",
+  "modelPath": "",
+  "modelManifestSha256": ""
+}

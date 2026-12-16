@@ -1,6 +1,6 @@
 # Deploy the DGX swarm
 
-There are two deployment modes. Use **rehearsal** on a Station that is already serving a demo. It runs one new native OpenCode task through local inference and opens the resulting artifact in an isolated copy of that platform’s constellation project viewer. Use **fleet** on dedicated installation targets. It provisions services and guests and can install host packages, enable Windows features and change networking. The fleet path needs the platform media described below.
+There are two deployment modes. Use **rehearsal** on a Station that is already serving a demo. It runs one new native OpenCode task through local inference and opens the resulting artifact in an isolated copy of that platform’s constellation project viewer. Use **fleet** on dedicated installation targets. It provisions services and guests and can install host packages, enable Windows features and change networking. For new sites follow [Clean installation](CLEAN_INSTALL.md) first. Both launchers default to that workflow. The integration scripts and prebuilt exports described in the compatibility sections apply only when you decline the clean path.
 
 ## Stage the dashboard and demo software
 
@@ -71,7 +71,7 @@ If MCDM is already scheduled, setup skips the write. It checks the result by UUI
 
 Configuration, rehearsal, `-Plan` and `-CheckBenchmarkReady` only read driver state. The fleet plan includes `driver.ready`, `driver.gpus` and `driver.warnings`.
 
-## Prepare a clean Windows fleet
+## Compatibility mode for a previously prepared Windows fleet
 
 Use `profiles/fleet.windows.json` as the site template. Supply absolute paths and trusted SHA-256 values. Zero digests in the template mark missing media. Stage the following before starting.
 
@@ -94,7 +94,7 @@ Run `-Plan` first, then run the same EXE with the fleet profile as administrator
 
 The WSL acceptance check takes an initial catalog inventory, waits for publications from the 28 expected workers and verifies new content hashes, task identity, download bytes and the project viewer. The two native desktop receipts are separate from this count. A timeout lists the workers still missing fresh output.
 
-## Prepare a clean Linux core and peer
+## Compatibility mode for an existing Linux deployment kit
 
 For the native OpenClaw pane on the Linux core, provision a Unix socket capable `ttyd` at `/usr/bin/ttyd` or `work/sphere-dashboard/native-ui-state/ttyd` with its runtime libraries. Leave the standalone service disabled. The dashboard starts a private socket for the current supervised session. Verify that clicking a working OpenClaw agent shows its terminal alongside the project and that closing the pane releases the viewer.
 
@@ -108,7 +108,7 @@ Use the same release of the essentials kit on both nodes. The template is pinned
    | --- | --- |
    | `preflight` | Read-only validation of current media, credentials, virtualization support, disk capacity, port availability, GPU placement, private fabric and operator holds. |
    | `install-current-runtime` | Prepare site dependencies and native services on the owned, stopped installation. The launcher then installs its verified rendered files on both nodes. Keep site secrets separate. |
-   | `commission-windows-guests` | Provision and enroll the three Windows guests assigned to this node with their real applications, unique identities and publisher routes. |
+   | `commission-windows-guests` | Provision and enroll the Windows guests assigned to this node with their real applications, unique identities and publisher routes. |
    | `release-install-holds` | Release only holds created by this install, after inference qualification. An operator pause takes precedence. |
 
 4. Extract the outer profile template and set the two sets of node-local absolute paths and hashes, the trusted peer SSH identity, journal location and dashboard URL. Confirm the core can reach the peer with strict host-key checking. Keep keys outside the profile. The example journal path is local to the core.
@@ -129,7 +129,7 @@ On December 16 isolated OpenCode rehearsals produced new local reports on the or
 
 On December 10, 2026, both rehearsal launchers executed a fresh worker turn on the actual Stations. The first Windows turn used GLM-5.3-Flash and produced 548 units. The first Linux turn used Muse and produced 323 units. A packaged relaunch recovered the same session and SHA-256 on both platforms. A second isolated installation on each host produced an independently authored report, 197 units on Windows and 475 on Linux. Chrome verified the visible batch identifier and total in the real project-viewer iframe on both hosts. Both existing fleet overviews also loaded during the rehearsal. The release qualification directory contains the sanitized native-work receipts from the isolated rehearsals.
 
-The authorized isolated test reuses existing local inference and the native harness. Clean fleet qualification still requires generalized Windows media, the Windows enrollment script, the current Linux deployment overlay and unused targets. The public launch packages exclude site credentials and proprietary payloads. Do not mark the full rollout qualified until fresh-work receipts, both desktop checks, a second LAN browser and post-reboot recovery pass on clean targets.
+The current clean launchers include the Windows host enrollment and Linux overlay logic. The isolated tests cover the launchers and rendered payloads. A complete licensed fleet deployment, native agent publications and post-reboot recovery on unused targets remain unqualified. See the [site requirements and acceptance checklist](CLEAN_INSTALL.md).
 
 ## Rebuild from source
 
@@ -150,4 +150,4 @@ Use [CUSTOMIZE_WORKLOADS.md](CUSTOMIZE_WORKLOADS.md) and the [catalog](WORKLOADS
 
 ## LAN operator access
 
-Configure the Station gateway during host enrollment so **Interact with Agent** opens the native session over the LAN. Start the loopback authentication service, set a unique Station password and verify persistent login, logout, TLS, WebSocket and split-view checks in the [LAN operator guide](runtime/components/operator-lan/README.md).
+The clean installer provisions the gateway. For compatibility mode, configure the Station gateway during host enrollment so **Interact with Agent** opens the native session over the LAN. Start the loopback authentication service, set a unique Station password and verify persistent login, logout, TLS, WebSocket and split-view checks in the [LAN operator guide](runtime/components/operator-lan/README.md).

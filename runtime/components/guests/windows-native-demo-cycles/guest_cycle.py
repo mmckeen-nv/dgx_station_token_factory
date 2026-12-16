@@ -222,7 +222,7 @@ def inspect(kind):
 
 if __name__ == "__main__":
     kind = Path(__file__).parent.name.upper()
-    if kind not in ("AEC","CFD") or os.environ.get("USERNAME","").lower() != kind.lower()+"worker":
+    if kind not in ("AEC","CFD") or os.environ.get("USERNAME","").lower() != {"AEC":"__DGX_AEC_USER__", "CFD":"__DGX_CFD_USER__"}[kind].lower():
         sys.exit("Use from the assigned native worker account")
     snapshot = inspect(kind)
     if kind == "CFD":

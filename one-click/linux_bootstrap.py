@@ -37,7 +37,12 @@ def main():
     from release_check import verify_release
     print('Verified Linux release',verify_release(release,'linux')[:16],flush=True,file=sys.stderr)
     if args == ['--self-test']:
-        return subprocess.call([sys.executable,str(release/'checks/installation.py')])
+        subprocess.run([sys.executable,str(release/'checks/installation.py')],check=True)
+        return subprocess.call([sys.executable,str(release/'checks/clean_install.py')])
+    if args[:1] == ['--base-media']:
+        return subprocess.call([sys.executable, str(release/'base_media.py'), *args[1:]])
+    if args[:1] == ['--verify-media']:
+        return subprocess.call([sys.executable, str(release/'shared_media.py'), *args[1:]])
     if args[:1] == ['--stage-runtime']:
         return subprocess.call([sys.executable, str(release/'runtime/materialize.py'), 'linux', *args[1:]])
     from configure import configure, settings_path

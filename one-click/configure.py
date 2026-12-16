@@ -14,11 +14,18 @@ def configure(directory, target):
     mode=input('Deployment mode [fleet] (Enter for a clean installation, or type rehearsal): ').strip() or 'fleet'
     if mode not in ('rehearsal','fleet'):
         raise ValueError('Expected rehearsal or fleet')
-    data=json.loads((directory/'profiles'/f'{mode}.linux.json').read_text())
+    template=mode
+    if mode=='fleet' and input('Use the shared install-media folder? [Y/n] ').lower() not in ('n','no'):
+        template='clean'
+    data=json.loads((directory/'profiles'/f'{template}.linux.json').read_text())
     def collect(obj, prefix=''):
         for key, default in obj.items():
             if isinstance(default,dict):
                 collect(default,prefix+key+'.')
+            elif key=='fabric_gid':
+                value=input(f'{prefix}{key} [{default}]: ').strip()
+                obj[key]=int(value) if value else default
+                if not 0<=obj[key]<=255:raise ValueError('Invalid fabric GID index')
             elif isinstance(default,str) and key not in ('platform','mode'):
                 label=prefix+key
                 if default and default!='0'*64:

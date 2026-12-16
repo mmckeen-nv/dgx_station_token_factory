@@ -23,9 +23,9 @@ Copy this request into your deployment agent’s chat for a first run.
 
 **Windows ARM** uses one Station with WSL2 and two Hyper-V guests for the full fleet. **Linux ARM64** uses a core and a peer for the full fleet. Start the Linux launcher on the core. [Windows launcher ZIP](dist/one-click/Deploy-Swarm-Windows.zip) · [Linux launcher](dist/one-click/deploy-swarm-linux.run) · [Package checksums](dist/one-click/SHA256SUMS)
 
-**Prepared deployment** — Give your deployment agent the [runbook](agent_deploy.md#one-launch-on-a-prepared-site), verified package and private site profile. The launchers can proceed directly from guided setup. A saved fleet profile starts provisioning on launch. On any active demo use only rehearsal mode or the offline checks `-SelfTest` on Windows and `--self-test` on Linux.
+**Start a new deployment** — Give your deployment agent the [clean installation guide](CLEAN_INSTALL.md), [runbook](agent_deploy.md), an agreed release and access to the private install media. The default wizard builds the runtime from the packaged sources. It prompts for site-specific settings, models, storage and access. The site supplies licensed operating systems, dependency media, model snapshots and TLS credentials. No live Station export is needed for the Windows host.
 
-Isolated rehearsals have passed on both platforms. End-to-end installation on clean hardware still awaits qualification. A full installation requires separately supplied model weights, guest media and site integration files. The runbook lists the inputs for each platform. [Rehearsal receipts](dist/one-click/qualification/) · [Fleet prerequisites](agent_deploy.md)
+**Qualification** — The launchers have isolated tests and [rehearsal receipts](dist/one-click/qualification/). Full fleet provisioning on clean hardware still needs validation. Use only rehearsal or offline self-tests on active demo machines.
 
 **Windows GB300 driver setup.** When the GB300 is running TCC, the elevated fleet installer selects MCDM for the next boot. If prompted, reboot Windows and reopen the installer with the same profile. Run `.\Deploy-Swarm-Windows.exe -CheckBenchmarkReady` before measuring inference. See the [driver setup and verification guide](agent_deploy.md#check-the-windows-gb300-before-benchmarking).
 

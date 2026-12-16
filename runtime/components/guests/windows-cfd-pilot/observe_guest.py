@@ -42,7 +42,7 @@ def running_apps():
 
 
 def main():
-    if os.environ['COMPUTERNAME'] != '__DGX_CFD_COMPUTER__' or os.environ['USERNAME'].lower() != 'cfdworker':
+    if os.environ['COMPUTERNAME'].casefold() != '__DGX_CFD_COMPUTER__'.casefold() or os.environ['USERNAME'].lower() != '__DGX_CFD_USER__'.lower():
         raise SystemExit('Expected the standard CFD guest user')
     kernel = ctypes.windll.kernel32
     kernel.CreateMutexW.restype = ctypes.c_void_p

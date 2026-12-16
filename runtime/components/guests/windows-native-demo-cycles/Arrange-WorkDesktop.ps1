@@ -1,6 +1,6 @@
 # Tile the two real application windows in the signed-in worker session.
 $ErrorActionPreference = 'Stop'
-$kind = switch ($env:USERNAME) { '__DGX_AEC_USER__' { 'AEC' } '__DGX_CFD_USER__' { 'CFD' } default { throw 'Expected a guest worker session' } }
+$kind = switch ($env:COMPUTERNAME) { '__DGX_AEC_COMPUTER__' { 'AEC' } '__DGX_CFD_COMPUTER__' { 'CFD' } default { throw 'Expected a guest worker session' } }
 $project = if ($kind -eq 'AEC') { 'FreeCAD' } else { 'paraview' }
 Add-Type @'
 using System;

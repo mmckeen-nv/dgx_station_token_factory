@@ -38,6 +38,12 @@ $workers = if ($selection -ceq 'all') { $eligible } else { @($selection.Split(',
 if (@($workers | Where-Object { $eligible -cnotcontains $_ }).Count -or @($workers | Select-Object -Unique).Count -ne @($workers).Count) { throw 'Invalid or repeated Windows sandbox ID' }
 . (Join-Path $PSScriptRoot 'Windows-Driver.ps1')
 $phases = @('Verify media and ownership','Switch GB300 from TCC to MCDM if needed','Prepare WSL and Hyper-V','Import clean WSL distribution','Create AEC and CFD guests','Enroll native services and guest routes','Start local GLM, control services and workers','Verify fresh publications and desktop receipts')
+if ($cfg.cleanBuild) {
+    . (Join-Path $PSScriptRoot 'Clean-Windows.ps1')
+    Test-CleanProfile $cfg
+    $phases[3]='Import Ubuntu ARM64 and build the WSL worker runtime'
+    $phases[4]='Apply licensed Windows ISO to new AEC and CFD disks and enroll native desktops'
+}
 if ($Plan) { [pscustomobject]@{platform='windows';root=$root;distro=$distro;steps=$phases;workers=@($workers);desktopRoles=@($cfg.guests.role);total=@($workers).Count+2;privateRelays=@(18114,18115);workloadPolicy=$notice;defaultModel="GLM 5.3 Flash";provider=$cfg.inference.models;policy=$cfg.inference.policy;driver=(Get-GB300DriverReport)} | ConvertTo-Json -Depth 5; return }
 $id = [Security.Principal.WindowsIdentity]::GetCurrent()
 if (-not ([Security.Principal.WindowsPrincipal]::new($id)).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Run this launcher as administrator to provision the host' }
@@ -47,7 +53,10 @@ if($cfg.operator_ca -and !(Test-Path -LiteralPath $cfg.operator_ca -PathType Lea
 if($cfg.wslInstaller -and (!$cfg.wslInstaller.version -or $cfg.wslInstaller.path -notmatch '\.msi$')){throw 'Expected pinned WSL MSI and version'}
 if($cfg.wslInstaller){$null=[version]$cfg.wslInstaller.version}
 if(!(Get-Command python.exe -ErrorAction SilentlyContinue)){throw 'Install Python 3 on Windows for the operator HTTPS check'}
-$resources = @($cfg.wslImage,$cfg.hostSetup) + @($cfg.guests | ForEach-Object { $_.image })
+if ($cfg.cleanBuild) {
+    Test-CleanInputs
+    $resources=@($cfg.wslImage,$cfg.windowsIso)
+} else {$resources = @($cfg.wslImage,$cfg.hostSetup) + @($cfg.guests | ForEach-Object { $_.image })}
 if($cfg.taskTemplates){$resources+=@($cfg.taskTemplates)}
 if($cfg.wslInstaller){$resources+=@($cfg.wslInstaller)}
 foreach ($file in $resources) {
@@ -61,6 +70,10 @@ if ((Test-Path $root) -and -not (Test-Path $journalFile)) { throw 'Select a fres
 if (-not (Test-Path $root)) {
     if (Get-NetTCPConnection -State Listen -LocalPort 3110 -ErrorAction SilentlyContinue) {throw 'Port 3110 already serves another deployment'}
     if (Get-NetTCPConnection -State Listen -LocalPort 18111,18113,18114,18115,24399,24400 -ErrorAction SilentlyContinue) {throw 'Existing Station services detected. Use rehearsal.'}
+    if($cfg.cleanBuild){
+        if(Get-NetTCPConnection -State Listen -LocalPort 3311,39091,39108,39109,39118,39119,44311,44312 -ErrorAction SilentlyContinue){throw 'Station guest or monitoring ports are in use'}
+        if(Get-ScheduledTask -TaskName 'TokenFactory-Telemetry-*' -ErrorAction SilentlyContinue){throw 'Existing telemetry installation'}
+    }
     New-Item -Path $root -ItemType Directory -ErrorAction Stop | Out-Null
     Protect-SiteDirectory $root
 }
@@ -104,10 +117,18 @@ try {
         & wsl.exe --import $distro (Join-Path $root 'wsl') $cfg.wslImage.path --version 2
         if ($LASTEXITCODE -ne 0) {throw 'WSL import failed'}
     }
+    if($cfg.cleanBuild){
+        Step 'dedicated-systemd' {
+            Invoke-WSL @('sh','-ec','test ! -e /opt/tokenfactory && test ! -e /srv/tokenfactory && printf ''[boot]\nsystemd=true\n[user]\ndefault=root\n'' > /etc/wsl.conf')
+            & wsl.exe --terminate $distro
+            if($LASTEXITCODE){throw 'Cannot enable systemd in the owned distribution'}
+        }
+        Step 'clean-runtime' {Install-CleanWSL}
+    }
     foreach ($g in $cfg.guests) {
         Step ("guest-"+$g.role) {
             $dir=Join-Path $root $g.name
-            $disk=Join-Path $dir 'guest.vhdx'
+            $disk=if($cfg.cleanBuild){Join-Path $dir ($g.role.ToUpperInvariant()+'-01.vhdx')}else{Join-Path $dir 'guest.vhdx'}
             $vm=Get-VM -Name $g.name -ErrorAction SilentlyContinue
             if ($vm) {
                 $attached=@(Get-VMHardDiskDrive -VM $vm)
@@ -120,7 +141,8 @@ try {
                 if ($sw -and $sw.SwitchType -ne 'Internal') {throw 'Guest requires an internal switch'}
                 if (-not $sw) {New-VMSwitch -Name $g.switch -SwitchType Internal | Out-Null}
                 New-Item -ItemType Directory -Path $dir -Force | Out-Null
-                if (-not (Test-Path -LiteralPath $disk)) {
+                if($cfg.cleanBuild){New-CleanDisk $g $dir}
+                elseif (-not (Test-Path -LiteralPath $disk)) {
                     Copy-Item -LiteralPath $g.image.path -Destination ($disk+'.partial') -Force
                     if ((Get-FileHash -LiteralPath ($disk+'.partial')).Hash -ne $g.image.sha256) {throw 'Incomplete guest image copy'}
                     [IO.File]::Move(($disk+'.partial'),$disk)
@@ -146,13 +168,13 @@ try {
         $gpu=(Get-GB300DriverReport).gpus[0].uuid
         Invoke-WSL @('sh','-ec','test -x /usr/bin/curl && test -x /usr/sbin/ip && test $(cat /sys/module/page_reporting/parameters/page_reporting_order) = 9 || { echo Check-WSL-NAT-tools-and-medium-page-profile; exit 1; }')
         Invoke-WSL @('sh','-ec','! systemctl is-active --quiet tokenfactory-workers.service tokenfactory-model-broker.service')
-        Invoke-WSL @('python3',$scriptPath,'windows',$profilePath,$opt,$serviceRoot,$workerRoot,$mount,$gpu)
+        if(!$cfg.cleanBuild){Invoke-WSL @('python3',$scriptPath,'windows',$profilePath,$opt,$serviceRoot,$workerRoot,$mount,$gpu)}
     }
     foreach($g in $cfg.guests) {Step ('guest-network-'+$g.role) {Install-GuestRoutes $g $root}}
     foreach($task in $cfg.taskTemplates) {Step ('site-task-'+$task.name) {Install-StationTask $task $id.User.Value}}
     # Release-owned host integration enrolls this site's identities, Switchyard, guest desktop relays,
     # WSL boot task and authenticated LAN routes. Its hash is verified above on every invocation.
-    Step 'host-enrollment' { & powershell.exe -NoProfile -File $cfg.hostSetup.path -Site $Site -Action Install; if ($LASTEXITCODE -ne 0) {throw 'Host enrollment failed'} }
+    Step 'host-enrollment' { if($cfg.cleanBuild){Install-CleanHost;return}; & powershell.exe -NoProfile -File $cfg.hostSetup.path -Site $Site -Action Install; if ($LASTEXITCODE -ne 0) {throw 'Host enrollment failed'} }
     foreach ($g in $cfg.guests) {
         $vm=Get-VM $g.name
         if ($vm.State -eq 'Off') {Start-VM $vm}
@@ -175,8 +197,10 @@ try {
     $relay=Join-Path $root 'Station-Relay.ps1'
     Step 'stage-relay' {Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Station-Relay.ps1') -Destination $relay}
     if((Get-FileHash -LiteralPath $relay).Hash -ne (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'Station-Relay.ps1')).Hash){throw 'Relay differs from verified release'}
-    & $relay -Distro $distro -Hosted:$cloud
-    Install-RelayTask $root $distro $cloud
+    $metrics=[bool]$cfg.cleanBuild
+    & $relay -Distro $distro -Hosted:$cloud -Monitoring:$metrics
+    Install-RelayTask $root $distro $cloud $metrics
+    if($cfg.cleanBuild){Step 'telemetry' {Install-CleanMonitoring}}
     Step 'model-mode' {Invoke-Enrollment 'model-mode'}
     Invoke-WSL @('systemctl','start','tokenfactory-glm.service')
     Invoke-Enrollment 'models'
@@ -204,6 +228,11 @@ try {
     }
     $accessScript=Join-Path $PSScriptRoot 'verify_access.py'
     $access=@($accessScript,$cfg.url)
+    $publications=$cfg.url
+    if ($cfg.cleanBuild) {
+        $access+=@('--redirect-overview')
+        $publications='http://127.0.0.1:3110'
+    }
     if ($cfg.operator_ca) {$access+=@('--certificate',$cfg.operator_ca)}
     & python.exe @access
     if ($LASTEXITCODE) {throw 'Station operator TLS or LAN access check failed'}
@@ -212,10 +241,28 @@ try {
         Invoke-WSL @('test','!','-e',($serviceRoot+'/state/PAUSE'))
         Invoke-WSL @('systemctl','start','tokenfactory-workers.service')
     }
+    if($cfg.cleanBuild){
+        Step 'guest-brokers' {
+            Invoke-WSL @('systemctl','enable','--now','aec-guest-broker.service','cfd-guest-broker.service')
+        }
+        foreach($g in $cfg.guests){
+            Step ('desktop-'+$g.role) {
+                Write-Host "Complete Windows setup and licensing in VMConnect for $($g.name). Computer $($g.computer), signed-in local worker $($g.user). Use guest administrator credentials for PowerShell Direct."
+                Install-DesktopPayload $g
+            }
+            Step ('viewer-'+$g.role) {Install-CleanViewer $g}
+            Step ('first-turn-'+$g.role) {Start-CleanTurn $g}
+        }
+        Step 'autostart' {
+            Invoke-WSL @('systemctl','enable','tokenfactory-glm.service','tokenfactory-model-broker.service','tokenfactory-catalog.service','tokenfactory-factory.service','tokenfactory-constellation.service','tokenfactory-native-ui.service','tokenfactory-workers.service','tokenfactory-publication-retention.timer')
+        }
+    }
     Wait-DesktopEvidence $cfg $private $since
+    if(!$cfg.cleanBuild){
     & powershell.exe -NoProfile -File $cfg.hostSetup.path -Site $Site -Action VerifyDesktops
     if ($LASTEXITCODE -ne 0) {throw 'AEC/CFD native guest evidence missing'}
+    }
     $verify = & wsl.exe -d $distro --exec wslpath -a (Join-Path $PSScriptRoot 'fleet_verify.py')
     if ($LASTEXITCODE -ne 0) {throw 'Cannot map fleet verifier'}
-    Invoke-WSL @('python3',($verify | Select-Object -Last 1).Trim(),'windows',[string]$cfg.url,'--sandbox-agents',$selection,'--minutes',[string]$minutes,'--report',($serviceRoot+'/state/installation-publications.json'))
+    Invoke-WSL @('python3',($verify | Select-Object -Last 1).Trim(),'windows',[string]$publications,'--sandbox-agents',$selection,'--minutes',[string]$minutes,'--report',($serviceRoot+'/state/installation-publications.json'))
 } finally { $lock.Dispose() }

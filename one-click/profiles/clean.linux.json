@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "mode": "fleet",
+  "platform": "linux",
+  "peer_ssh": "",
+  "journal": "~/swarm-deployment/install.json",
+  "url": "",
+  "verify_minutes": 60,
+  "core": {
+    "root": "",
+    "beam_weights": "",
+    "fabric_interface": "cx8r1",
+    "fabric_hca": "mlx5_1",
+    "fabric_gid": 3,
+    "gpu_cdi": "",
+    "muse_weights": ""
+  },
+  "peer": {
+    "root": "",
+    "beam_weights": "",
+    "fabric_interface": "cx8r1",
+    "fabric_hca": "mlx5_1",
+    "fabric_gid": 3,
+    "gpu_cdi": ""
+  },
+  "media_root": "/mnt/install-media",
+  "core_host": "",
+  "core_fabric": "",
+  "peer_fabric": "",
+  "windows_base_disk": "",
+  "windows_base_sha256": "",
+  "operator_tls": ""
+}

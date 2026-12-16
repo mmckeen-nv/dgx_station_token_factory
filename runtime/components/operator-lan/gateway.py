@@ -36,6 +36,9 @@ def build(args):
     escaped_host = host.replace(".", "[.]")
     # IP-literal clients omit SNI. Restrict the Host and authorize each listener.
     blocks = ["{\n admin off\n auto_https disable_redirects\n servers {\n  protocols h1 h2\n  strict_sni_host insecure_off\n }\n}"]
+    if getattr(args, "redirect_overview", False):
+        # Never forward plain HTTP to a privileged loopback listener.
+        blocks.append(f"http://{host}:3110 {{\n bind {host}\n redir {front}/ 302\n}}")
     for offset, upstream in [(0, 3110)] + [(r[1], r[2]) for r in mapping]:
         origin = f"https://{host}:{base + offset}"
         # The backend is selected by this listener, never by a client-supplied URL.
@@ -103,6 +106,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("platform", choices=["windows", "linux"])
     parser.add_argument("address", help="Station LAN IPv4 address")
+    parser.add_argument("--redirect-overview", action="store_true")
     parser.add_argument("--port", type=int, default=24400)
     parser.add_argument("--roster", type=Path)
     parser.add_argument("--output", type=Path, required=True)

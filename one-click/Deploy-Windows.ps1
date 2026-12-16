@@ -14,6 +14,7 @@ foreach($entry in $release.files.PSObject.Properties) {
 if ($SelfTest) {
     & (Join-Path $PSScriptRoot 'checks\windows_driver.ps1')
     & (Join-Path $PSScriptRoot 'checks\windows_enrollment.ps1')
+    & (Join-Path $PSScriptRoot 'checks\clean_windows.ps1')
     return
 }
 . (Join-Path $PSScriptRoot 'Windows-Driver.ps1')
@@ -46,7 +47,9 @@ if ($Configure -or (-not $Plan -and -not $Site -and -not (Test-Path $personal) -
     $mode = Read-Host 'Deployment mode [fleet] (Enter for a clean installation, or type rehearsal)'
     if (-not $mode) { $mode = 'fleet' }
     if ($mode -notin @('rehearsal','fleet')) {throw 'Expected rehearsal or fleet'}
-    $settings = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot "profiles\$mode.windows.json") | ConvertFrom-Json
+    $template=$mode
+    if($mode -eq 'fleet' -and (Read-Host 'Build from Ubuntu ARM64 rootfs and licensed Windows ARM64 ISO? [Y/n]') -notin @('n','no')){$template='clean'}
+    $settings = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot "profiles\$template.windows.json") | ConvertFrom-Json
     function Read-Fields($obj, [string]$prefix) {
         foreach ($prop in $obj.PSObject.Properties) {
             $value = $prop.Value
@@ -75,6 +78,11 @@ if ($Configure -or (-not $Plan -and -not $Site -and -not (Test-Path $personal) -
         $settings | Add-Member -NotePropertyName controller_password -NotePropertyValue $choices.controller_password
     }
     if ($mode -eq 'fleet') {
+        if($settings.cleanBuild -and $choices.inference.api_key -and !$choices.inference.base_url){
+            $origin=(Read-Host 'Inference Hub HTTPS origin without /v1').TrimEnd('/')
+            if($origin -notmatch '^https://[A-Za-z0-9.-]+(:[0-9]+)?$'){throw 'Expected HTTPS origin'}
+            $settings|Add-Member -NotePropertyName cloud_origin -NotePropertyValue $origin
+        }
         Test-FleetOptions $settings
         . (Join-Path $PSScriptRoot 'Windows-Enrollment.ps1')
         $null=Get-SiteAddress $settings

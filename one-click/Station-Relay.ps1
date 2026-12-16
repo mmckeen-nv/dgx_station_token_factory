@@ -1,6 +1,6 @@
 # Dedicated WSL NAT listeners. Never expose either Windows router to the LAN.
 [CmdletBinding()]
-param([string]$Distro,[switch]$Hosted,[switch]$Inspect,[switch]$Watch)
+param([string]$Distro,[switch]$Hosted,[switch]$Inspect,[switch]$Watch,[switch]$Monitoring)
 $ErrorActionPreference='Stop'
 function Get-RelayPlan($Gateway,$Interface,[bool]$Cloud) {
     if ($Gateway -notmatch '^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.)' -or
@@ -18,6 +18,7 @@ function Read-RelayPlan {
     if (!$ip) {throw 'WSL has no IPv4 default route'}
     $nic=Get-NetIPAddress -AddressFamily IPv4 -IPAddress $ip
     Get-RelayPlan $ip $nic.InterfaceAlias $Hosted.IsPresent
+    if ($Monitoring){[pscustomobject]@{address=$ip;adapter=$nic.InterfaceAlias;listen=18116;target=3311}}
 }
 function Read-Proxy([string]$Address,[int]$Port) {
     $key='HKLM:\SYSTEM\CurrentControlSet\Services\PortProxy\v4tov4\tcp'
@@ -53,11 +54,12 @@ function Set-PrivateRelay($entry) {
     if ($rule) {Remove-NetFirewallRule -Name $name}
     New-NetFirewallRule -Name $name -DisplayName $name -Direction Inbound -Action Allow -Protocol TCP -LocalPort $port -LocalAddress $ip -InterfaceAlias $entry.adapter -RemoteAddress LocalSubnet | Out-Null
 }
-function Install-RelayTask($Root,$Distribution,[bool]$Cloud) {
+function Install-RelayTask($Root,$Distribution,[bool]$Cloud,[bool]$Metrics=$false) {
     $path=Join-Path $Root 'Station-Relay.ps1'
     $name="TokenFactory-Relay-$Distribution"
     $opts='-NoProfile -NonInteractive -WindowStyle Hidden -File "'+$path+'" -Distro '+$Distribution+' -Watch'
     if($Cloud){$opts+=' -Hosted'}
+    if($Metrics){$opts+=' -Monitoring'}
     $owner=[Security.Principal.WindowsIdentity]::GetCurrent().Name
     $task=Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue
     if ($task -and ($task.Actions[0].Arguments -ne $opts -or $task.Principal.UserId -ne $owner)) {throw "Task identity mismatch for $name"}

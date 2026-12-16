@@ -11,7 +11,8 @@ function Test-SiteOwner($Config) {
     $address=Get-SiteAddress $Config
     $nic=Get-NetIPAddress -AddressFamily IPv4 -IPAddress $address -ErrorAction Stop
     if (!$nic -or $nic.InterfaceAlias -match '^vEthernet \(WSL') {throw 'Dashboard IP must belong to this Station LAN adapter'}
-    foreach ($file in (@($Config.wslImage,$Config.hostSetup)+@($Config.guests | ForEach-Object {$_.image}))) {
+    $inputs=if($Config.cleanBuild){@($Config.wslImage,$Config.windowsIso)}else{@($Config.wslImage,$Config.hostSetup)+@($Config.guests | ForEach-Object {$_.image})}
+    foreach ($file in $inputs) {
         if ($file.sha256 -notmatch '^[A-Fa-f0-9]{64}$' -or $file.sha256 -match '^0+$' -or
             ![IO.Path]::IsPathRooted($file.path) -or !(Test-Path -LiteralPath $file.path -PathType Leaf)) {
             throw "Missing verified site media: $($file.path)"
